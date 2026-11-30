@@ -395,7 +395,7 @@ def build(paper):
     if len(thresholding_blocks)!=3:raise ValueError('Expected three paragraphs in the thresholding subsection')
     thresholding_drafts=[
         ('thresholding-opening.tex',
-         'Propuesta pendiente: explicar SD/MAD/IQR y su multiplicador con Yang [39], y percentiles con Ruff [79]. Distinguir muestras sin etiquetas de muestras asumidas normales. Retirar la atribución normal-only a [39], la cita MTSAD como percentil y la generalización de supuestos gaussianos.'),
+         'Propuesta pendiente: explicar SD/MAD/IQR y su multiplicador con Yang [39], y percentiles con Ruff [79]. Sustituir la digresión sobre muestras sin etiquetas por las limitaciones acordadas: parámetros operativos por especificar, posibles supuestos distribucionales como Gaussianidad y cobertura limitada de extremos normales en una muestra histórica [10]. Usar «these operating parameters» y «might be inappropriate», sin afirmar que toda regla sea gaussiana ni que AutoCUSUM elimine la incertidumbre de calibración.'),
         ('thresholding-evt.tex',
          'Propuesta pendiente: distinguir el umbral de ajuste POT del umbral final de alarma definido por un riesgo; explicar el compromiso sesgo-varianza con Scarrott y la selección automática del umbral de ajuste con Solari, sin desacreditar esa automatización. SPOT/DSPOT actualizan el modelo y mantienen el objetivo de alarma elegido por el usuario. Evitar afirmar que el riesgo estima prevalencia de anomalías o que las tasas nominales sean garantías incondicionales.'),
         ('thresholding-operating-point.tex',
