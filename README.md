@@ -6,6 +6,14 @@ El texto completo y los resaltados están escritos directamente en el HTML; Java
 
 La dirección habitual es `http://127.0.0.1:3000/papers/paper-review/comparador.html?vscode-livepreview=true`. No crear archivos ni enlaces secundarios por revisión.
 
+Para mantener esa misma dirección sin depender de una sesión de Live Preview:
+
+```bash
+python3 -I /app/papers/paper-review/server.py --preview-only
+```
+
+Este modo sirve únicamente el HTML canónico en el puerto 3000, lee el archivo actual en cada petición y desactiva la caché HTTP. No guarda decisiones ni añade recargas automáticas. Si Live Preview ya está usando el puerto, no arrancar un segundo servidor sobre él. En un workspace remoto, conservar el reenvío del puerto 3000.
+
 El generador solo guarda `comparador.html`; no abre ni enfoca pestañas de VS Code. Por petición de Jorge, las actualizaciones se revisan refrescando manualmente la misma URL. No reabrir automáticamente el archivo para forzar la actualización de Live Preview.
 
 El visor usa `data-server-no-reload`, la opción de Live Preview que bloquea las recargas automáticas de esta página para evitar parpadeos. Después de actualizar el texto, refrescar manualmente la misma URL. Los controles de sincronización y marcado siguen funcionando sin recargar.

@@ -91,3 +91,28 @@ with tempfile.TemporaryDirectory(prefix='autocusum_review_test_') as directory:
         server.shutdown();server.server_close();thread.join()
 assert before=={p:hashlib.sha256((paper/p).read_bytes()).hexdigest() for p in before}
 print('Source coverage, HTTP persistence, invalid writes and unchanged manuscript: passed')
+
+with tempfile.TemporaryDirectory(prefix='autocusum_preview_test_') as directory:
+    directory=Path(directory)
+    standalone=directory/'comparador.html'
+    standalone.write_bytes(b'<html>first proposal</html>')
+    (directory/'private.txt').write_text('not part of the preview')
+    server=server_module.ThreadingHTTPServer(('127.0.0.1',0),server_module.make_preview_handler(directory))
+    thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+    base=f'http://127.0.0.1:{server.server_port}'
+    preview='/papers/paper-review/comparador.html?vscode-livepreview=true'
+    try:
+        assert request(preview)[1]==standalone.read_bytes()
+        standalone.write_bytes(b'<html>newer proposal</html>')
+        with urllib.request.urlopen(urllib.request.Request(base+preview,headers={'If-Modified-Since':'Wed, 01 Jan 2099 00:00:00 GMT'})) as response:
+            assert response.status==200 and response.read()==standalone.read_bytes()
+            assert 'no-store' in response.headers['Cache-Control']
+            assert response.headers['X-Paper-Review-SHA256']==hashlib.sha256(standalone.read_bytes()).hexdigest()
+        with urllib.request.urlopen(urllib.request.Request(base+preview,method='HEAD')) as response:
+            assert response.read()==b'' and int(response.headers['Content-Length'])==standalone.stat().st_size
+        assert request('/private.txt')[0]==404
+        assert request('/api/review',{'proposals':[]})[0]==501
+        assert not (directory/'review-state.json').exists()
+    finally:
+        server.shutdown();server.server_close();thread.join()
+print('Standalone preview: canonical URL, uncached current file, HEAD and read-only scope passed')

@@ -1,13 +1,43 @@
 #!/usr/bin/env python3
 """Optional local server: saves review decisions, never edits LaTeX files."""
 import argparse
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import hashlib
+from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 from threading import Lock
 from urllib.parse import urlparse
 
 HERE = Path(__file__).resolve().parent
+
+
+def make_preview_handler(directory):
+    """Serve only the canonical standalone viewer, always from the current file."""
+    destination=Path(directory).resolve()/'comparador.html'
+
+    class PreviewHandler(BaseHTTPRequestHandler):
+        def end_headers(self):
+            self.send_header('Cache-Control','no-store, no-cache, must-revalidate, max-age=0')
+            super().end_headers()
+
+        def serve_preview(self,head=False):
+            if urlparse(self.path).path not in ('/','/papers/paper-review/comparador.html'):
+                self.send_error(404);return
+            try:
+                body=destination.read_bytes()
+            except OSError:
+                self.send_error(404,'Build comparador.html before opening the preview');return
+            self.send_response(200)
+            self.send_header('Content-Type','text/html; charset=utf-8')
+            self.send_header('Content-Length',str(len(body)))
+            self.send_header('X-Paper-Review-SHA256',hashlib.sha256(body).hexdigest())
+            self.end_headers()
+            if not head:self.wfile.write(body)
+
+        def do_GET(self):self.serve_preview()
+        def do_HEAD(self):self.serve_preview(head=True)
+
+    return PreviewHandler
 
 
 def make_handler(directory):
@@ -67,13 +97,17 @@ def make_handler(directory):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--port',type=int,default=8765)
+    parser.add_argument('--port',type=int)
     parser.add_argument('--host',default='127.0.0.1')
     parser.add_argument('--directory',type=Path,default=HERE)
+    parser.add_argument('--preview-only',action='store_true',help='Serve only comparador.html at the established preview URL, with caching disabled')
     args=parser.parse_args()
-    server=ThreadingHTTPServer((args.host,args.port),make_handler(args.directory))
-    print(f'Paper review: http://{args.host}:{server.server_port}',flush=True)
-    print(f'Decisiones: {args.directory.resolve() / "review-state.json"}',flush=True)
+    port=args.port if args.port is not None else (3000 if args.preview_only else 8765)
+    handler=make_preview_handler(args.directory) if args.preview_only else make_handler(args.directory)
+    server=ThreadingHTTPServer((args.host,port),handler)
+    suffix='/papers/paper-review/comparador.html?vscode-livepreview=true' if args.preview_only else ''
+    print(f'Paper review: http://{args.host}:{server.server_port}{suffix}',flush=True)
+    if not args.preview_only:print(f'Decisiones: {args.directory.resolve() / "review-state.json"}',flush=True)
     try: server.serve_forever()
     except KeyboardInterrupt: pass
     finally: server.server_close()
