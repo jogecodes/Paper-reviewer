@@ -406,6 +406,14 @@ def build(paper):
                               originalHash=block['sourceHash'],proposedLatex=text,
                               proposedHtml='<p>'+renderer.inline(text)+'</p>',
                               reason=reason,status='pending',comment='',updatedAt=0))
+    for key in ('threshold_counter_1','iqr_counter_1'):
+        number=renderer.citations[key]
+        reference=next(block for block in renderer.blocks if block['kind']=='reference'
+                       and '<span>['+str(number)+']</span>' in block['html'])
+        proposals.append(dict(id='reference-drop-'+key,blockId=reference['id'],
+                              originalHash=reference['sourceHash'],proposedLatex='',proposedHtml='',
+                              reason='Retirada aprobada por Jorge para reducir la bibliografía: la propuesta ya no cita esta referencia y Yang respalda las reglas estadísticas descritas. Conservar el original de comparación y renumerar al aplicar las revisiones.',
+                              status='accepted',comment='',updatedAt=0))
     closing_line=operational_source[:operational_source.index(closing_text)].count('\n')+1
     closing=renderer.add('paragraph',closing_text,'../paper-review/operational-paragraph.tex',closing_line,
                          '<p>'+renderer.inline(closing_text)+'</p>',
