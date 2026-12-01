@@ -399,13 +399,25 @@ def build(paper):
         ('thresholding-evt.tex',
          'Propuesta aprobada por Jorge: formulación acordada del riesgo como probabilidad nominal que define el límite final y su cota de extremos [10], sin repetir «nominal». Compromiso entre aproximación EVT y número de excesos [42], diagnósticos gráficos con interpretación visual subjetiva [43], cuantiles empíricos [10] y selección automática con goodness-of-fit [45]. Estas técnicas no eligen el riesgo. Las extensiones actualizan el modelo online; SPOT supone estacionariedad y DSPOT resta una media local móvil para cambios de nivel. Cierre acordado: ninguna elimina la dependencia de un riesgo prescrito y un umbral inicial de ajuste. La cota es nominal bajo el modelo, no una garantía incondicional de frecuencia observada; no confundir riesgo con prevalencia de anomalías ni POT con la necesidad de observar el flujo futuro completo.'),
         ('thresholding-operating-point.tex',
-         'Propuesta pendiente: distinguir la estimación de estadísticas de la selección del punto operativo. Recuperar [47] para requisitos operativos y conocimiento del dominio, que dejan al usuario la cuantificación previa del comportamiento de alarma. Contraponer el ajuste con validación etiquetada y su posible sesgo hacia anomalías conocidas. Presentar AutoCUSUM como calibración automática de parámetros desde normalidad bajo un criterio fijo, sin etiquetas ni tasa objetivo del usuario. Retirar «arbitrary» y la implicación de ausencia total de elecciones de diseño; no afirmar que estas vías agoten la literatura ni que el criterio se derive de primeros principios.')]
+         'Propuesta aprobada por Jorge: distinguir la estimación de estadísticas de la selección del punto operativo. Recuperar [47] para requisitos operativos y conocimiento del dominio, que dejan al usuario la cuantificación previa del comportamiento de alarma. Contraponer el ajuste con validación etiquetada y su posible sesgo hacia anomalías conocidas. Presentar AutoCUSUM como calibración automática de parámetros desde normalidad bajo un criterio fijo, sin etiquetas ni tasa objetivo del usuario. Retirar «arbitrary» y la implicación de ausencia total de elecciones de diseño; no afirmar que estas vías agoten la literatura ni que el criterio se derive de primeros principios.')]
     for number,(block,(filename,reason)) in enumerate(zip(thresholding_blocks,thresholding_drafts),1):
         text=(HERE/filename).read_text().strip()
         proposals.append(dict(id='related-thresholding-'+str(number).zfill(3),blockId=block['id'],
                               originalHash=block['sourceHash'],proposedLatex=text,
                               proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                              reason=reason,status='accepted' if number<=2 else 'pending',comment='',updatedAt=0))
+                              reason=reason,status='accepted',comment='',updatedAt=0))
+    cusum_position=next(i for i,block in enumerate(renderer.blocks)
+                        if block['source']=='sections/2_related_work.tex' and block['kind']=='heading'
+                        and 'CUSUM for Change and Anomaly Detection' in block['html'])
+    cusum_opening=renderer.blocks[cusum_position+1]
+    if cusum_opening['kind']!='paragraph' or not cusum_opening['latex'].startswith('CUSUM '):
+        raise ValueError('Missing opening paragraph in the CUSUM related-work subsection')
+    text=(HERE/'cusum-related-opening.tex').read_text().strip()
+    proposals.append(dict(id='related-cusum-001',blockId=cusum_opening['id'],
+                          originalHash=cusum_opening['sourceHash'],proposedLatex=text,
+                          proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta pendiente: conservar el origen SPC y la acumulación de CUSUM [18], contrastar con límites puntuales de gráficos Shewhart estándar [48] sin asumir independencia estadística, y explicar la sensibilidad a cambios pequeños y sostenidos con el texto clásico [49]. Retirar la garantía general de supresión de picos y falsas alarmas y la afirmación de intuición visual por cambios de pendiente. Sustituir la cita de una variante CUSUM–EWMA [19] por el libro clásico, sin añadir referencias ni tocar los párrafos posteriores.',
+                          status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
