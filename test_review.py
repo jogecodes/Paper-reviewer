@@ -19,10 +19,10 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==21
+assert len(data['initialProposals'])==22
 p=data['initialProposals'][0]
 for proposal in data['initialProposals']:
-    assert proposal['status']==('pending' if proposal['id']=='related-cusum-001' else 'accepted') and proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
+    assert proposal['status']==('pending' if proposal['id']=='related-cusum-002' else 'accepted') and proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
 proposals_by_block={proposal['blockId']:proposal for proposal in data['initialProposals']}
 proposed_sources='\n'.join(proposals_by_block.get(block['id'],{}).get('proposedLatex',block['latex'])
                            for block in data['blocks'] if block['source'].startswith('sections/'))
@@ -30,7 +30,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     deletion=next(proposal for proposal in data['initialProposals'] if proposal['id']=='reference-drop-'+key)
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
-assert data['initialBlock']==next(proposal['blockId'] for proposal in data['initialProposals'] if proposal['id']=='related-cusum-001')
+assert data['initialBlock']==next(proposal['blockId'] for proposal in data['initialProposals'] if proposal['id']=='related-cusum-002')
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()

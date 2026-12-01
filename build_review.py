@@ -416,7 +416,16 @@ def build(paper):
     proposals.append(dict(id='related-cusum-001',blockId=cusum_opening['id'],
                           originalHash=cusum_opening['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente: conservar el origen SPC y la acumulación de CUSUM [18], explicar la memoria entre observaciones y la sensibilidad a cambios pequeños y sostenidos con el texto clásico [49]. Retirada autorizada de la comparación con Shewhart y su única cita [48]. Mantener fuera la garantía general de supresión de picos y falsas alarmas y la afirmación de intuición visual por cambios de pendiente. Sustituir la cita de una variante CUSUM–EWMA [19] por el libro clásico, sin añadir referencias ni tocar los párrafos posteriores.',
+                          reason='Propuesta aprobada por Jorge: conservar el origen SPC [18] y presentar tres comportamientos: excursiones breves moderadas que pueden disiparse, excursiones suficientemente grandes que pueden producir alarma inmediata y desviaciones menores persistentes por encima de la referencia que pueden acumularse [49]. Cierre aprobado «When appropriately calibrated…»: filtrado temporal condicional y sensibilidad a desviaciones abruptas y persistentes. No reducir la motivación a pequeños cambios de media ni prometer robustez universal al ruido. Mantener retiradas la comparación con Shewhart [48] y la afirmación de intuición visual por cambios de pendiente.',
+                          status='accepted',comment='',updatedAt=0))
+    cusum_parameters=renderer.blocks[cusum_position+2]
+    if cusum_parameters['kind']!='paragraph' or not cusum_parameters['latex'].startswith('In its standard formulation, a CUSUM chart'):
+        raise ValueError('Missing CUSUM parameter-selection paragraph')
+    text=(HERE/'cusum-related-parameters.tex').read_text().strip()
+    proposals.append(dict(id='related-cusum-002',blockId=cusum_parameters['id'],
+                          originalHash=cusum_parameters['sourceHash'],proposedLatex=text,
+                          proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta pendiente: concretar el papel de kappa y h en el CUSUM unilateral [49] y resumir la calibración clásica mediante ARL [50]. Distinguir el tiempo esperado hasta alarma bajo normalidad de su valor bajo un desplazamiento especificado. Explicitar distribución de referencia, desplazamiento y objetivos operativos requeridos por estos diseños, sin equiparar el inverso de ARL a FPR por fila ni todo ARL fuera de control a demora para cualquier inicio de anomalía. No cambiar aún los ejemplos de aplicaciones del siguiente párrafo.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
