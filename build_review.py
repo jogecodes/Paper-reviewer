@@ -395,7 +395,7 @@ def build(paper):
     if len(thresholding_blocks)!=3:raise ValueError('Expected three paragraphs in the thresholding subsection')
     thresholding_drafts=[
         ('thresholding-opening.tex',
-         'Propuesta pendiente: introducir estrategias de thresholding sin etiquetas y explicar SD/MAD/IQR, con Yang [39] inmediatamente después de esa descripción, y percentiles con Ruff [79]. Distinguir estimar el cutoff de fijar multiplicadores o percentiles a priori, sin necesidad de ajustarlos con datos etiquetados o sin etiquetar; esas elecciones siguen gobernando el punto operativo. Conservar «might be inappropriate» para posibles supuestos como Gaussianidad y la cobertura limitada de extremos normales en una muestra histórica [10], sin afirmar que toda regla sea gaussiana ni que AutoCUSUM elimine la incertidumbre de calibración.'),
+         'Propuesta aprobada por Jorge: apertura sobre calibrar reglas de decisión cuando no hay etiquetas de anomalía; SD/MAD/IQR con Yang [39] tras su descripción y percentiles con Ruff [79]. Los multiplicadores y percentiles pueden fijarse a priori sin ajuste empírico, pero dejan el comportamiento de alarma dependiente de preferencias operativas del usuario. Mantener la distinción con los posibles supuestos estadísticos, como Gaussianidad, y la cobertura limitada de extremos normales en una muestra histórica [10]. No afirmar que toda regla sea gaussiana, que elegir sin etiquetas reintroduzca supervisión o que AutoCUSUM elimine la incertidumbre de calibración.'),
         ('thresholding-evt.tex',
          'Propuesta pendiente: distinguir el umbral de ajuste POT del umbral final de alarma definido por un riesgo; explicar el compromiso sesgo-varianza con Scarrott y la selección automática del umbral de ajuste con Solari, sin desacreditar esa automatización. SPOT/DSPOT actualizan el modelo y mantienen el objetivo de alarma elegido por el usuario. Evitar afirmar que el riesgo estima prevalencia de anomalías o que las tasas nominales sean garantías incondicionales.'),
         ('thresholding-operating-point.tex',
@@ -405,7 +405,7 @@ def build(paper):
         proposals.append(dict(id='related-thresholding-'+str(number).zfill(3),blockId=block['id'],
                               originalHash=block['sourceHash'],proposedLatex=text,
                               proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                              reason=reason,status='pending',comment='',updatedAt=0))
+                              reason=reason,status='accepted' if number==1 else 'pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
