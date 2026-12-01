@@ -416,15 +416,16 @@ def build(paper):
     proposals.append(dict(id='related-cusum-001',blockId=cusum_opening['id'],
                           originalHash=cusum_opening['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente: conservar el origen SPC y la acumulación de CUSUM [18], contrastar con límites puntuales de gráficos Shewhart estándar [48] sin asumir independencia estadística, y explicar la sensibilidad a cambios pequeños y sostenidos con el texto clásico [49]. Retirar la garantía general de supresión de picos y falsas alarmas y la afirmación de intuición visual por cambios de pendiente. Sustituir la cita de una variante CUSUM–EWMA [19] por el libro clásico, sin añadir referencias ni tocar los párrafos posteriores.',
+                          reason='Propuesta pendiente: conservar el origen SPC y la acumulación de CUSUM [18], explicar la memoria entre observaciones y la sensibilidad a cambios pequeños y sostenidos con el texto clásico [49]. Retirada autorizada de la comparación con Shewhart y su única cita [48]. Mantener fuera la garantía general de supresión de picos y falsas alarmas y la afirmación de intuición visual por cambios de pendiente. Sustituir la cita de una variante CUSUM–EWMA [19] por el libro clásico, sin añadir referencias ni tocar los párrafos posteriores.',
                           status='pending',comment='',updatedAt=0))
-    for key in ('threshold_counter_1','iqr_counter_1'):
+    for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
                        and '<span>['+str(number)+']</span>' in block['html'])
         proposals.append(dict(id='reference-drop-'+key,blockId=reference['id'],
                               originalHash=reference['sourceHash'],proposedLatex='',proposedHtml='',
-                              reason='Retirada aprobada por Jorge para reducir la bibliografía: la propuesta ya no cita esta referencia y Yang respalda las reglas estadísticas descritas. Conservar el original de comparación y renumerar al aplicar las revisiones.',
+                              reason=('Retirada aprobada por Jorge: se elimina la comparación con Shewhart, única mención y cita [48] en el artículo. Conservar la referencia en el original de comparación y renumerar al aplicar las revisiones.' if key=='shewhart_charts' else
+                                      'Retirada aprobada por Jorge para reducir la bibliografía: la propuesta ya no cita esta referencia y Yang respalda las reglas estadísticas descritas. Conservar el original de comparación y renumerar al aplicar las revisiones.'),
                               status='accepted',comment='',updatedAt=0))
     closing_line=operational_source[:operational_source.index(closing_text)].count('\n')+1
     closing=renderer.add('paragraph',closing_text,'../paper-review/operational-paragraph.tex',closing_line,
