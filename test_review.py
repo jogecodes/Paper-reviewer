@@ -19,10 +19,11 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==23
+assert len(data['initialProposals'])==24
 p=data['initialProposals'][0]
 for proposal in data['initialProposals']:
-    assert proposal['status']=='accepted' and proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
+    assert proposal['status']==('pending' if proposal['id']=='methodology-overview-001' else 'accepted')
+    assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
 proposals_by_block={proposal['blockId']:proposal for proposal in data['initialProposals']}
 proposed_sources='\n'.join(proposals_by_block.get(block['id'],{}).get('proposedLatex',block['latex'])
                            for block in data['blocks'] if block['source'].startswith('sections/'))
@@ -30,7 +31,8 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     deletion=next(proposal for proposal in data['initialProposals'] if proposal['id']=='reference-drop-'+key)
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
-assert data['initialBlock']=='related-cusum-calibration-positioning'
+assert data['initialBlock']==next(proposal['blockId'] for proposal in data['initialProposals']
+                                if proposal['id']=='methodology-overview-001')
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()
@@ -52,11 +54,13 @@ assert standalone_module.TextContent(right).text.endswith('Another study.')
 applications=next(proposal for proposal in data['initialProposals'] if proposal['id']=='related-cusum-003')
 assert applications['proposedHtml'].count('<p>')==1
 assert 'but prescribed the size of the change to be detected and the alarm threshold' in applications['proposedLatex']
-additions=[blocks[key] for key in ('related-cusum-additional-studies','related-cusum-calibration-positioning')]
+additions=[blocks['related-cusum-additional-studies']]
 applications_position=data['blocks'].index(blocks[applications['blockId']])
-assert data['blocks'][applications_position+1:applications_position+3]==additions
-for addition,status in zip(additions,('accepted','pending')):
-    assert addition.get('proposedOnly') and addition['reviewStatus']==status
+assert data['blocks'][applications_position+1:applications_position+2]==additions
+assert 'related-cusum-calibration-positioning' not in blocks
+assert '; AutoCUSUM instead jointly selects' in additions[0]['latex']
+for addition in additions:
+    assert addition.get('proposedOnly') and addition['reviewStatus']=='accepted'
     assert addition['html'].count('<p>')==1
 for key in ('gong_nn_cusum_2024','wang_tcn_ae_cusum_2026'):
     assert key in additions[0]['latex']

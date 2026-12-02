@@ -432,8 +432,8 @@ def build(paper):
         raise ValueError('Missing CUSUM applications paragraph')
     cusum_applications_source=(HERE/'cusum-related-applications.tex').read_text()
     cusum_applications_paragraphs=re.split(r'\n\s*\n',cusum_applications_source.strip())
-    if len(cusum_applications_paragraphs)!=3:
-        raise ValueError('Expected three CUSUM applications paragraphs')
+    if len(cusum_applications_paragraphs)!=2:
+        raise ValueError('Expected two CUSUM applications paragraphs')
     text=cusum_applications_paragraphs[0]
     proposals.append(dict(id='related-cusum-003',blockId=cusum_applications['id'],
                           originalHash=cusum_applications['sourceHash'],proposedLatex=text,
@@ -441,16 +441,26 @@ def build(paper):
                           reason='Párrafo aprobado por Jorge: conservar aplicaciones [49,51,52], el argumento del post-processing y los precedentes Goh [53] y Wu [54]. Sustituir literalmente el cierre de Wu por «but prescribed the size of the change to be detected and the alarm threshold, without explaining how either value was determined». No atribuir selección visual ni calibración con etiquetas. Marcar solo este primer párrafo en verde en ambas columnas, sin comparación de palabras; el original permanece intacto. Los dos párrafos nuevos sobre Gong/Wang y AutoCUSUM quedan pendientes en amarillo como añadidos independientes.',
                           status='accepted',comment='',updatedAt=0))
     insertion_position=renderer.blocks.index(cusum_applications)+1
-    for offset,(block_id,text,status) in enumerate(zip(
-            ('related-cusum-additional-studies','related-cusum-calibration-positioning'),
-            cusum_applications_paragraphs[1:],('accepted','pending'))):
-        line=cusum_applications_source[:cusum_applications_source.index(text)].count('\n')+1
-        addition=renderer.add('paragraph',text,'../paper-review/cusum-related-applications.tex',line,
-                              '<p>'+renderer.inline(text)+'</p>',
-                              proposedOnly=True,reviewStatus=status)
-        addition['id']=block_id
-        renderer.blocks.remove(addition)
-        renderer.blocks.insert(insertion_position+offset,addition)
+    text=cusum_applications_paragraphs[1]
+    line=cusum_applications_source[:cusum_applications_source.index(text)].count('\n')+1
+    addition=renderer.add('paragraph',text,'../paper-review/cusum-related-applications.tex',line,
+                          '<p>'+renderer.inline(text)+'</p>',
+                          proposedOnly=True,reviewStatus='accepted')
+    addition['id']='related-cusum-additional-studies'
+    renderer.blocks.remove(addition)
+    renderer.blocks.insert(insertion_position,addition)
+    methodology_position=next(i for i,block in enumerate(renderer.blocks)
+                              if block['source']=='sections/3_methodology.tex'
+                              and block['kind']=='heading' and block.get('level')==2)
+    methodology_opening=renderer.blocks[methodology_position+1]
+    if methodology_opening['kind']!='paragraph':
+        raise ValueError('Missing methodology opening paragraph')
+    text=(HERE/'methodology-overview.tex').read_text().strip()
+    proposals.append(dict(id='methodology-overview-001',blockId=methodology_opening['id'],
+                          originalHash=methodology_opening['sourceHash'],proposedLatex=text,
+                          proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta inicial pendiente para la apertura de Methodology: From Scores to Labels: presentar la figura y las dos etapas sin reiterar la novedad de la arquitectura. Stage 1 genera scores escalares con un modelo entrenado en normalidad; Stage 2 aplica CUSUM unilateral para etiquetas binarias. Nombrar kappa/h y separar calibración conjunta con una muestra finita normal de operación con parámetros fijos. Retirar «continuous», «our proposed sequential decision module» y el anuncio innecesario de los siguientes subapartados. No fijar todavía la arquitectura concreta del puntuador ni la combinación final de objetivos; no modificar la figura ni el resto de metodología.',
+                          status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
