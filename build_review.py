@@ -484,7 +484,16 @@ def build(paper):
     proposals.append(dict(id='methodology-score-interface-001',blockId=score_interface['id'],
                           originalHash=score_interface['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente revisada según Jorge: recuperar «condenses» y la notación x_t en R^n; describir los outputs como «non-negative real scalar anomaly scores» s_t en R_+, una propiedad de los scores usados y no una suposición ni una reducción sin pérdida de generalidad. Mantener entrenamiento en normalidad, causalidad y orientación del score. Usar «These values are supplied to AutoCUSUM» para evitar repetir score stream/scoring model y distinguir calibración de la regla frente al modelo previo fijo. Corregir el renderizado de mathbb{R} en el visor en lugar de retirar la notación del texto. No fijar todavía arquitectura ni garantizar igual discriminación entre puntuadores.',
+                          reason='Párrafo aprobado por Jorge: conservar entrenamiento en normalidad, «condenses», x_t en R^n, secuencia de scores indexada desde 1, dominio R_+ por preferencia explícita, causalidad y orientación del score. Retirar la última oración sobre suministro de valores a AutoCUSUM y modelo fijo porque reitera la arquitectura. No usar «we assume» ni «without loss of generality». Marcar verde en ambas columnas, sin comparación de palabras; avanzar a las ventanas temporales.',
+                          status='accepted',comment='',updatedAt=0))
+    score_windows=renderer.blocks[score_generation_position+2]
+    if score_windows['kind']!='paragraph' or not score_windows['latex'].startswith('For parallelizable scoring models'):
+        raise ValueError('Missing sliding-window scoring paragraph')
+    text=(HERE/'methodology-score-windows.tex').read_text().strip()
+    proposals.append(dict(id='methodology-score-windows-001',blockId=score_windows['id'],
+                          originalHash=score_windows['sourceHash'],proposedLatex=text,
+                          proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta inicial pendiente para el siguiente párrafo: definir ventana trailing de longitud fija m y asociar s_t con la observación más reciente. Usar una tupla ordenada en vez de un conjunto para conservar el orden temporal. Retirar la clasificación por paralelización/ausencia de recurrencia, que no es necesaria para describir la interfaz y no excluye el uso de ventanas con otros modelos. Hacer explícito que la ventana contiene presente y pasado; no fijar una arquitectura ni introducir cambios en el código de los puntuadores. El tratamiento inicial de las ventanas y la alineación con los scores concretos deberá precisarse con el protocolo experimental definitivo.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
