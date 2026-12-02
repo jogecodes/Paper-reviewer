@@ -57,6 +57,7 @@ def plain_math(s):
         s = re.sub(r'\\sqrt\{([^{}]*)\}', r'√(\1)', s)
         s = re.sub(r'\\(?:text|mathrm|mathbf|mathcal|operatorname)\{([^{}]*)\}', r'\1', s)
         s = re.sub(r'\\mathbb\{I\}', '𝕀', s)
+        s = re.sub(r'\\mathbb\{R\}', 'ℝ', s)
     s = re.sub(r'\\([A-Za-z]+)', lambda m: SYMBOLS.get(m[1], m[1]), s)
     s = s.replace('\\\\', '\n').replace('\\{', '{').replace('\\}', '}')
     s = re.sub(r'\\[,;! ]', ' ', s)
@@ -483,7 +484,7 @@ def build(paper):
     proposals.append(dict(id='methodology-score-interface-001',blockId=score_interface['id'],
                           originalHash=score_interface['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta inicial pendiente para Stage 1: definir el stream de entrada, su dimensión y el score escalar por observación; explicitar que solo se usa información disponible hasta t. Mantener entrenamiento en normalidad y orientación del score, con valores grandes como mayor desviación. Declarar scores no negativos como convención de la interfaz, sin afirmar que cualquier transformación monótona sea sin pérdida de generalidad para CUSUM. Separar el puntuador de la calibración, sin modificarlo ni fijar aún su arquitectura. No afirmar discriminación garantizada ni equivalencia de resultados entre puntuadores.',
+                          reason='Propuesta pendiente revisada según Jorge: recuperar «condenses» y la notación x_t en R^n; describir los outputs como «non-negative real scalar anomaly scores» s_t en R_+, una propiedad de los scores usados y no una suposición ni una reducción sin pérdida de generalidad. Mantener entrenamiento en normalidad, causalidad y orientación del score. Usar «These values are supplied to AutoCUSUM» para evitar repetir score stream/scoring model y distinguir calibración de la regla frente al modelo previo fijo. Corregir el renderizado de mathbb{R} en el visor en lugar de retirar la notación del texto. No fijar todavía arquitectura ni garantizar igual discriminación entre puntuadores.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]

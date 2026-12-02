@@ -41,6 +41,14 @@ assert sum(b['kind']=='table' for b in blocks.values())==9
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
 assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==4
+
+# Real-number sets must render as R with double strokes, not as the indicator
+# symbol followed by R; preserve the separate indicator notation.
+spec=importlib.util.spec_from_file_location('review_builder',HERE/'build_review.py')
+builder_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(builder_module)
+assert builder_module.plain_math(r'\mathbf{x}_t\in\mathbb{R}^n')=='x_t∈ℝ^n'
+assert builder_module.plain_math(r's_t\in\mathbb{R}_+')=='s_t∈ℝ_+'
+assert builder_module.plain_math(r'\mathbb{I}')=='𝕀'
 architecture=next(proposal for proposal in data['initialProposals'] if proposal['id']=='methodology-architecture-001')
 assert architecture['status']=='accepted' and 'figure-provisional-label' in architecture['proposedHtml']
 assert architecture['proposedHtml'].count('PROVISIONAL')==1
