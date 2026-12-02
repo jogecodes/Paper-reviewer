@@ -425,7 +425,16 @@ def build(paper):
     proposals.append(dict(id='related-cusum-002',blockId=cusum_parameters['id'],
                           originalHash=cusum_parameters['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente: concretar el papel de kappa y h en el CUSUM unilateral [49] y resumir la calibración clásica mediante ARL [50]. Distinguir el tiempo esperado hasta alarma bajo normalidad de su valor bajo un desplazamiento especificado. Explicitar distribución de referencia, desplazamiento y objetivos operativos requeridos por estos diseños, sin equiparar el inverso de ARL a FPR por fila ni todo ARL fuera de control a demora para cualquier inicio de anomalía. No cambiar aún los ejemplos de aplicaciones del siguiente párrafo.',
+                          reason='Propuesta aprobada por Jorge: conservar la definición de kappa y h [49], definir ARL [50] sin «under specified process conditions», e introducir ARL_0 y ARL_1 para normalidad y anomalía. Incorporar literalmente el cierre aprobado: evaluar ARL_1 requiere ejemplos etiquetados o supuestos a priori sobre el comportamiento anómalo, en contraste con el objetivo específico de calibrar desde normalidad sin etiquetas ni target shift del usuario. Mantener el orden «labeled examples or a priori assumptions». No presentar las hipótesis de cambio como supervisión por sí mismas ni ARL_1 como demora universal para cualquier anomalía.',
+                          status='accepted',comment='',updatedAt=0))
+    cusum_applications=renderer.blocks[cusum_position+3]
+    if cusum_applications['kind']!='paragraph' or not cusum_applications['latex'].startswith('Because CUSUM'):
+        raise ValueError('Missing CUSUM applications paragraph')
+    text=(HERE/'cusum-related-applications.tex').read_text().strip()
+    proposals.append(dict(id='related-cusum-003',blockId=cusum_applications['id'],
+                          originalHash=cusum_applications['sourceHash'],proposedLatex=text,
+                          proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta pendiente: conservar las aplicaciones verificadas [49,51,52] y describir con precisión el precedente LSTM-CUSUM [53]. Goh usa datos normales para entrenamiento y validación, target fijo, slack proporcional a la desviación estándar de los datos y límites empíricos; no especifica un criterio automático para elegir los límites. Retirar la falsa atribución de juicio visual, el filtrado universal de picos, «mostly untapped» y «existing studies consistently». Omitir el ejemplo de cambio de sentimiento [54], de alcance diferente y cuyo detalle de calibración no se ha verificado; conservar su entrada bibliográfica hasta revisión. No equiparar su target con kappa ni afirmar que toda calibración previa use etiquetas.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
