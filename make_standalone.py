@@ -29,6 +29,11 @@ class TextContent(HTMLParser):
 
 
 def marked_paragraphs(left, right, tag='p'):
+    if tag=='p':
+        paragraphs=[re.findall(r'<p\b[^>]*>.*?</p>',markup,re.S) for markup in (left,right)]
+        if max(map(len,paragraphs))>1:
+            pairs=[marked_paragraphs(*pair) for pair in zip_longest(*paragraphs,fillvalue='')]
+            return tuple(''.join(pair[side] for pair in pairs) for side in (0,1))
     tokens=[re.findall(r'\s+|[^\s]+',TextContent(value).text) for value in (left,right)]
     output=[[],[]]
     for kind,i,j,k,l in SequenceMatcher(None,*tokens,autojunk=False).get_opcodes():

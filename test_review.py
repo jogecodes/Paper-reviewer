@@ -38,7 +38,25 @@ for b in blocks.values():
 assert sum(b['kind']=='table' for b in blocks.values())==9
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
-assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==2
+assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==4
+
+# A single original paragraph can become several proposed paragraphs without
+# flattening their boundaries when word highlighting is enabled.
+spec=importlib.util.spec_from_file_location('standalone_builder',HERE/'make_standalone.py')
+standalone_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(standalone_module)
+left,right=standalone_module.marked_paragraphs('<p>Old opening.</p>',
+                                             '<p>New opening.</p><p>Another study.</p>')
+assert left.count('<p>')==1 and right.count('<p>')==2
+assert 'word-removed' in left and 'word-added' in right
+assert standalone_module.TextContent(right).text.endswith('Another study.')
+applications=next(proposal for proposal in data['initialProposals'] if proposal['id']=='related-cusum-003')
+assert applications['proposedHtml'].count('<p>')==3
+_,marked=standalone_module.marked_paragraphs(blocks[applications['blockId']]['html'],applications['proposedHtml'])
+assert marked.count('<p>')==3
+for key in ('gong_nn_cusum_2024','wang_tcn_ae_cusum_2026'):
+    assert key in applications['proposedLatex']
+    reference=next(b for b in blocks.values() if b['kind']=='reference' and key in b['latex'])
+    assert reference.get('proposedOnly')
 
 js=r'''
 const assert=require('node:assert/strict');

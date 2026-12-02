@@ -433,8 +433,9 @@ def build(paper):
     text=(HERE/'cusum-related-applications.tex').read_text().strip()
     proposals.append(dict(id='related-cusum-003',blockId=cusum_applications['id'],
                           originalHash=cusum_applications['sourceHash'],proposedLatex=text,
-                          proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente con nueva redacción autorizada para el visor: conservar aplicaciones [49,51,52], recuperar CUSUM como complemento del puntuador contextual y la frase «Prior work has already used CUSUM as a post-processing layer to monitor score streams from upstream models». Explicitar la limitación de cada estudio en su propia oración: Goh [53] elige límites empíricos con validación normal sin especificar el criterio; Wu [54] prescribe la magnitud de cambio delta=1 y el umbral h=3 sin describir la calibración de ninguno. Retirar DSPOT y la actualización de la media por innecesarios aquí; conservar los nombres y valores de los parámetros de Wu en paréntesis. No equiparar delta con nuestro kappa. No introducir el acrónimo ACCSUM, no llamar a sus señales anomaly scores ni atribuirles selección visual o con etiquetas. Mantener fuera las afirmaciones universales de estabilidad, «mostly untapped» y el cierre repetitivo de ventajas de AutoCUSUM.',
+                          proposedHtml=''.join('<p>'+renderer.inline(paragraph)+'</p>'
+                                               for paragraph in re.split(r'\n\s*\n',text)),
+                          reason='Propuesta de tres párrafos autorizada por Jorge para el visor: conservar aplicaciones [49,51,52] y describir las limitaciones documentadas de Goh [53] y Wu [54], sin atribuirles selección visual o con etiquetas. Incorporar NN-CUSUM (Gong): entrenamiento online para comparar referencia y observaciones recientes, calibración pre-change y objetivo de falsas alarmas expresado mediante ARL in-control. Incorporar TCN-AE–CUSUM (Wang): referencia equivalente mu_0+0.5*sigma_0 y límite 5*sigma_0, definiendo media/desviación de los scores de error de reconstrucción en validación normal y el subíndice 0 como condición in-control. Cerrar con selección conjunta de kappa/h bajo un criterio explícito, sin pedir una tasa objetivo ni multiplicadores SPC, y operación tras un puntuador existente sin entrenamiento neuronal adicional en la decisión. No reclamar primacía normal-only, ausencia de decisiones de diseño ni superioridad empírica. Añadir ambas referencias solo a la bibliografía propuesta; mantener el original intacto y esta revisión pendiente en amarillo.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
@@ -474,6 +475,25 @@ def build(paper):
                  '<em>Proceedings of the IEEE</em>, 2021. '
                  '<a href="https://doi.org/10.1109/JPROC.2021.3052449">doi: 10.1109/JPROC.2021.3052449</a>.</p>',
                  proposedOnly=True)
+    cusum_references=(HERE/'cusum-related-references.bib').read_text()
+    for key,description in (
+        ('gong_nn_cusum_2024',
+         'T. Gong, J. Lee, X. Cheng, and Y. Xie, '
+         '“Neural network-based CUSUM for online change-point detection,” '
+         '<em>arXiv:2210.17312</em>, version 6, 2024. '
+         '<a href="https://arxiv.org/abs/2210.17312v6">arXiv:2210.17312v6</a>.'),
+        ('wang_tcn_ae_cusum_2026',
+         'C. Wang, W. Xin, J. Li, X. Zheng, Y. Zhao, and Z. He, '
+         '“TCN-AE with CUSUM Control Chart for Online Anomaly Detection in Hydraulic Support Pressure Data,” '
+         '<em>Mathematics</em>, vol. 14, no. 13, Art. no. 2285, 2026. '
+         '<a href="https://doi.org/10.3390/math14132285">doi: 10.3390/math14132285</a>.')):
+        entry=re.search(r'(?ms)^@\w+\{'+re.escape(key)+r',.*?^\}',cusum_references)
+        if not entry:raise ValueError('Missing proposed CUSUM bibliography entry: '+key)
+        number=renderer.citations[key]
+        renderer.add('reference',entry[0],'../paper-review/cusum-related-references.bib',
+                     cusum_references[:entry.start()].count('\n')+1,
+                     '<p class="reference"><span>['+str(number)+']</span> '+description+'</p>',
+                     proposedOnly=True)
     review_statuses={proposal['blockId']:proposal['status'] for proposal in proposals}
     review_content={proposal['blockId']:proposal['proposedHtml'] for proposal in proposals}
     initial_block=next((block['id'] for block in renderer.blocks
