@@ -459,7 +459,31 @@ def build(paper):
     proposals.append(dict(id='methodology-overview-001',blockId=methodology_opening['id'],
                           originalHash=methodology_opening['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta inicial pendiente para la apertura de Methodology: From Scores to Labels: presentar la figura y las dos etapas sin reiterar la novedad de la arquitectura. Stage 1 genera scores escalares con un modelo entrenado en normalidad; Stage 2 aplica CUSUM unilateral para etiquetas binarias. Nombrar kappa/h y separar calibración conjunta con una muestra finita normal de operación con parámetros fijos. Retirar «continuous», «our proposed sequential decision module» y el anuncio innecesario de los siguientes subapartados. No fijar todavía la arquitectura concreta del puntuador ni la combinación final de objetivos; no modificar la figura ni el resto de metodología.',
+                          reason='Apertura aprobada por Jorge: presentar la figura y las dos etapas con scores escalares, y usar «an automatically calibrated CUSUM chart» en lugar de destacar aquí que es unilateral. Nombrar kappa/h y separar calibración conjunta con una muestra finita normal de operación con parámetros fijos. Mantener el modelo puntuador genérico; la formulación unilateral se explicará después. Marcar en verde en ambas columnas, sin comparación de palabras.',
+                          status='accepted',comment='',updatedAt=0))
+    architecture=renderer.blocks[methodology_position+2]
+    if architecture['kind']!='figure' or 'fig:architecture' not in architecture['latex']:
+        raise ValueError('Missing methodology architecture figure')
+    text=(HERE/'methodology-architecture.tex').read_text().strip()
+    figure_html=renderer.environment('figure*',text).replace(
+        '<figure>','<figure><div class="figure-provisional-label">PROVISIONAL</div>',1)
+    proposals.append(dict(id='methodology-architecture-001',blockId=architecture['id'],
+                          originalHash=architecture['sourceHash'],proposedLatex=text,
+                          proposedHtml=figure_html,
+                          reason='Caption aprobada por Jorge: Stage 1 genera scores y Stage 2 produce etiquetas binarias mediante CUSUM calibrado automáticamente por AutoCUSUM. Por petición explícita, duplicar la imagen original y añadir un rótulo grande rojo PROVISIONAL encima, en la composición de la figura. Conservar los píxeles del diagrama y el original de comparación. El rediseño genérico de Stage 1 sigue como TODO hasta conocer resultados y puntuadores definitivos; se aprueba esta representación provisional en verde.',
+                          status='accepted',comment='',updatedAt=0))
+    score_generation_position=next(i for i,block in enumerate(renderer.blocks)
+                                   if block['source']=='sections/3_methodology.tex'
+                                   and block['kind']=='heading'
+                                   and 'Stage 1: Anomaly Score Generation' in block['html'])
+    score_interface=renderer.blocks[score_generation_position+1]
+    if score_interface['kind']!='paragraph' or not score_interface['latex'].startswith('The scoring block'):
+        raise ValueError('Missing scoring interface paragraph')
+    text=(HERE/'methodology-score-interface.tex').read_text().strip()
+    proposals.append(dict(id='methodology-score-interface-001',blockId=score_interface['id'],
+                          originalHash=score_interface['sourceHash'],proposedLatex=text,
+                          proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta inicial pendiente para Stage 1: definir el stream de entrada, su dimensión y el score escalar por observación; explicitar que solo se usa información disponible hasta t. Mantener entrenamiento en normalidad y orientación del score, con valores grandes como mayor desviación. Declarar scores no negativos como convención de la interfaz, sin afirmar que cualquier transformación monótona sea sin pérdida de generalidad para CUSUM. Separar el puntuador de la calibración, sin modificarlo ni fijar aún su arquitectura. No afirmar discriminación garantizada ni equivalencia de resultados entre puntuadores.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]

@@ -19,10 +19,10 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==24
+assert len(data['initialProposals'])==26
 p=data['initialProposals'][0]
 for proposal in data['initialProposals']:
-    assert proposal['status']==('pending' if proposal['id']=='methodology-overview-001' else 'accepted')
+    assert proposal['status']==('pending' if proposal['id']=='methodology-score-interface-001' else 'accepted')
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
 proposals_by_block={proposal['blockId']:proposal for proposal in data['initialProposals']}
 proposed_sources='\n'.join(proposals_by_block.get(block['id'],{}).get('proposedLatex',block['latex'])
@@ -32,7 +32,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 assert data['initialBlock']==next(proposal['blockId'] for proposal in data['initialProposals']
-                                if proposal['id']=='methodology-overview-001')
+                                if proposal['id']=='methodology-score-interface-001')
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()
@@ -41,6 +41,13 @@ assert sum(b['kind']=='table' for b in blocks.values())==9
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
 assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==4
+architecture=next(proposal for proposal in data['initialProposals'] if proposal['id']=='methodology-architecture-001')
+assert architecture['status']=='accepted' and 'figure-provisional-label' in architecture['proposedHtml']
+assert architecture['proposedHtml'].count('PROVISIONAL')==1
+assert 'architecture-diagram-horizontal-provisional.png' in architecture['proposedHtml']
+assert (paper/'Images/architecture-diagram-horizontal-provisional.png').read_bytes()==(paper/'Images/architecture-diagram-horizontal.png').read_bytes()
+assert (HERE/'assets/Images/architecture-diagram-horizontal-provisional.png').read_bytes()==(paper/'Images/architecture-diagram-horizontal.png').read_bytes()
+assert 'PROVISIONAL' not in blocks[architecture['blockId']]['html']
 
 # A single original paragraph can become several proposed paragraphs without
 # flattening their boundaries when word highlighting is enabled.
