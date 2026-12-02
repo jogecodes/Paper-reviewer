@@ -22,7 +22,7 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==23
 p=data['initialProposals'][0]
 for proposal in data['initialProposals']:
-    assert proposal['status']==('pending' if proposal['id']=='related-cusum-003' else 'accepted') and proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
+    assert proposal['status']=='accepted' and proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
 proposals_by_block={proposal['blockId']:proposal for proposal in data['initialProposals']}
 proposed_sources='\n'.join(proposals_by_block.get(block['id'],{}).get('proposedLatex',block['latex'])
                            for block in data['blocks'] if block['source'].startswith('sections/'))
@@ -30,7 +30,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     deletion=next(proposal for proposal in data['initialProposals'] if proposal['id']=='reference-drop-'+key)
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
-assert data['initialBlock']==next(proposal['blockId'] for proposal in data['initialProposals'] if proposal['id']=='related-cusum-003')
+assert data['initialBlock']=='related-cusum-additional-studies'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()
@@ -50,11 +50,16 @@ assert left.count('<p>')==1 and right.count('<p>')==2
 assert 'word-removed' in left and 'word-added' in right
 assert standalone_module.TextContent(right).text.endswith('Another study.')
 applications=next(proposal for proposal in data['initialProposals'] if proposal['id']=='related-cusum-003')
-assert applications['proposedHtml'].count('<p>')==3
-_,marked=standalone_module.marked_paragraphs(blocks[applications['blockId']]['html'],applications['proposedHtml'])
-assert marked.count('<p>')==3
+assert applications['proposedHtml'].count('<p>')==1
+assert 'but prescribed the size of the change to be detected and the alarm threshold' in applications['proposedLatex']
+additions=[blocks[key] for key in ('related-cusum-additional-studies','related-cusum-calibration-positioning')]
+applications_position=data['blocks'].index(blocks[applications['blockId']])
+assert data['blocks'][applications_position+1:applications_position+3]==additions
+for addition in additions:
+    assert addition.get('proposedOnly') and addition['reviewStatus']=='pending'
+    assert addition['html'].count('<p>')==1
 for key in ('gong_nn_cusum_2024','wang_tcn_ae_cusum_2026'):
-    assert key in applications['proposedLatex']
+    assert key in additions[0]['latex']
     reference=next(b for b in blocks.values() if b['kind']=='reference' and key in b['latex'])
     assert reference.get('proposedOnly')
 

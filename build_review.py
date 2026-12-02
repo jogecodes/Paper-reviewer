@@ -430,13 +430,27 @@ def build(paper):
     cusum_applications=renderer.blocks[cusum_position+3]
     if cusum_applications['kind']!='paragraph' or not cusum_applications['latex'].startswith('Because CUSUM'):
         raise ValueError('Missing CUSUM applications paragraph')
-    text=(HERE/'cusum-related-applications.tex').read_text().strip()
+    cusum_applications_source=(HERE/'cusum-related-applications.tex').read_text()
+    cusum_applications_paragraphs=re.split(r'\n\s*\n',cusum_applications_source.strip())
+    if len(cusum_applications_paragraphs)!=3:
+        raise ValueError('Expected three CUSUM applications paragraphs')
+    text=cusum_applications_paragraphs[0]
     proposals.append(dict(id='related-cusum-003',blockId=cusum_applications['id'],
                           originalHash=cusum_applications['sourceHash'],proposedLatex=text,
-                          proposedHtml=''.join('<p>'+renderer.inline(paragraph)+'</p>'
-                                               for paragraph in re.split(r'\n\s*\n',text)),
-                          reason='Propuesta de tres párrafos autorizada por Jorge para el visor: conservar aplicaciones [49,51,52] y describir las limitaciones documentadas de Goh [53] y Wu [54], sin atribuirles selección visual o con etiquetas. Incorporar NN-CUSUM (Gong): entrenamiento online para comparar referencia y observaciones recientes, calibración pre-change y objetivo de falsas alarmas expresado mediante ARL in-control. Incorporar TCN-AE–CUSUM (Wang): referencia equivalente mu_0+0.5*sigma_0 y límite 5*sigma_0, definiendo media/desviación de los scores de error de reconstrucción en validación normal y el subíndice 0 como condición in-control. Cerrar con selección conjunta de kappa/h bajo un criterio explícito, sin pedir una tasa objetivo ni multiplicadores SPC, y operación tras un puntuador existente sin entrenamiento neuronal adicional en la decisión. No reclamar primacía normal-only, ausencia de decisiones de diseño ni superioridad empírica. Añadir ambas referencias solo a la bibliografía propuesta; mantener el original intacto y esta revisión pendiente en amarillo.',
-                          status='pending',comment='',updatedAt=0))
+                          proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Párrafo aprobado por Jorge: conservar aplicaciones [49,51,52], el argumento del post-processing y los precedentes Goh [53] y Wu [54]. Sustituir literalmente el cierre de Wu por «but prescribed the size of the change to be detected and the alarm threshold, without explaining how either value was determined». No atribuir selección visual ni calibración con etiquetas. Marcar solo este primer párrafo en verde en ambas columnas, sin comparación de palabras; el original permanece intacto. Los dos párrafos nuevos sobre Gong/Wang y AutoCUSUM quedan pendientes en amarillo como añadidos independientes.',
+                          status='accepted',comment='',updatedAt=0))
+    insertion_position=renderer.blocks.index(cusum_applications)+1
+    for offset,(block_id,text) in enumerate(zip(
+            ('related-cusum-additional-studies','related-cusum-calibration-positioning'),
+            cusum_applications_paragraphs[1:])):
+        line=cusum_applications_source[:cusum_applications_source.index(text)].count('\n')+1
+        addition=renderer.add('paragraph',text,'../paper-review/cusum-related-applications.tex',line,
+                              '<p>'+renderer.inline(text)+'</p>',
+                              proposedOnly=True,reviewStatus='pending')
+        addition['id']=block_id
+        renderer.blocks.remove(addition)
+        renderer.blocks.insert(insertion_position+offset,addition)
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
