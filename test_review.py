@@ -30,7 +30,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     deletion=next(proposal for proposal in data['initialProposals'] if proposal['id']=='reference-drop-'+key)
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
-assert data['initialBlock']=='related-cusum-additional-studies'
+assert data['initialBlock']=='related-cusum-calibration-positioning'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()
@@ -55,8 +55,8 @@ assert 'but prescribed the size of the change to be detected and the alarm thres
 additions=[blocks[key] for key in ('related-cusum-additional-studies','related-cusum-calibration-positioning')]
 applications_position=data['blocks'].index(blocks[applications['blockId']])
 assert data['blocks'][applications_position+1:applications_position+3]==additions
-for addition in additions:
-    assert addition.get('proposedOnly') and addition['reviewStatus']=='pending'
+for addition,status in zip(additions,('accepted','pending')):
+    assert addition.get('proposedOnly') and addition['reviewStatus']==status
     assert addition['html'].count('<p>')==1
 for key in ('gong_nn_cusum_2024','wang_tcn_ae_cusum_2026'):
     assert key in additions[0]['latex']
