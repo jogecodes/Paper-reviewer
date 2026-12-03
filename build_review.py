@@ -522,7 +522,7 @@ def build(paper):
         proposals.append(dict(id='methodology-score-forecasting-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente: convertir la implementación específica del transformer en un ejemplo de scoring por predicción, sin fijar la familia definitiva de puntuadores. Sustituir encoder/decoder por f_theta, llamar prediction error a la discrepancia con una observación futura y alinear s_t con x_t usando la ventana anterior W_(t-1). Conservar el entrenamiento normal y explicitar que es un mecanismo posible, no una restricción de AutoCUSUM. No fijar tratamiento de warm-up ni modificar implementación o manuscrito.',
+                              reason='Propuesta pendiente revisada con Jorge: abrir con el uso de los forecasting models como predictores one-step-ahead para obtener los scores de Stage 2. Recuperar la observación posterior a la ventana y la distancia euclídea entre predicción y valor observado. Conservar la definición de ventana anterior, sin repetirla aquí; definir x_hat_t=f_theta(W_(t-1)) y s_t=||x_t-x_hat_t||_2. Cerrar con entrenamiento normal e interpretación de errores mayores. Retirar el cierre reiterativo sobre arquitectura de AutoCUSUM. No fijar arquitecturas, warm-up ni implementación; si se incluyen otros mecanismos de scoring, describirlos aparte antes de cerrar el manuscrito.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
