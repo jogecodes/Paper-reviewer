@@ -589,7 +589,16 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-overview-001',
                           blockId=optimization_opening['id'],originalHash=optimization_opening['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente para abrir The AutoCUSUM Optimization Algorithm: presentar la selección conjunta de kappa/h desde una secuencia finita y ordenada de anomaly scores obtained from normal behavior, explicitando su procedencia por petición de Jorge, y formular la calibración como optimización restringida. Retirar la motivación genérica sobre malos parámetros, ya explicada antes. No fijar todavía combinación de objetivos, entropía, resultados ni detalles experimentales; revisar los párrafos posteriores uno a uno. Mostrar amarillo y avanzar el foco a esta apertura.',
+                          reason='Apertura aprobada por Jorge en verde de The AutoCUSUM Optimization Algorithm: presentar la selección conjunta de kappa/h desde una secuencia finita y ordenada de anomaly scores obtained from normal behavior, explicitando su procedencia por petición de Jorge, y formular la calibración como optimización restringida. Retirar la motivación genérica sobre malos parámetros, ya explicada antes. No fijar todavía combinación de objetivos, entropía, resultados ni detalles experimentales; revisar los párrafos posteriores uno a uno. Mostrar verde en ambas columnas, sin marcas de palabras; avanzar al requisito de no degeneración.',
+                          status='accepted',comment='',updatedAt=0))
+    nondegeneracy=renderer.blocks[optimization_position+2]
+    if nondegeneracy['kind']!='paragraph' or not nondegeneracy['latex'].startswith('Supervised calibration'):
+        raise ValueError('Missing optimization non-degeneracy paragraph')
+    text=(HERE/'methodology-optimization-nondegeneracy.tex').read_text().strip()
+    proposals.append(dict(id='methodology-optimization-nondegeneracy-001',
+                          blockId=nondegeneracy['id'],originalHash=nondegeneracy['sourceHash'],
+                          proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta pendiente: centrar este párrafo en las consecuencias metodológicas de calibrar con normalidad, sin repetir el argumento de sesgo por supervisión de la introducción. Sin observaciones anómalas no se optimizan directamente sensibilidad ni delay. Reducir solo alarmas admite soluciones triviales si no se restringe h; conservar h hacia infinito como ejemplo conceptual, no como solución admisible del espacio final. Formular evitar degeneración como requisito, sin afirmar garantías sobre anomalías desconocidas ni fijar objetivos definitivos.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
