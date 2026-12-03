@@ -598,7 +598,7 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-nondegeneracy-001',
                           blockId=nondegeneracy['id'],originalHash=nondegeneracy['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Fusión pendiente: unir literalmente el roadmap de tres componentes al párrafo de no degeneración. Reabrir ambos bloques en amarillo por petición de Jorge y centrar el visor en el párrafo fusionado. Conservar las afirmaciones sobre calibración normal y ausencia de etiquetas, sin fijar objetivos definitivos ni modificar fuentes del manuscrito.',
+                          reason='Fusión pendiente revisada con Jorge: conservar el argumento de no degeneración, recuperar como objetivo retener información útil del score mientras se limitan falsas alarmas, e introducir los tres componentes mediante «To operationalize this idea». No afirmar maximización formal de información mientras no se fijen los objetivos definitivos. Mantener ambos bloques en amarillo y el foco en el párrafo fusionado; no modificar fuentes del manuscrito.',
                           status='pending',comment='',updatedAt=0))
     optimization_roadmap=renderer.blocks[optimization_position+3]
     if (optimization_roadmap['kind']!='paragraph'
@@ -608,7 +608,7 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-roadmap-001',
                           blockId=optimization_roadmap['id'],originalHash=optimization_roadmap['sourceHash'],
                           proposedLatex=text,proposedHtml=('<p>'+renderer.inline(text)+'</p>' if text else ''),
-                          reason='Eliminación pendiente del bloque separado: su redacción aprobada se conserva íntegra al final del párrafo anterior. El roadmap introduce los tres componentes y precede a Component 1. Mostrar el cambio en amarillo; no duplicar el texto ni modificar fuentes del manuscrito.',
+                          reason='Eliminación pendiente del bloque separado: su contenido de tres componentes se conserva al final del párrafo anterior, introducido por To operationalize this idea. El roadmap introduce los tres componentes y precede a Component 1. Mostrar el cambio en amarillo; no duplicar el texto ni modificar fuentes del manuscrito.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
