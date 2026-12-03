@@ -22,7 +22,7 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==40
 p=data['initialProposals'][0]
 for proposal in data['initialProposals']:
-    assert proposal['status']==('pending' if proposal['id']=='methodology-optimization-roadmap-001' else 'accepted')
+    assert proposal['status']=='accepted'
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
 proposals_by_block={proposal['blockId']:proposal for proposal in data['initialProposals']}
 proposed_sources='\n'.join(proposals_by_block.get(block['id'],{}).get('proposedLatex',block['latex'])
@@ -33,7 +33,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
 assert next_block['latex'].startswith(r'\textsc{AutoCUSUM} therefore formalizes')
-assert proposals_by_block[next_block['id']]['status']=='pending'
+assert proposals_by_block[next_block['id']]['status']=='accepted'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()

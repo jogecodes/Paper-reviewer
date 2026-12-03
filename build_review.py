@@ -608,8 +608,8 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-roadmap-001',
                           blockId=optimization_roadmap['id'],originalHash=optimization_roadmap['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente: mantener la organización en tres componentes y hacer explícita la optimización conjunta de kappa/h. Retirar el compromiso de preservar la máxima información del score y la afirmación de trade-off fundamental, pues aún no está fijada la combinación mínima de objetivos y la entropía no es el foco acordado. No sustituirlas por garantías de sensibilidad ni por resultados no cerrados. No modificar fuentes del manuscrito; mostrar amarillo y avanzar el foco al roadmap.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Párrafo aprobado por Jorge en verde: mantener la organización en tres componentes y hacer explícita la optimización conjunta de kappa/h. Retirar el compromiso de preservar la máxima información del score y la afirmación de trade-off fundamental, pues aún no está fijada la combinación mínima de objetivos y la entropía no es el foco acordado. No sustituirlas por garantías de sensibilidad ni por resultados no cerrados. No modificar fuentes del manuscrito; mostrar verde sin marcas de palabras y mantener el foco en el roadmap.',
+                          status='accepted',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
@@ -669,12 +669,12 @@ def build(paper):
                      proposedOnly=True)
     review_statuses={proposal['blockId']:proposal['status'] for proposal in proposals}
     review_content={proposal['blockId']:proposal['proposedHtml'] for proposal in proposals}
-    # Focus active edits first; parked provisional material remains visible.
-    initial_block=next((block['id'] for statuses in (('pending','needs_changes'),('provisional',))
-                        for block in renderer.blocks
-                        if review_statuses.get(block['id'],block.get('reviewStatus')) in statuses
+    # Keep focus on the latest approved paragraph when no active edits remain.
+    # Provisional material stays parked until explicitly revisited.
+    initial_block=next((block['id'] for block in renderer.blocks
+                        if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes')
                         and review_content.get(block['id'],block['html']).strip()),
-                       renderer.blocks[0]['id'])
+                       optimization_roadmap['id'])
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
