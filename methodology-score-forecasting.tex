@@ -1,4 +1,4 @@
-To obtain the anomaly scores required by Stage 2, we use the forecasting models as one-step-ahead predictors. Given a window $W_{t-1}$, each model predicts the subsequent observation $\mathbf{x}_t$, producing $\hat{\mathbf{x}}_t=f_\theta(W_{t-1})$. The anomaly score is the Euclidean distance between the predicted and observed values:
+To obtain the anomaly scores required by Stage 2, we use the forecasting models as one-step-ahead predictors. Let $f_\theta$ denote one such model, with learned parameters $\theta$. Given a window $W_{t-1}$, it predicts the subsequent observation $\mathbf{x}_t$, producing $\hat{\mathbf{x}}_t=f_\theta(W_{t-1})$. The anomaly score is the Euclidean distance between the predicted and observed values:
 
 \begin{equation}
     s_t = \big\|\mathbf{x}_t-\hat{\mathbf{x}}_t\big\|_2.
