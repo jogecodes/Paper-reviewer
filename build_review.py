@@ -466,12 +466,11 @@ def build(paper):
     if architecture['kind']!='figure' or 'fig:architecture' not in architecture['latex']:
         raise ValueError('Missing methodology architecture figure')
     text=(HERE/'methodology-architecture.tex').read_text().strip()
-    figure_html=renderer.environment('figure*',text).replace(
-        '<figure>','<figure><div class="figure-provisional-label">PROVISIONAL</div>',1)
+    figure_html=renderer.environment('figure*',text)
     proposals.append(dict(id='methodology-architecture-001',blockId=architecture['id'],
                           originalHash=architecture['sourceHash'],proposedLatex=text,
                           proposedHtml=figure_html,
-                          reason='Caption aprobada por Jorge: Stage 1 genera scores y Stage 2 produce etiquetas binarias mediante CUSUM calibrado automáticamente por AutoCUSUM. Por petición explícita, duplicar la imagen original y añadir un rótulo grande rojo PROVISIONAL encima, en la composición de la figura. Conservar los píxeles del diagrama y el original de comparación. El rediseño genérico de Stage 1 sigue como TODO hasta conocer resultados y puntuadores definitivos; se aprueba esta representación provisional en verde.',
+                          reason='Caption aprobada por Jorge: Stage 1 genera scores y Stage 2 produce etiquetas binarias mediante CUSUM calibrado automáticamente por AutoCUSUM. A petición de Jorge, PROVISIONAL forma ahora parte de los píxeles de la copia PNG, mediante la herramienta integrada de edición de imágenes, y se retira el rótulo separado de HTML y LaTeX. Mantener intacta la imagen original de comparación. El rediseño genérico de Stage 1 sigue como TODO hasta conocer resultados y puntuadores definitivos; esta representación provisional permanece verde.',
                           status='accepted',comment='',updatedAt=0))
     score_generation_position=next(i for i,block in enumerate(renderer.blocks)
                                    if block['source']=='sections/3_methodology.tex'
@@ -493,7 +492,7 @@ def build(paper):
     proposals.append(dict(id='methodology-score-windows-001',blockId=score_windows['id'],
                           originalHash=score_windows['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta inicial pendiente para el siguiente párrafo: definir ventana trailing de longitud fija m y asociar s_t con la observación más reciente. Usar una tupla ordenada en vez de un conjunto para conservar el orden temporal. Retirar la clasificación por paralelización/ausencia de recurrencia, que no es necesaria para describir la interfaz y no excluye el uso de ventanas con otros modelos. Hacer explícito que la ventana contiene presente y pasado; no fijar una arquitectura ni introducir cambios en el código de los puntuadores. El tratamiento inicial de las ventanas y la alineación con los scores concretos deberá precisarse con el protocolo experimental definitivo.',
+                          reason='Propuesta pendiente revisada con Jorge: abrir con dos mecanismos comunes de contexto temporal, actualizar un estado recurrente y usar ventanas explícitas, sin afirmar predominancia ni exhaustividad. Retirar la cláusula de combinación y la reiteración de causalidad, ya descrita antes. Unir la ventana trailing ordenada de longitud m y la asociación de s_t con la observación más reciente en una sola oración: el puntuador transforma la ventana en el score de esa observación. No fijar una arquitectura ni modificar puntuadores. Precisar el tratamiento inicial y la alineación de los scores al cerrar el protocolo experimental.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]

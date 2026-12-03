@@ -50,11 +50,13 @@ assert builder_module.plain_math(r'\mathbf{x}_t\in\mathbb{R}^n')=='x_t∈ℝ^n'
 assert builder_module.plain_math(r's_t\in\mathbb{R}_+')=='s_t∈ℝ_+'
 assert builder_module.plain_math(r'\mathbb{I}')=='𝕀'
 architecture=next(proposal for proposal in data['initialProposals'] if proposal['id']=='methodology-architecture-001')
-assert architecture['status']=='accepted' and 'figure-provisional-label' in architecture['proposedHtml']
-assert architecture['proposedHtml'].count('PROVISIONAL')==1
+assert architecture['status']=='accepted' and 'figure-provisional-label' not in architecture['proposedHtml']
+assert 'PROVISIONAL' not in architecture['proposedHtml']
 assert 'architecture-diagram-horizontal-provisional.png' in architecture['proposedHtml']
-assert (paper/'Images/architecture-diagram-horizontal-provisional.png').read_bytes()==(paper/'Images/architecture-diagram-horizontal.png').read_bytes()
-assert (HERE/'assets/Images/architecture-diagram-horizontal-provisional.png').read_bytes()==(paper/'Images/architecture-diagram-horizontal.png').read_bytes()
+provisional=(paper/'Images/architecture-diagram-horizontal-provisional.png').read_bytes()
+assert provisional.startswith(b'\x89PNG\r\n\x1a\n')
+assert provisional!=(paper/'Images/architecture-diagram-horizontal.png').read_bytes()
+assert (HERE/'assets/Images/architecture-diagram-horizontal-provisional.png').read_bytes()==provisional
 assert 'PROVISIONAL' not in blocks[architecture['blockId']]['html']
 
 # A single original paragraph can become several proposed paragraphs without
