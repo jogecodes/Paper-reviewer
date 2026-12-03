@@ -536,8 +536,26 @@ def build(paper):
     proposals.append(dict(id='methodology-stage2-overview-001',blockId=stage2_opening['id'],
                           originalHash=stage2_opening['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente: abrir con la transformación de la secuencia ordenada de scores en etiquetas binarias y el significado de 0/1. Por petición de Jorge, conservar el énfasis en la contribución con la frase «The automatic joint calibration of the CUSUM parameters constitutes the core methodological contribution of this work», atribuyendo la novedad a la calibración y no al chart clásico. Nombrar kappa/h y su calibración conjunta con scores normales previa a monitoring, con parámetros fijos durante operación. No introducir resets ni desarrollar todavía la recurrencia u objetivos de optimización. Marcar amarillo con comparación de palabras; avanzar el foco a esta apertura.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Párrafo aprobado por Jorge en verde: abrir con la transformación de la secuencia ordenada de scores en etiquetas binarias y el significado de 0/1. Por petición de Jorge, conservar el énfasis en la contribución con la frase «The automatic joint calibration of the CUSUM parameters constitutes the core methodological contribution of this work», atribuyendo la novedad a la calibración y no al chart clásico. Nombrar kappa/h y su calibración conjunta con scores normales previa a monitoring, con parámetros fijos durante operación. No introducir resets ni desarrollar todavía la recurrencia u objetivos de optimización. Marcar verde en ambas columnas, sin comparación de palabras; avanzar a la transformación CUSUM.',
+                          status='accepted',comment='',updatedAt=0))
+    recurrence_position=next(i for i,block in enumerate(renderer.blocks)
+                             if block['source']=='sections/3_methodology.tex'
+                             and block['kind']=='paragraph'
+                             and block['latex'].startswith('In our setting, normal behavior'))
+    recurrence_blocks=renderer.blocks[recurrence_position:recurrence_position+3]
+    if [block['kind'] for block in recurrence_blocks]!=['paragraph','equation','paragraph']:
+        raise ValueError('Missing CUSUM recurrence passage')
+    recurrence_text=(HERE/'methodology-cusum-recurrence.tex').read_text().strip().split('\n\n')
+    if len(recurrence_text)!=3:
+        raise ValueError('Expected CUSUM introduction, equation and explanation')
+    for number,(block,text) in enumerate(zip(recurrence_blocks,recurrence_text),start=1):
+        markup=(renderer.environment('equation',text) if block['kind']=='equation'
+                else '<p>'+renderer.inline(text)+'</p>')
+        proposals.append(dict(id='methodology-cusum-recurrence-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Propuesta pendiente: introducir acumulación unilateral e inicialización c_0=0 sin repetir la orientación de scores. Conservar exactamente la recurrencia. Explicar kappa como referencia para las contribuciones: scores mayores aumentan c, menores lo reducen hasta cero. Retirar la afirmación incorrecta de que max(0,...) absorbe picos positivos. Reconocer acumulación de excedencias moderadas y aumentos por scores grandes, y que un incremento aislado puede disiparse cuando siguen scores por debajo de kappa. Conservar la cita seminal, sin cambios de implementación ni del manuscrito.',
+                              status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'

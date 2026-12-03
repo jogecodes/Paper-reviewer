@@ -1,0 +1,8 @@
+AutoCUSUM accumulates evidence of increases in anomaly scores using a one-sided CUSUM chart. Starting from $c_0=0$, its statistic is updated for each incoming score $s_t$ as
+
+\begin{equation}
+\label{eq:cusum}
+    c_t = \max\{0,\, c_{t-1} + s_t - \kappa\},
+\end{equation}
+
+where $\kappa$ is the reference value controlling each score's contribution to the accumulated evidence \cite{cusumseminal}. Scores above $\kappa$ increase the statistic, while scores below it reduce the statistic toward zero. Both repeated moderate exceedances and a single sufficiently large score can increase $c_t$; an isolated increase can subside as subsequent scores fall below $\kappa$.
