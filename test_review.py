@@ -19,10 +19,10 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==34
+assert len(data['initialProposals'])==36
 p=data['initialProposals'][0]
 for proposal in data['initialProposals']:
-    assert proposal['status']==('pending' if proposal['id'].startswith('methodology-cusum-recurrence-') else 'accepted')
+    assert proposal['status']==('pending' if proposal['id'].startswith('methodology-cusum-') else 'accepted')
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
 proposals_by_block={proposal['blockId']:proposal for proposal in data['initialProposals']}
 proposed_sources='\n'.join(proposals_by_block.get(block['id'],{}).get('proposedLatex',block['latex'])

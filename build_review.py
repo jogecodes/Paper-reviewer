@@ -554,7 +554,19 @@ def build(paper):
         proposals.append(dict(id='methodology-cusum-recurrence-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente: usar la justificación directa elegida por Jorge: «As we are only concerned with increases in anomaly scores, AutoCUSUM uses a one-sided CUSUM chart». Introducir acumulación de desviaciones ascendentes del score e inicialización c_0=0; esta dirección no restringe la dirección de los cambios en las observaciones originales. Conservar exactamente la recurrencia. Explicar kappa como referencia para las contribuciones, omitiendo por petición de Jorge la frase explícita sobre scores mayores y menores que kappa. Retirar la afirmación incorrecta de que max(0,...) absorbe picos positivos. Reconocer acumulación de excedencias moderadas y aumentos por scores grandes, y que un incremento aislado puede disiparse cuando siguen scores por debajo de kappa. Conservar la cita seminal, sin cambios de implementación ni del manuscrito.',
+                              reason='Propuesta pendiente: usar la justificación directa elegida por Jorge: «As we are only concerned with increases in anomaly scores, AutoCUSUM uses a one-sided CUSUM chart». Introducir acumulación de desviaciones ascendentes del score e inicialización c_0=0; esta dirección no restringe la dirección de los cambios en las observaciones originales. Conservar exactamente la recurrencia. Explicar kappa como referencia para las contribuciones, omitiendo por petición de Jorge la frase explícita sobre scores mayores y menores que kappa. Retirar la afirmación incorrecta de que max(0,...) absorbe picos positivos. Por petición de Jorge, retirar toda esa explicación cualitativa y unir la definición de kappa con el párrafo siguiente sobre la secuencia acumulada C, el límite h y la regla binaria. Expresar C como secuencia indexada desde 1. Conservar la cita seminal, sin cambios de implementación ni del manuscrito.',
+                              status='pending',comment='',updatedAt=0))
+    decision_blocks=renderer.blocks[recurrence_position+3:recurrence_position+5]
+    if ([block['kind'] for block in decision_blocks]!=['paragraph','equation']
+            or not decision_blocks[0]['latex'].startswith('The resulting accumulation sequence')):
+        raise ValueError('Missing CUSUM decision-limit paragraph and equation')
+    for number,block in enumerate(decision_blocks,start=1):
+        text='' if block['kind']=='paragraph' else block['latex']
+        markup='' if not text else renderer.environment('equation',text)
+        proposals.append(dict(id='methodology-cusum-decision-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Propuesta pendiente solicitada por Jorge: trasladar el contenido del párrafo sobre C y h al cierre que define kappa, después de la recurrencia, y eliminar el bloque separado para no duplicarlo. Conservar íntegra la ecuación de decisión binaria. No modificar fuentes del manuscrito ni implementación.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
