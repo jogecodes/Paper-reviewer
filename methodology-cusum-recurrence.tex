@@ -5,4 +5,4 @@ As we are only concerned with increases in anomaly scores, AutoCUSUM uses a one-
     c_t = \max\{0,\, c_{t-1} + s_t - \kappa\},
 \end{equation}
 
-where $\kappa$ is the reference value controlling each score's contribution to the accumulated evidence \cite{cusumseminal}. The resulting accumulation sequence $C=(c_t)_{t\geq1}$, with $c_t\in\mathbb{R}_+$, is monitored against a decision limit $h>0$. An alarm is raised at time $t$ whenever $c_t\geq h$, yielding the binary decision rule:
+where $\kappa$ is the reference value controlling each score's contribution to the accumulated evidence \cite{cusumseminal}. The accumulated effect of an isolated spike can dissipate as subsequent scores fall below $\kappa$. The resulting accumulation sequence $C=(c_t)_{t\geq1}$, with $c_t\in\mathbb{R}_+$, is monitored against a decision limit $h>0$. An alarm is raised at time $t$ whenever $c_t\geq h$, yielding the binary decision rule:
