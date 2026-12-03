@@ -598,7 +598,7 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-nondegeneracy-001',
                           blockId=nondegeneracy['id'],originalHash=nondegeneracy['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Fusión pendiente revisada con Jorge: conservar el argumento de no degeneración, recuperar como objetivo retener información útil del score mientras se limitan falsas alarmas, e introducir los tres componentes mediante «To operationalize this idea». No afirmar maximización formal de información mientras no se fijen los objetivos definitivos. Mantener ambos bloques en amarillo y el foco en el párrafo fusionado; no modificar fuentes del manuscrito.',
+                          reason='Fusión pendiente revisada con Jorge: conservar el argumento de no degeneración y To operationalize this idea. A petición explícita, formular el objetivo como limitar falsas alarmas reteniendo tanta información como sea posible del score original y usando únicamente scores obtenidos de comportamiento normal. Mantener aims como formulación del objetivo, sin presentar una garantía alcanzada ni fijar aquí una medida de información. Conservar ambos bloques en amarillo y el foco en el fusionado; no modificar fuentes del manuscrito.',
                           status='pending',comment='',updatedAt=0))
     optimization_roadmap=renderer.blocks[optimization_position+3]
     if (optimization_roadmap['kind']!='paragraph'
