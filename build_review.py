@@ -598,8 +598,8 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-nondegeneracy-001',
                           blockId=nondegeneracy['id'],originalHash=nondegeneracy['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Párrafo revisado aceptado para avanzar: centrar las consecuencias metodológicas de calibrar con normalidad, sin repetir el argumento de sesgo por supervisión de la introducción. Sin observaciones anómalas no se optimizan directamente sensibilidad ni delay. Reducir solo alarmas admite soluciones triviales si no se restringe h; conservar h hacia infinito como ejemplo conceptual, no como solución admisible del espacio final. Formular evitar degeneración como requisito, sin afirmar garantías sobre anomalías desconocidas ni fijar objetivos definitivos.',
-                          status='accepted',comment='',updatedAt=0))
+                          reason='Fusión pendiente: unir literalmente el roadmap de tres componentes al párrafo de no degeneración. Reabrir ambos bloques en amarillo por petición de Jorge y centrar el visor en el párrafo fusionado. Conservar las afirmaciones sobre calibración normal y ausencia de etiquetas, sin fijar objetivos definitivos ni modificar fuentes del manuscrito.',
+                          status='pending',comment='',updatedAt=0))
     optimization_roadmap=renderer.blocks[optimization_position+3]
     if (optimization_roadmap['kind']!='paragraph'
             or not optimization_roadmap['latex'].startswith(r'\textsc{AutoCUSUM} therefore formalizes')):
@@ -607,9 +607,9 @@ def build(paper):
     text=(HERE/'methodology-optimization-roadmap.tex').read_text().strip()
     proposals.append(dict(id='methodology-optimization-roadmap-001',
                           blockId=optimization_roadmap['id'],originalHash=optimization_roadmap['sourceHash'],
-                          proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Párrafo aprobado por Jorge en verde: mantener la organización en tres componentes y hacer explícita la optimización conjunta de kappa/h. Retirar el compromiso de preservar la máxima información del score y la afirmación de trade-off fundamental, pues aún no está fijada la combinación mínima de objetivos y la entropía no es el foco acordado. No sustituirlas por garantías de sensibilidad ni por resultados no cerrados. No modificar fuentes del manuscrito; mostrar verde sin marcas de palabras y mantener el foco en el roadmap.',
-                          status='accepted',comment='',updatedAt=0))
+                          proposedLatex=text,proposedHtml=('<p>'+renderer.inline(text)+'</p>' if text else ''),
+                          reason='Eliminación pendiente del bloque separado: su redacción aprobada se conserva íntegra al final del párrafo anterior. El roadmap introduce los tres componentes y precede a Component 1. Mostrar el cambio en amarillo; no duplicar el texto ni modificar fuentes del manuscrito.',
+                          status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
@@ -674,7 +674,7 @@ def build(paper):
     initial_block=next((block['id'] for block in renderer.blocks
                         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes')
                         and review_content.get(block['id'],block['html']).strip()),
-                       optimization_roadmap['id'])
+                       nondegeneracy['id'])
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
