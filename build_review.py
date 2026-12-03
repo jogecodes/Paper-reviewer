@@ -554,8 +554,8 @@ def build(paper):
         proposals.append(dict(id='methodology-cusum-recurrence-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente: usar la justificación directa elegida por Jorge: «As we are only concerned with increases in anomaly scores, AutoCUSUM uses a one-sided CUSUM chart». Introducir acumulación de desviaciones ascendentes del score e inicialización c_0=0; esta dirección no restringe la dirección de los cambios en las observaciones originales. Conservar exactamente la recurrencia. Explicar kappa como referencia para las contribuciones, omitiendo por petición de Jorge la frase explícita sobre scores mayores y menores que kappa. Retirar la afirmación incorrecta de que max(0,...) absorbe picos positivos. Por petición de Jorge, retirar toda esa explicación cualitativa y unir la definición de kappa con el párrafo siguiente sobre la secuencia acumulada C, el límite h y la regla binaria. Expresar C como secuencia indexada desde 1. Conservar la cita seminal, sin cambios de implementación ni del manuscrito.',
-                              status='pending',comment='',updatedAt=0))
+                              reason='Pasaje aprobado por Jorge en verde: usar la justificación directa elegida por Jorge: «As we are only concerned with increases in anomaly scores, AutoCUSUM uses a one-sided CUSUM chart». Introducir acumulación de desviaciones ascendentes del score e inicialización c_0=0; esta dirección no restringe la dirección de los cambios en las observaciones originales. Conservar exactamente la recurrencia. Explicar kappa como referencia para las contribuciones, omitiendo por petición de Jorge la frase explícita sobre scores mayores y menores que kappa. Retirar la afirmación incorrecta de que max(0,...) absorbe picos positivos. Por petición de Jorge, retirar toda esa explicación cualitativa y unir la definición de kappa con el párrafo siguiente sobre la secuencia acumulada C, el límite h y la regla binaria. Expresar C como secuencia indexada desde 1. Conservar la cita seminal, sin cambios de implementación ni del manuscrito.',
+                              status='accepted',comment='',updatedAt=0))
     decision_blocks=renderer.blocks[recurrence_position+3:recurrence_position+5]
     if ([block['kind'] for block in decision_blocks]!=['paragraph','equation']
             or not decision_blocks[0]['latex'].startswith('The resulting accumulation sequence')):
@@ -566,8 +566,17 @@ def build(paper):
         proposals.append(dict(id='methodology-cusum-decision-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente solicitada por Jorge: trasladar el contenido del párrafo sobre C y h al cierre que define kappa, después de la recurrencia, y eliminar el bloque separado para no duplicarlo. Conservar íntegra la ecuación de decisión binaria. No modificar fuentes del manuscrito ni implementación.',
-                              status='pending',comment='',updatedAt=0))
+                              reason='Fusión y regla binaria aprobadas por Jorge en verde: trasladar el contenido del párrafo sobre C y h al cierre que define kappa, después de la recurrencia, y eliminar el bloque separado para no duplicarlo. Conservar íntegra la ecuación de decisión binaria. No modificar fuentes del manuscrito ni implementación.',
+                              status='accepted',comment='',updatedAt=0))
+    episodes=renderer.blocks[recurrence_position+5]
+    if episodes['kind']!='paragraph' or not episodes['latex'].startswith('After an anomalous episode'):
+        raise ValueError('Missing post-decision alarm-episode paragraph')
+    text=(HERE/'methodology-cusum-episodes.tex').read_text().strip()
+    proposals.append(dict(id='methodology-cusum-episodes-001',blockId=episodes['id'],
+                          originalHash=episodes['sourceHash'],proposedLatex=text,
+                          proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta pendiente: sustituir la discusión de reset manual por una definición operativa de episodio como tramo máximo contiguo de etiquetas positivas. Explicar que c_t puede seguir por encima de h durante descensos breves del score y consolidar excursiones intermitentes; formularlo como posibilidad, sin garantizar un episodio por incidente. Retirar la interpretación no justificada de c_t como severidad del incidente y el reclamo de recuperar más información. No fijar todavía protocolo experimental, resultados ni mecanismos de respuesta. Conservar fuentes originales y mostrar el cambio en amarillo.',
+                          status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
