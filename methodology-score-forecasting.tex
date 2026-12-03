@@ -1,7 +1,5 @@
-To obtain the anomaly scores required by Stage 2, we use the forecasting models as one-step-ahead predictors. Let $f_\theta$ denote the prediction mapping with learned parameters $\theta$, producing $\hat{\mathbf{x}}_t=f_\theta(\mathbf{x}_{<t})$ from the preceding observations $\mathbf{x}_{<t}:=(\mathbf{x}_1,\ldots,\mathbf{x}_{t-1})$. Window-based models use the most recent $w$ observations, while recurrent models summarize the history through an internal state. The anomaly score is the mean squared error (MSE) between the predicted and observed values:
+To obtain the anomaly scores required by Stage 2, we use the forecasting models as one-step-ahead predictors. Each model is trained to minimize mean squared prediction error on normal sequences. Let $f_\theta$ denote the prediction mapping with learned parameters $\theta$, producing $\hat{\mathbf{x}}_t=f_\theta(\mathbf{x}_{<t})$ from the preceding observations $\mathbf{x}_{<t}:=(\mathbf{x}_1,\ldots,\mathbf{x}_{t-1})$. Window-based models use the most recent $w$ observations, while recurrent models summarize the history through an internal state. During monitoring, the anomaly score is the mean squared error (MSE) between the predicted and observed values:
 
 \begin{equation}
     s_t = \frac{1}{n}\big\|\mathbf{x}_t-f_\theta(\mathbf{x}_{<t})\big\|_2^2.
 \end{equation}
-
-The models are fitted by minimizing mean squared prediction error over normal training sequences. During monitoring, the same quantity is used as the anomaly score, so continuations that are poorly predicted by the learned normal dynamics yield larger scores.
