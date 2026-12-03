@@ -73,7 +73,7 @@
   function renderBlock(b,side) {
     const el=document.createElement('div');el.id=side+'-'+b.id;el.dataset.block=b.id;
     const status=proposals.get(b.id)?.status||b.reviewStatus;
-    el.className='paper-block '+side+(status==='accepted'?' approved':['pending','needs_changes'].includes(status)?' changed':'');el.innerHTML=content(b,side);
+    el.className='paper-block '+side+(status==='accepted'?' approved':status==='provisional'?' provisional':['pending','needs_changes'].includes(status)?' changed':'');el.innerHTML=content(b,side);
     return el;
   }
   for(const side of ['original','proposed']) {

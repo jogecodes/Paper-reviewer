@@ -104,7 +104,7 @@ def build():
                 if proposal and side=='proposed':
                     content=html.escape(TextContent(content).text)
                 content='<'+tag+'>'+content+'</'+tag+'>'
-            classes='paper-block '+side+(' approved' if review_status=='accepted' else ' changed' if review_status in ('pending','needs_changes') else '')
+            classes='paper-block '+side+(' approved' if review_status=='accepted' else ' provisional' if review_status=='provisional' else ' changed' if review_status in ('pending','needs_changes') else '')
             block_id=html.escape(block['id'],quote=True)
             parts.append('<div id="'+side+'-'+block_id+'" data-block="'+block_id+'" class="'+classes+'">'+content+'</div>')
         return ''.join(parts)

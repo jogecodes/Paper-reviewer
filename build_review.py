@@ -496,12 +496,18 @@ def build(paper):
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
                           reason='Párrafo aprobado por Jorge: abrir con dos mecanismos comunes de contexto temporal, actualizar un estado recurrente y usar ventanas explícitas, sin afirmar predominancia ni exhaustividad. Retirar la cláusula de combinación y la reiteración de causalidad, ya descrita antes. Unir la ventana trailing ordenada de longitud m y la asociación de s_t con la observación más reciente en una sola oración: el puntuador transforma la ventana en el score de esa observación. No fijar una arquitectura ni modificar puntuadores. Precisar el tratamiento inicial y la alineación de los scores al cerrar el protocolo experimental.',
                           status='accepted',comment='',updatedAt=0))
-    # The next inherited block is under review, not an accepted transformer choice.
+    # Keep the inherited attention description visible but provisionally placed.
     transformer_description=next(block for block in renderer.blocks
                                  if block['source']=='sections/3_methodology.tex'
                                  and block['kind']=='paragraph'
                                  and block['latex'].startswith('In the proposed system illustrated'))
-    transformer_description['reviewStatus']='pending'
+    transformer_position=renderer.blocks.index(transformer_description)
+    attention_blocks=renderer.blocks[transformer_position:transformer_position+3]
+    if ([block['kind'] for block in attention_blocks]!=['paragraph','equation','paragraph']
+            or not attention_blocks[-1]['latex'].startswith('where the softmax')):
+        raise ValueError('Missing transformer attention description')
+    for block in attention_blocks:
+        block['reviewStatus']='provisional'
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
@@ -562,7 +568,7 @@ def build(paper):
     review_statuses={proposal['blockId']:proposal['status'] for proposal in proposals}
     review_content={proposal['blockId']:proposal['proposedHtml'] for proposal in proposals}
     initial_block=next((block['id'] for block in renderer.blocks
-                        if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes')
+                        if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes','provisional')
                         and review_content.get(block['id'],block['html']).strip()),
                        renderer.blocks[0]['id'])
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,

@@ -33,7 +33,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
 assert next_block['latex'].startswith('In the proposed system illustrated')
-assert next_block['reviewStatus']=='pending'
+assert next_block['reviewStatus']=='provisional'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()
