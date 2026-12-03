@@ -1,4 +1,4 @@
-Because larger anomaly scores indicate stronger departures from normal behavior, AutoCUSUM uses a one-sided CUSUM chart to accumulate evidence of upward deviations in the score stream. Starting from $c_0=0$, its statistic is updated for each incoming score $s_t$ as
+As we are only concerned with increases in anomaly scores, AutoCUSUM uses a one-sided CUSUM chart. Starting from $c_0=0$, its statistic is updated for each incoming score $s_t$ as
 
 \begin{equation}
 \label{eq:cusum}
