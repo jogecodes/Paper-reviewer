@@ -1,0 +1,7 @@
+For a forecasting-based scorer, the model predicts the current observation from preceding observations. Denoting the predictor by $f_\theta$, an anomaly score can be defined as the prediction error for $\mathbf{x}_t$ given the preceding window $W_{t-1}$:
+
+\begin{equation}
+    s_t = \big\|\mathbf{x}_t-f_\theta(W_{t-1})\big\|_2.
+\end{equation}
+
+The predictor is trained on normal data, and larger prediction errors indicate stronger departures from the learned temporal patterns. This is one possible scoring mechanism; AutoCUSUM operates on the resulting score sequence without relying on the predictor's internal architecture.

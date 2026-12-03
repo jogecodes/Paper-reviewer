@@ -508,6 +508,22 @@ def build(paper):
         raise ValueError('Missing transformer attention description')
     for block in attention_blocks:
         block['reviewStatus']='provisional'
+    forecasting_blocks=renderer.blocks[transformer_position+3:transformer_position+6]
+    if ([block['kind'] for block in forecasting_blocks]!=['paragraph','equation','paragraph']
+            or not forecasting_blocks[0]['latex'].startswith('To obtain the anomaly scores')
+            or not forecasting_blocks[-1]['latex'].startswith('The model is trained')):
+        raise ValueError('Missing forecasting score description')
+    forecasting_text=(HERE/'methodology-score-forecasting.tex').read_text().strip().split('\n\n')
+    if len(forecasting_text)!=3:
+        raise ValueError('Expected forecasting introduction, equation and closing paragraph')
+    for number,(block,text) in enumerate(zip(forecasting_blocks,forecasting_text),start=1):
+        markup=(renderer.environment('equation',text) if block['kind']=='equation'
+                else '<p>'+renderer.inline(text)+'</p>')
+        proposals.append(dict(id='methodology-score-forecasting-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Propuesta pendiente: convertir la implementación específica del transformer en un ejemplo de scoring por predicción, sin fijar la familia definitiva de puntuadores. Sustituir encoder/decoder por f_theta, llamar prediction error a la discrepancia con una observación futura y alinear s_t con x_t usando la ventana anterior W_(t-1). Conservar el entrenamiento normal y explicitar que es un mecanismo posible, no una restricción de AutoCUSUM. No fijar tratamiento de warm-up ni modificar implementación o manuscrito.',
+                              status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
@@ -567,8 +583,10 @@ def build(paper):
                      proposedOnly=True)
     review_statuses={proposal['blockId']:proposal['status'] for proposal in proposals}
     review_content={proposal['blockId']:proposal['proposedHtml'] for proposal in proposals}
-    initial_block=next((block['id'] for block in renderer.blocks
-                        if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes','provisional')
+    # Focus active edits first; parked provisional material remains visible.
+    initial_block=next((block['id'] for statuses in (('pending','needs_changes'),('provisional',))
+                        for block in renderer.blocks
+                        if review_statuses.get(block['id'],block.get('reviewStatus')) in statuses
                         and review_content.get(block['id'],block['html']).strip()),
                        renderer.blocks[0]['id'])
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
