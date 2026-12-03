@@ -536,7 +536,7 @@ def build(paper):
     proposals.append(dict(id='methodology-stage2-overview-001',blockId=stage2_opening['id'],
                           originalHash=stage2_opening['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente: abrir con la transformación de la secuencia ordenada de scores en etiquetas binarias y el significado de 0/1. Retirar «core novel contribution», ya argumentado antes. Nombrar kappa/h y su calibración conjunta con scores normales previa a monitoring, con parámetros fijos durante operación. No introducir resets ni desarrollar todavía la recurrencia u objetivos de optimización. Marcar amarillo con comparación de palabras; avanzar el foco a esta apertura.',
+                          reason='Propuesta pendiente: abrir con la transformación de la secuencia ordenada de scores en etiquetas binarias y el significado de 0/1. Por petición de Jorge, conservar el énfasis en la contribución con la frase «The automatic joint calibration of the CUSUM parameters constitutes the core methodological contribution of this work», atribuyendo la novedad a la calibración y no al chart clásico. Nombrar kappa/h y su calibración conjunta con scores normales previa a monitoring, con parámetros fijos durante operación. No introducir resets ni desarrollar todavía la recurrencia u objetivos de optimización. Marcar amarillo con comparación de palabras; avanzar el foco a esta apertura.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
