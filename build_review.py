@@ -589,7 +589,7 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-overview-001',
                           blockId=optimization_opening['id'],originalHash=optimization_opening['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente para abrir The AutoCUSUM Optimization Algorithm: presentar la selección conjunta de kappa/h desde una secuencia finita y ordenada de scores normales, y formular la calibración como optimización restringida. Retirar la motivación genérica sobre malos parámetros, ya explicada antes. No fijar todavía combinación de objetivos, entropía, resultados ni detalles experimentales; revisar los párrafos posteriores uno a uno. Mostrar amarillo y avanzar el foco a esta apertura.',
+                          reason='Propuesta pendiente para abrir The AutoCUSUM Optimization Algorithm: presentar la selección conjunta de kappa/h desde una secuencia finita y ordenada de anomaly scores obtained from normal behavior, explicitando su procedencia por petición de Jorge, y formular la calibración como optimización restringida. Retirar la motivación genérica sobre malos parámetros, ya explicada antes. No fijar todavía combinación de objetivos, entropía, resultados ni detalles experimentales; revisar los párrafos posteriores uno a uno. Mostrar amarillo y avanzar el foco a esta apertura.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
