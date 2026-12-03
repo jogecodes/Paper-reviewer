@@ -554,8 +554,8 @@ def build(paper):
         proposals.append(dict(id='methodology-cusum-recurrence-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Revisión solicitada por Jorge: retirar la frase sobre disipación del efecto de un spike de esta sección, pues el filtrado ya se explica en la introducción. Recuperar el flujo directo definición de kappa, secuencia C, límite h y regla binaria. Mantener el párrafo de kappa reabierto en amarillo; conservar introducción y ecuación de recurrencia verdes. No modificar fuentes del manuscrito ni implementaciones.',
-                              status=('pending' if number==3 else 'accepted'),comment='',updatedAt=0))
+                              reason='Revisión solicitada por Jorge: retirar la frase sobre disipación del efecto de un spike de esta sección, pues el filtrado ya se explica en la introducción. Recuperar el flujo directo definición de kappa, secuencia C, límite h y regla binaria. Jorge aprueba de nuevo el párrafo de kappa en verde; conservar introducción y ecuación de recurrencia verdes. No modificar fuentes del manuscrito ni implementaciones.',
+                              status='accepted',comment='',updatedAt=0))
     decision_blocks=renderer.blocks[recurrence_position+3:recurrence_position+5]
     if ([block['kind'] for block in decision_blocks]!=['paragraph','equation']
             or not decision_blocks[0]['latex'].startswith('The resulting accumulation sequence')):
@@ -575,7 +575,21 @@ def build(paper):
     proposals.append(dict(id='methodology-cusum-episodes-001',blockId=episodes['id'],
                           originalHash=episodes['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente: sustituir la discusión de reset manual por una definición operativa de episodio como tramo contiguo de etiquetas positivas, omitiendo maximal y la explicación de los límites por preferencia explícita de Jorge. Explicar que c_t puede seguir por encima de h durante descensos breves del score y consolidar excursiones intermitentes; formularlo como posibilidad, sin garantizar un episodio por incidente. Por petición de Jorge, omitir la frase sobre el efecto del spike en esta sección y conservar aquí únicamente definición de episodio y consolidación. Usar at or above h conforme a la desigualdad de decisión. Mantener ambos párrafos modificados en amarillo. Retirar la interpretación no justificada de c_t como severidad del incidente y el reclamo de recuperar más información. No fijar todavía protocolo experimental, resultados ni mecanismos de respuesta. Conservar fuentes originales y mostrar el cambio en amarillo.',
+                          reason='Párrafo aprobado por Jorge en verde, con apertura «We define an alarm episode as»: sustituir la discusión de reset manual por una definición operativa de episodio como tramo contiguo de etiquetas positivas, omitiendo maximal y la explicación de los límites por preferencia explícita de Jorge. Explicar que c_t puede seguir por encima de h durante descensos breves del score y consolidar excursiones intermitentes; formularlo como posibilidad, sin garantizar un episodio por incidente. Por petición de Jorge, omitir la frase sobre el efecto del spike en esta sección y conservar aquí únicamente definición de episodio y consolidación. Usar at or above h conforme a la desigualdad de decisión. Jorge aprueba ambos párrafos revisados en verde. Retirar la interpretación no justificada de c_t como severidad del incidente y el reclamo de recuperar más información. No fijar todavía protocolo experimental, resultados ni mecanismos de respuesta. Conservar fuentes originales y mostrar la aprobación en verde, sin marcas de palabras.',
+                          status='accepted',comment='',updatedAt=0))
+    optimization_position=next(i for i,block in enumerate(renderer.blocks)
+                               if block['source']=='sections/3_methodology.tex'
+                               and block['kind']=='heading'
+                               and 'Optimization Algorithm' in block['latex'])
+    optimization_opening=renderer.blocks[optimization_position+1]
+    if (optimization_opening['kind']!='paragraph'
+            or not optimization_opening['latex'].startswith('The effectiveness of the decision module')):
+        raise ValueError('Missing optimization opening paragraph')
+    text=(HERE/'methodology-optimization-overview.tex').read_text().strip()
+    proposals.append(dict(id='methodology-optimization-overview-001',
+                          blockId=optimization_opening['id'],originalHash=optimization_opening['sourceHash'],
+                          proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta pendiente para abrir The AutoCUSUM Optimization Algorithm: presentar la selección conjunta de kappa/h desde una secuencia finita y ordenada de scores normales, y formular la calibración como optimización restringida. Retirar la motivación genérica sobre malos parámetros, ya explicada antes. No fijar todavía combinación de objetivos, entropía, resultados ni detalles experimentales; revisar los párrafos posteriores uno a uno. Mostrar amarillo y avanzar el foco a esta apertura.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
