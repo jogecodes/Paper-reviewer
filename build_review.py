@@ -524,8 +524,20 @@ def build(paper):
         proposals.append(dict(id='methodology-score-forecasting-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente revisada con Jorge: usar el predictor causal f_theta(x_<t), introducir theta y la historia, cubrir ventanas de longitud w y contexto recurrente sin desarrollar la ecuación de estado. Cambiar m por w también en el párrafo aprobado anterior, por petición explícita. Por petición de Jorge, integrar «Each model is trained to minimize the mean squared error (MSE) of its predictions on normal sequences» en el párrafo introductorio y usar después «During monitoring, the anomaly score is the very same MSE between the predicted and observed values». Eliminar el cierre separado: la ecuación ya define el uso de MSE como score y antes se ha explicado la orientación de los valores. Corrección MSE aprobada explícitamente por Jorge: definir el score como (1/n)||x_t-f_theta(x_<t)||_2^2 y recuperar que se minimiza mean squared prediction error en entrenamiento y se usa la misma cantidad durante monitoring. Se aplica también la corrección puntual MSE al manuscrito v2 para concordar con la implementación; el resto de esta reformulación continúa pendiente. No cambiar implementaciones, familias definitivas ni warm-up.',
-                              status='pending',comment='',updatedAt=0))
+                              reason='Pasaje aprobado por Jorge en verde: usar el predictor causal f_theta(x_<t), introducir theta y la historia, cubrir ventanas de longitud w y contexto recurrente sin desarrollar la ecuación de estado. Cambiar m por w también en el párrafo aprobado anterior, por petición explícita. Por petición de Jorge, integrar «Each model is trained to minimize the mean squared error (MSE) of its predictions on normal sequences» en el párrafo introductorio y usar después «During monitoring, the anomaly score is the very same MSE between the predicted and observed values». Eliminar el cierre separado: la ecuación ya define el uso de MSE como score y antes se ha explicado la orientación de los valores. Corrección MSE aprobada explícitamente por Jorge: definir el score como (1/n)||x_t-f_theta(x_<t)||_2^2 y recuperar que se minimiza mean squared prediction error en entrenamiento y se usa la misma cantidad durante monitoring. Se aplica también la corrección puntual MSE al manuscrito v2 para concordar con la implementación; Jorge aprueba ahora la reformulación completa para el visor, incluida la eliminación del cierre; no se aplican esas otras revisiones al manuscrito. No cambiar implementaciones, familias definitivas ni warm-up.',
+                              status='accepted',comment='',updatedAt=0))
+    stage2_position=next(i for i,block in enumerate(renderer.blocks)
+                         if block['source']=='sections/3_methodology.tex'
+                         and block['kind']=='heading' and 'Stage 2:' in block['latex'])
+    stage2_opening=renderer.blocks[stage2_position+1]
+    if stage2_opening['kind']!='paragraph' or not stage2_opening['latex'].startswith('Stage~2,'):
+        raise ValueError('Missing Stage 2 opening paragraph')
+    text=(HERE/'methodology-stage2-overview.tex').read_text().strip()
+    proposals.append(dict(id='methodology-stage2-overview-001',blockId=stage2_opening['id'],
+                          originalHash=stage2_opening['sourceHash'],proposedLatex=text,
+                          proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta pendiente: abrir con la transformación de la secuencia ordenada de scores en etiquetas binarias y el significado de 0/1. Retirar «core novel contribution», ya argumentado antes. Nombrar kappa/h y su calibración conjunta con scores normales previa a monitoring, con parámetros fijos durante operación. No introducir resets ni desarrollar todavía la recurrencia u objetivos de optimización. Marcar amarillo con comparación de palabras; avanzar el foco a esta apertura.',
+                          status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
