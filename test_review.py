@@ -22,7 +22,7 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==27
 p=data['initialProposals'][0]
 for proposal in data['initialProposals']:
-    assert proposal['status']==('pending' if proposal['id']=='methodology-score-windows-001' else 'accepted')
+    assert proposal['status']=='accepted'
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
 proposals_by_block={proposal['blockId']:proposal for proposal in data['initialProposals']}
 proposed_sources='\n'.join(proposals_by_block.get(block['id'],{}).get('proposedLatex',block['latex'])
@@ -31,8 +31,9 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     deletion=next(proposal for proposal in data['initialProposals'] if proposal['id']=='reference-drop-'+key)
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
-assert data['initialBlock']==next(proposal['blockId'] for proposal in data['initialProposals']
-                                if proposal['id']=='methodology-score-windows-001')
+next_block=blocks[data['initialBlock']]
+assert next_block['latex'].startswith('In the proposed system illustrated')
+assert next_block['reviewStatus']=='pending'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()
@@ -49,6 +50,32 @@ builder_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(bui
 assert builder_module.plain_math(r'\mathbf{x}_t\in\mathbb{R}^n')=='x_t∈ℝ^n'
 assert builder_module.plain_math(r's_t\in\mathbb{R}_+')=='s_t∈ℝ_+'
 assert builder_module.plain_math(r'\mathbb{I}')=='𝕀'
+
+# A single newline before a display must not hide its introducing prose.
+# Cover bracket displays, equation environments, paragraph boundaries and offsets.
+fixture="""First paragraph.
+
+Introducing attention:
+\\[
+a=b
+\\]
+Introducing prediction error:
+\\begin{equation}
+c=d
+\\end{equation}
+Closing paragraph.
+"""
+renderer=builder_module.Renderer(paper)
+renderer.parse('fixture.tex',fixture,line_offset=10)
+assert [b['kind'] for b in renderer.blocks]==['paragraph','paragraph','equation','paragraph','equation','paragraph']
+assert [b['latex'] for b in renderer.blocks if b['kind']=='paragraph']==[
+    'First paragraph.','Introducing attention:','Introducing prediction error:','Closing paragraph.']
+assert [b['line'] for b in renderer.blocks]==[11,13,14,17,18,21]
+methodology=[b for b in data['blocks'] if b['source']=='sections/3_methodology.tex']
+for phrase in ('In the proposed system illustrated','To obtain the anomaly scores required by Stage'):
+    index=next(i for i,b in enumerate(methodology) if b['latex'].startswith(phrase))
+    assert methodology[index]['kind']=='paragraph' and methodology[index+1]['kind']=='equation'
+
 architecture=next(proposal for proposal in data['initialProposals'] if proposal['id']=='methodology-architecture-001')
 assert architecture['status']=='accepted' and 'figure-provisional-label' not in architecture['proposedHtml']
 assert 'PROVISIONAL' not in architecture['proposedHtml']

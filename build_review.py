@@ -212,7 +212,9 @@ class Renderer:
         pos=0
 
         def paragraphs(fragment, start):
-            for m in re.finditer(r'\S(?:.*?\S)?(?=[ \t]*(?:\n\s*\n|\Z))',fragment,re.S):
+            # A fragment can end with one newline immediately before an equation.
+            # Accept that trailing whitespace as well as blank-line separators.
+            for m in re.finditer(r'\S(?:.*?\S)?(?=[ \t]*(?:\n\s*\n|\s*\Z))',fragment,re.S):
                 raw=m[0].strip()
                 raw=re.sub(r'\\label\{[^}]*\}', '', raw).strip()
                 if not raw:continue
@@ -492,8 +494,14 @@ def build(paper):
     proposals.append(dict(id='methodology-score-windows-001',blockId=score_windows['id'],
                           originalHash=score_windows['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente revisada con Jorge: abrir con dos mecanismos comunes de contexto temporal, actualizar un estado recurrente y usar ventanas explícitas, sin afirmar predominancia ni exhaustividad. Retirar la cláusula de combinación y la reiteración de causalidad, ya descrita antes. Unir la ventana trailing ordenada de longitud m y la asociación de s_t con la observación más reciente en una sola oración: el puntuador transforma la ventana en el score de esa observación. No fijar una arquitectura ni modificar puntuadores. Precisar el tratamiento inicial y la alineación de los scores al cerrar el protocolo experimental.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Párrafo aprobado por Jorge: abrir con dos mecanismos comunes de contexto temporal, actualizar un estado recurrente y usar ventanas explícitas, sin afirmar predominancia ni exhaustividad. Retirar la cláusula de combinación y la reiteración de causalidad, ya descrita antes. Unir la ventana trailing ordenada de longitud m y la asociación de s_t con la observación más reciente en una sola oración: el puntuador transforma la ventana en el score de esa observación. No fijar una arquitectura ni modificar puntuadores. Precisar el tratamiento inicial y la alineación de los scores al cerrar el protocolo experimental.',
+                          status='accepted',comment='',updatedAt=0))
+    # The next inherited block is under review, not an accepted transformer choice.
+    transformer_description=next(block for block in renderer.blocks
+                                 if block['source']=='sections/3_methodology.tex'
+                                 and block['kind']=='paragraph'
+                                 and block['latex'].startswith('In the proposed system illustrated'))
+    transformer_description['reviewStatus']='pending'
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
