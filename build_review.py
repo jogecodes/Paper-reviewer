@@ -811,7 +811,7 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-lower-bound-unrolling-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo: para kappa>kappa_min, definir i como el primer índice con clipping y usar que los anteriores siguen la recurrencia sin clipping. Explicitar c_0=0 antes de unrolling. Sustituir el paso con c_(i-2), que invoca c_(-1) si i=1, por la suma de incrementos hasta i; conservar la equivalencia final con la media de los primeros i scores. La condición kappa>kappa_min ya se fija en el párrafo introductorio. No modificar ni aprobar todavía la fórmula posterior de kappa_min ni las fuentes del manuscrito.',
+                              reason='Propuesta pendiente en amarillo: comenzar directamente con Let i denote the first index at which clipping occurs, sin repetir kappa>kappa_min porque esa condición ya aparece en el párrafo precedente. Usar que los índices anteriores siguen la recurrencia sin clipping. Explicitar c_0=0 antes de unrolling. Sustituir el paso con c_(i-2), que invoca c_(-1) si i=1, por la suma de incrementos hasta i; conservar la equivalencia final con la media de los primeros i scores. La condición kappa>kappa_min ya se fija en el párrafo introductorio. No modificar ni aprobar todavía la fórmula posterior de kappa_min ni las fuentes del manuscrito.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
