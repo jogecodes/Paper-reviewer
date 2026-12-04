@@ -733,7 +733,17 @@ def build(paper):
     proposals.append(dict(id='methodology-search-space-lower-bound-opening-001',
                           blockId=lower_bound_opening['id'],originalHash=lower_bound_opening['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente en amarillo: continuar el argumento informacional en sentido inverso para identificar kappa_min por la ausencia de clipping en la calibración. Situar given kappa en la oración sobre reconstrucción e invertibilidad: conocer el parámetro es necesario para recuperar S y no una condición adicional para que el clipping pueda descartar información. La recuperación exacta corresponde al régimen lineal sin clipping. Omitir el reclamo no demostrado de aumento monótono de la información preservada o de la entropía al bajar kappa. Conservar la ecuación de inversión y la derivación posterior sin cambios y sin aprobarlas todavía. No modificar fuentes del manuscrito.',
+                          reason='Párrafo aprobado por Jorge en verde: continuar el argumento informacional en sentido inverso para identificar kappa_min por la ausencia de clipping en la calibración. Situar given kappa en la oración sobre reconstrucción e invertibilidad: conocer el parámetro es necesario para recuperar S y no una condición adicional para que el clipping pueda descartar información. La recuperación exacta corresponde al régimen lineal sin clipping. Omitir el reclamo no demostrado de aumento monótono de la información preservada o de la entropía al bajar kappa. Conservar la redacción aprobada con In such a regime y given kappa en la oración sobre invertibilidad. Revisar la ecuación de inversión a continuación, sin aprobar todavía el resto de la derivación. No modificar fuentes del manuscrito.',
+                          status='accepted',comment='',updatedAt=0))
+    lower_bound_inverse=renderer.blocks[search_space_position+10]
+    if (lower_bound_inverse['kind']!='equation'
+            or r'\label{eq:reversed_cusum}' not in lower_bound_inverse['latex']):
+        raise ValueError('Missing score-reconstruction equation')
+    text=(HERE/'methodology-search-space-lower-bound-inverse.tex').read_text().strip()
+    proposals.append(dict(id='methodology-search-space-lower-bound-inverse-001',
+                          blockId=lower_bound_inverse['id'],originalHash=lower_bound_inverse['sourceHash'],
+                          proposedLatex=text,proposedHtml=renderer.environment('equation',text),
+                          reason='Propuesta pendiente en amarillo para la ecuación siguiente: conservar la recurrencia lineal y la inversión exacta dados kappa y c_0=0. Sustituir el alcance infinito forall t>0 por t=1,...,T, referido a la secuencia finita de calibración que define kappa_min. No modificar ni aprobar todavía la definición formal o su derivación posterior; fuentes del manuscrito intactas.',
                           status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
