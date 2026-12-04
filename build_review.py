@@ -589,8 +589,8 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-overview-001',
                           blockId=optimization_opening['id'],originalHash=optimization_opening['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Definición revisada pendiente: conservar S y C(kappa) sin subíndices normal, N, cal ni superscripts adicionales. Por acuerdo con Jorge, declarar que durante toda la calibración S denota una secuencia finita de anomaly scores obtenidos exclusivamente de comportamiento normal. Conservar selección conjunta kappa/h y optimización restringida con objetivos calculados sobre esos scores. Reabrir este párrafo previamente aprobado en amarillo porque cambia su redacción; no modificar fuentes del manuscrito ni el texto de Component 1.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Definición aprobada por Jorge en verde: conservar S y C(kappa) sin marcadores adicionales y declarar explícitamente el alcance normal de S durante toda la calibración. Mantener selección conjunta kappa/h y optimización restringida con objetivos calculados sobre esos scores. Conservar fuentes del manuscrito.',
+                          status='accepted',comment='',updatedAt=0))
     nondegeneracy=renderer.blocks[optimization_position+2]
     if nondegeneracy['kind']!='paragraph' or not nondegeneracy['latex'].startswith('Supervised calibration'):
         raise ValueError('Missing optimization non-degeneracy paragraph')
@@ -631,7 +631,30 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-overview-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente para Component 1: reutilizar S ya definido, manteniendo explícita su condición de secuencia de calibración normal. Escribir C(kappa) como tupla ordenada, conservar su dependencia del reference value y recordar c_0(kappa)=0. Anunciar la derivación de cotas desde el comportamiento de C en los scores de calibración sin adelantar garantías, entropía ni fórmulas aún no revisadas. Retirar la reiteración de la definición de S y el calificativo principled. Conservar fuentes del manuscrito; mostrar amarillo y centrar el primer bloque.',
+                              reason='Apertura de Component 1 aprobada por Jorge en verde: reutilizar S, escribir C(kappa) como tupla ordenada y recordar c_0(kappa)=0. Restaurar la frase acordada sobre iniciar la optimización definiendo el espacio de búsqueda desde las propiedades de C(kappa), omitiendo principled. Conservar fuentes del manuscrito.',
+                              status='accepted',comment='',updatedAt=0))
+    upper_bound_blocks=renderer.blocks[search_space_position+4:search_space_position+9]
+    if ([block['kind'] for block in upper_bound_blocks]!=['paragraph','equation','paragraph','equation','paragraph']
+            or not upper_bound_blocks[0]['latex'].startswith('We define the upper bound')
+            or not upper_bound_blocks[2]['latex'].startswith('For any')
+            or not upper_bound_blocks[4]['latex'].startswith('This formally confirms')):
+        raise ValueError('Missing reference-value upper-bound argument')
+    upper_bound_text=(HERE/'methodology-search-space-upper-bound.tex').read_text().strip().split('\n\n')
+    if len(upper_bound_text)!=3:
+        raise ValueError('Expected upper-bound definition, equation and justification')
+    for number,(block,text) in enumerate(zip(upper_bound_blocks,upper_bound_text+['','']),start=1):
+        if not text:
+            markup=''
+        elif block['kind']=='equation':
+            if not (text.startswith(r'\[') and text.endswith(r'\]')):
+                raise ValueError('Expected unnumbered upper-bound display')
+            markup='<div class="equation">'+html.escape(plain_math(text[2:-2]))+'</div>'
+        else:
+            markup='<p>'+renderer.inline(text)+'</p>'
+        proposals.append(dict(id='methodology-search-space-upper-bound-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Propuesta pendiente en amarillo: definir kappa_max por el máximo de S y justificar directamente que es el menor reference value que anula toda la secuencia acumulada en calibración. Conservar ambas direcciones del argumento y excluir kappa >= kappa_max del espacio no degenerado. Proponer retirar la ecuación de entropía y su conclusión separada porque el colapso se demuestra mediante la recurrencia, sin comprometer objetivos de entropía ni garantías sobre el stream futuro. No modificar la fuente del manuscrito ni aprobar esta simplificación todavía.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
