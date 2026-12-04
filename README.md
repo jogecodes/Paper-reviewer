@@ -47,7 +47,7 @@ python3 /app/papers/paper-review/server.py
 
 Abre la dirección desde el mismo equipo del servidor. En un entorno remoto debes reenviar el puerto 8765 en la pestaña Puertos de VS Code y usar la dirección local que muestre; el `127.0.0.1` del navegador no apunta directamente al contenedor remoto.
 
-La composición es aproximada; las fórmulas se representan de forma simplificada. Para regenerar el contenido desde las fuentes, ejecuta `python3 -I /app/papers/paper-review/build_review.py` y después `python3 -I /app/papers/paper-review/make_standalone.py`.
+La composición es aproximada. Las ecuaciones de bloque, incluidas las que aparecen dentro de listas, se renderizan con KaTeX durante la generación; su CSS y las fuentes quedan embebidos en el HTML para funcionar sin conexión. Las fórmulas en línea conservan el formato aproximado. Para regenerar el contenido desde las fuentes se necesitan Python 3 y Node.js: ejecuta `python3 -I /app/papers/paper-review/build_review.py` y después `python3 -I /app/papers/paper-review/make_standalone.py`. La versión fijada de KaTeX y su licencia se conservan en `vendor/katex/`.
 
 ## Historial local de revisión
 

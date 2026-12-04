@@ -45,6 +45,8 @@ a:visited{color:#c6b1e5}
 ::selection{background:#41668e;color:#fff}
 .math-inline{font-family:"Times New Roman",serif;font-style:italic;white-space:normal}
 .equation{font:16px/1.75 "Times New Roman",serif;white-space:pre-wrap;text-align:center;background:#171b22;padding:14px 8px;border-block:1px solid #303744;margin:14px 0;overflow-x:auto}
+.equation .katex-display{margin:0;white-space:normal}
+.equation .katex{font-size:1.04em}
 .paper-block ul,.paper-block ol{padding-left:24px}
 .paper-block li{margin:9px 0}
 .paper-block figure{margin:15px 0}

@@ -170,6 +170,31 @@ assert '<span class="legend-removed">Eliminado</span>' in (HERE/'comparador.html
 print('Bibliography: all cited works retained, consecutive appearance order, original preserved and deletions red: passed')
 
 
+
+# Display equations must be typeset, including the formulas nested in lists.
+for block in data['blocks']:
+    for field in ('html','proposedHtml'):
+        if field in block:
+            markup=block[field]
+            assert markup.count('data-latex=')==markup.count('class="katex-display"')
+            if block['kind']=='equation' and markup.strip():
+                assert '<math ' in markup and '<annotation encoding="application/x-tex">' in markup
+for proposal in data['initialProposals']:
+    markup=proposal['proposedHtml']
+    assert markup.count('data-latex=')==markup.count('class="katex-display"')
+inverse=next(proposal for proposal in data['initialProposals']
+             if proposal['id']=='methodology-search-space-lower-bound-inverse-001')
+assert r't=1,\ldots,T.' in unescape(re.search(
+    r'<annotation encoding="application/x-tex">(.*?)</annotation>',inverse['proposedHtml'],re.S)[1])
+for token in ('<mfrac>','<mtable','data:font/woff2;base64,'):
+    assert token in (HERE/'comparador.html').read_text()
+assert 'katex-error' not in (HERE/'comparador.html').read_text()
+assert 'url(fonts/' not in (HERE/'comparador.html').read_text()
+assert 'src="https://' not in (HERE/'comparador.html').read_text()
+assert (HERE/'vendor/katex/LICENSE').exists()
+print('Display math: typeset equations, alignments, fractions, and offline fonts: passed')
+
+
 applications=next(proposal for proposal in data['initialProposals'] if proposal['id']=='related-cusum-003')
 assert applications['proposedHtml'].count('<p>')==1
 assert 'but prescribed the size of the change to be detected and the alarm threshold' in applications['proposedLatex']

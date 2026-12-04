@@ -11,6 +11,7 @@ import html
 import json
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -65,6 +66,28 @@ def plain_math(s):
     return re.sub(r'[ \t]+', ' ', s).strip()
 
 
+def equation_markup(tex):
+    return '<div class="equation" data-latex="'+html.escape(tex,quote=True)+'">'+html.escape(plain_math(tex))+'</div>'
+
+
+def render_block_equations(blocks,proposals):
+    """Render display math once at build time, including equations inside lists."""
+    pattern=re.compile(r'<div class="equation" data-latex="([^"]*)">.*?</div>',re.S)
+    fields=[(block,field) for block in blocks for field in ('html','proposedHtml') if field in block]
+    fields.extend((proposal,'proposedHtml') for proposal in proposals)
+    expressions={html.unescape(match[1]):None for item,field in fields for match in pattern.finditer(item[field])}
+    result=subprocess.run(['node',str(HERE/'render_equations.cjs')],input=json.dumps(list(expressions)),
+                          text=True,capture_output=True,check=True)
+    rendered=json.loads(result.stdout)
+    if len(rendered)!=len(expressions):
+        raise ValueError('Incomplete block-equation rendering')
+    expressions=dict(zip(expressions,rendered))
+    for item,field in fields:
+        item[field]=pattern.sub(lambda match:'<div class="equation" data-latex="'+match[1]+'">'+
+                               expressions[html.unescape(match[1])]+'</div>',item[field])
+
+
+
 class Renderer:
     def __init__(self, paper):
         self.paper = paper
@@ -84,6 +107,17 @@ class Renderer:
     def inline(self, text):
         out, i = [], 0
         while i < len(text):
+            display=re.match(r'\\begin\{(equation\*?|align\*?|displaymath)\}',text[i:])
+            if display:
+                closing=r'\end{'+display[1]+'}'
+                end=text.find(closing,i+len(display[0]))
+                if end<0:raise ValueError('Unclosed display equation inside text')
+                end+=len(closing)
+                out.append(equation_markup(text[i:end]));i=end;continue
+            if text.startswith(r'\[',i):
+                end=text.find(r'\]',i+2)
+                if end<0:raise ValueError('Unclosed bracket display inside text')
+                out.append(equation_markup(text[i+2:end]));i=end+2;continue
             if text.startswith('$$', i):
                 end = text.find('$$', i + 2)
                 if end >= 0:
@@ -199,7 +233,7 @@ class Renderer:
             caption=self.inline(group(inner,cap.end()-1)[0]) if cap else ''
             return '<figure>'+table+'<figcaption>'+caption+'</figcaption></figure>'
         if name in ('equation','equation*','align','align*','displaymath'):
-            return '<div class="equation">'+html.escape(plain_math(inner))+'</div>'
+            return equation_markup(inner)
         if name in ('itemize','enumerate'):
             tag='ol' if name=='enumerate' else 'ul'
             items=re.split(r'\\item\b',inner)[1:]
@@ -247,7 +281,7 @@ class Renderer:
                 end=text.find('\\]',found.end())
                 if end<0:raise ValueError('Unclosed display equation')
                 raw=text[found.start():end+2]
-                self.add('equation',raw,source,line,'<div class="equation">'+html.escape(plain_math(text[found.end():end]))+'</div>')
+                self.add('equation',raw,source,line,equation_markup(text[found.end():end]))
                 pos=end+2
 
 
@@ -694,7 +728,7 @@ def build(paper):
         if block['kind']=='equation':
             if not (text.startswith(r'\[') and text.endswith(r'\]')):
                 raise ValueError('Expected unnumbered accumulated-sequence display')
-            markup='<div class="equation">'+html.escape(plain_math(text[2:-2]))+'</div>'
+            markup=equation_markup(text[2:-2])
         else:
             markup='<p>'+renderer.inline(text)+'</p>'
         proposals.append(dict(id='methodology-search-space-overview-'+str(number).zfill(3),
@@ -717,7 +751,7 @@ def build(paper):
         elif block['kind']=='equation':
             if not (text.startswith(r'\[') and text.endswith(r'\]')):
                 raise ValueError('Expected unnumbered upper-bound display')
-            markup='<div class="equation">'+html.escape(plain_math(text[2:-2]))+'</div>'
+            markup=equation_markup(text[2:-2])
         else:
             markup='<p>'+renderer.inline(text)+'</p>'
         proposals.append(dict(id='methodology-search-space-upper-bound-'+str(number).zfill(3),
@@ -803,6 +837,7 @@ def build(paper):
                      '<p class="reference"><span>['+str(number)+']</span> '+description+'</p>',
                      proposedOnly=True,referenceKey=key)
     bibliography=prepare_bibliography(renderer,proposals)
+    render_block_equations(renderer.blocks,proposals)
     review_statuses={proposal['blockId']:proposal['status'] for proposal in proposals}
     review_content={proposal['blockId']:proposal['proposedHtml'] for proposal in proposals}
     # Keep focus on the latest approved paragraph when no active edits remain.

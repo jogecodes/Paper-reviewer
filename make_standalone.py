@@ -121,6 +121,14 @@ def build():
 
     page=(HERE/'index.html').read_text()
     css=(HERE/'styles.css').read_text()
+    math_css=(HERE/'vendor/katex/katex.min.css').read_text()
+    def embedded_font(match):
+        font=re.search(r'url\((fonts/[^)]+\.woff2)\)',match[1])
+        if not font:raise ValueError('Missing WOFF2 math font')
+        encoded=base64.b64encode((HERE/'vendor/katex'/font[1]).read_bytes()).decode('ascii')
+        return 'src:url(data:font/woff2;base64,'+encoded+') format("woff2")'
+    math_css=re.sub(r'src:([^;}]+)',embedded_font,math_css)
+    page=page.replace('<link rel="stylesheet" href="vendor/katex/katex.min.css">','<style>\n'+math_css+'\n</style>')
     page=page.replace('<link rel="stylesheet" href="styles.css">','<style>\n'+css+'\n</style>')
     page=re.sub(r'\s*<script src="(?:review-data|review-model|app)\.js" defer></script>','',page)
     for side in ('original','proposed'):

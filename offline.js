@@ -68,7 +68,7 @@
   });
   window.addEventListener('resize',()=>updateProgress());
   document.addEventListener('load',()=>updateProgress(),true);
-  requestAnimationFrame(()=>{
+  document.fonts.ready.then(()=>requestAnimationFrame(()=>{
     const requested=location.hash.slice(1);
     const id=$('original-'+requested)?requested:document.body.dataset.initialBlock;
     updating=true;
@@ -82,5 +82,5 @@
     }
     updateProgress();
     requestAnimationFrame(()=>updating=false);
-  });
+  }));
 })();
