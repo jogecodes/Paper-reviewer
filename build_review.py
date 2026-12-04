@@ -811,7 +811,22 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-lower-bound-unrolling-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo: comenzar directamente con Let i denote the first index at which clipping occurs, sin repetir kappa>kappa_min porque esa condición ya aparece en el párrafo precedente. Usar que los índices anteriores siguen la recurrencia sin clipping. Explicitar c_0=0 antes de unrolling. Sustituir el paso con c_(i-2), que invoca c_(-1) si i=1, por la suma de incrementos hasta i; conservar la equivalencia final con la media de los primeros i scores. La condición kappa>kappa_min ya se fija en el párrafo introductorio. No modificar ni aprobar todavía la fórmula posterior de kappa_min ni las fuentes del manuscrito.',
+                              reason='Párrafo y derivación aprobados por Jorge en verde: comenzar directamente con Let i denote the first index at which clipping occurs, sin repetir kappa>kappa_min porque esa condición ya aparece en el párrafo precedente. Usar que los índices anteriores siguen la recurrencia sin clipping. Usar la redacción acordada Starting from c_0=0 and recursively unrolling these updates, we obtain. Sustituir el paso con c_(i-2), que invoca c_(-1) si i=1, por la suma de incrementos hasta i; conservar la equivalencia final con la media de los primeros i scores. La condición kappa>kappa_min ya se fija en el párrafo introductorio. No modificar ni aprobar todavía la fórmula posterior de kappa_min ni las fuentes del manuscrito.',
+                              status='accepted',comment='',updatedAt=0))
+    lower_bound_formula_blocks=renderer.blocks[search_space_position+15:search_space_position+17]
+    if ([block['kind'] for block in lower_bound_formula_blocks]!=['paragraph','equation']
+            or not lower_bound_formula_blocks[0]['latex'].startswith('Equivalently, clipping occurs')
+            or r'\label{eq:mink_formula}' not in lower_bound_formula_blocks[1]['latex']):
+        raise ValueError('Missing prefix-average argument and lower-bound formula')
+    formula_text=(HERE/'methodology-search-space-lower-bound-formula.tex').read_text().strip().split('\n\n')
+    if len(formula_text)!=2:
+        raise ValueError('Expected prefix-average explanation and lower-bound formula')
+    for number,(block,text) in enumerate(zip(lower_bound_formula_blocks,formula_text),start=1):
+        markup=renderer.environment('equation',text) if block['kind']=='equation' else '<p>'+renderer.inline(text)+'</p>'
+        proposals.append(dict(id='methodology-search-space-lower-bound-formula-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Propuesta pendiente en amarillo: hacer explícito que clipping equivale a superar la media de al menos un tramo inicial de la calibración, mientras que ausencia de clipping exige no superar ninguna de esas medias. El mayor reference value que satisface todas las desigualdades es el mínimo de las medias parciales. Conservar literalmente la ecuación original de kappa_min, sin cambios matemáticos ni de LaTeX. No modificar la fuente del manuscrito ni aprobar la síntesis posterior de los límites.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
