@@ -700,7 +700,7 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-overview-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason=('Párrafo reabierto en amarillo por petición de Jorge: unir el anuncio del espacio de búsqueda con la oración que introduce el máximo de los scores normales y conservar la explicación de c_0(kappa)=0 en el mismo párrafo. Trasladar la introducción del límite superior aquí y eliminar su bloque separado. No modificar la fuente del manuscrito.' if number==3 else 'Apertura de Component 1 aprobada por Jorge en verde: reutilizar S y escribir C(kappa) como tupla ordenada. Conservar fuentes del manuscrito.'),
+                              reason=('Párrafo reabierto en amarillo por petición de Jorge: terminar aquí la explicación de la recurrencia y de c_0(kappa)=0. Introducir un salto de párrafo antes de The AutoCUSUM optimization procedure begins y conservar esa oración unida a la introducción del límite superior en el bloque siguiente. No modificar la fuente del manuscrito.' if number==3 else 'Apertura de Component 1 aprobada por Jorge en verde: reutilizar S y escribir C(kappa) como tupla ordenada. Conservar fuentes del manuscrito.'),
                               status=('pending' if number==3 else 'accepted'),comment='',updatedAt=0))
     upper_bound_blocks=renderer.blocks[search_space_position+4:search_space_position+9]
     if ([block['kind'] for block in upper_bound_blocks]!=['paragraph','equation','paragraph','equation','paragraph']
@@ -709,9 +709,9 @@ def build(paper):
             or not upper_bound_blocks[4]['latex'].startswith('This formally confirms')):
         raise ValueError('Missing reference-value upper-bound argument')
     upper_bound_text=(HERE/'methodology-search-space-upper-bound.tex').read_text().strip().split('\n\n')
-    if len(upper_bound_text)!=2:
-        raise ValueError('Expected upper-bound equation and justification; definition merged above')
-    for number,(block,text) in enumerate(zip(upper_bound_blocks,['']+upper_bound_text+['','']),start=1):
+    if len(upper_bound_text)!=3:
+        raise ValueError('Expected search-space transition, upper-bound equation and justification')
+    for number,(block,text) in enumerate(zip(upper_bound_blocks,upper_bound_text+['','']),start=1):
         if not text:
             markup=''
         elif block['kind']=='equation':
@@ -723,7 +723,7 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-upper-bound-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo: trasladar la introducción del límite superior al párrafo previo por petición de Jorge y eliminar su bloque separado, sin duplicar la oración. Definir kappa_max por el máximo de S y justificar directamente que es el menor reference value que anula toda la secuencia acumulada en calibración. Conservar ambas direcciones del argumento y excluir kappa >= kappa_max del espacio no degenerado. Proponer retirar la ecuación de entropía y su conclusión separada porque el colapso se demuestra mediante la recurrencia, sin comprometer objetivos de entropía ni garantías sobre el stream futuro. No modificar la fuente del manuscrito ni aprobar esta simplificación todavía.',
+                              reason='Propuesta pendiente en amarillo: comenzar el párrafo introductorio con The AutoCUSUM optimization procedure begins, después de un salto tras c_0(kappa)=0. Mantener el anuncio del espacio de búsqueda unido a la introducción del límite superior, sin duplicar ninguna oración. Definir kappa_max por el máximo de S y justificar directamente que es el menor reference value que anula toda la secuencia acumulada en calibración. Conservar ambas direcciones del argumento y excluir kappa >= kappa_max del espacio no degenerado. Proponer retirar la ecuación de entropía y su conclusión separada porque el colapso se demuestra mediante la recurrencia, sin comprometer objetivos de entropía ni garantías sobre el stream futuro. No modificar la fuente del manuscrito ni aprobar esta simplificación todavía.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
