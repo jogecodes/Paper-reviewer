@@ -811,7 +811,7 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-lower-bound-unrolling-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta reabierta en amarillo por petición de Jorge: recuperar el unrolling detallado del original, con la sustitución por c_(i-2), puntos suspensivos y llegada explícita a c_0=0 antes de la suma de incrementos y la media parcial. Mantener el inicio directo Let i y la redacción recursively unrolling. Precisar que esta expansión se muestra para i>=2 y tratar i=1 en una oración previa: c_0=0 implica s_1-kappa<0, equivalente a kappa>s_1. El caso límite no modifica la fórmula de kappa_min. Conservar pendiente la unidad siguiente y no modificar las fuentes del manuscrito.',
+                              reason='Propuesta pendiente en amarillo: conservar el unrolling detallado del original con sustitución por c_(i-2), puntos suspensivos y paso a la suma de incrementos y la media parcial. Por petición de Jorge, retirar la explicación separada de i=1 y el paso explícito con c_0 en la ecuación. Conservar solo el breve alcance i>=2 para la expansión y la condición inicial ya indicada en el párrafo, junto con recursively unrolling. La fórmula de kappa_min y la unidad posterior permanecen intactas; no modificar fuentes del manuscrito.',
                               status='pending',comment='',updatedAt=0))
     lower_bound_formula_blocks=renderer.blocks[search_space_position+15:search_space_position+17]
     if ([block['kind'] for block in lower_bound_formula_blocks]!=['paragraph','equation']
