@@ -811,8 +811,8 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-lower-bound-unrolling-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Párrafo y derivación aprobados por Jorge en verde: comenzar directamente con Let i denote the first index at which clipping occurs, sin repetir kappa>kappa_min porque esa condición ya aparece en el párrafo precedente. Usar que los índices anteriores siguen la recurrencia sin clipping. Usar la redacción acordada Starting from c_0=0 and recursively unrolling these updates, we obtain. Sustituir el paso con c_(i-2), que invoca c_(-1) si i=1, por la suma de incrementos hasta i; conservar la equivalencia final con la media de los primeros i scores. La condición kappa>kappa_min ya se fija en el párrafo introductorio. No modificar ni aprobar todavía la fórmula posterior de kappa_min ni las fuentes del manuscrito.',
-                              status='accepted',comment='',updatedAt=0))
+                              reason='Propuesta reabierta en amarillo por petición de Jorge: recuperar el unrolling detallado del original, con la sustitución por c_(i-2), puntos suspensivos y llegada explícita a c_0=0 antes de la suma de incrementos y la media parcial. Mantener el inicio directo Let i y la redacción recursively unrolling. Precisar que esta expansión se muestra para i>=2 y tratar i=1 en una oración previa: c_0=0 implica s_1-kappa<0, equivalente a kappa>s_1. El caso límite no modifica la fórmula de kappa_min. Conservar pendiente la unidad siguiente y no modificar las fuentes del manuscrito.',
+                              status='pending',comment='',updatedAt=0))
     lower_bound_formula_blocks=renderer.blocks[search_space_position+15:search_space_position+17]
     if ([block['kind'] for block in lower_bound_formula_blocks]!=['paragraph','equation']
             or not lower_bound_formula_blocks[0]['latex'].startswith('Equivalently, clipping occurs')

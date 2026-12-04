@@ -1,11 +1,15 @@
-Let $i\in\{1,\ldots,T\}$ denote the first index at which clipping occurs. All preceding updates follow the linear recurrence in Equation~\eqref{eq:reversed_cusum}. Starting from $c_0(\kappa)=0$ and recursively unrolling these updates, we obtain:
+Let $i\in\{1,\ldots,T\}$ denote the first index at which clipping occurs. All preceding updates follow the linear recurrence in Equation~\eqref{eq:reversed_cusum}. For $i=1$, the clipping condition reduces directly to $s_1-\kappa<0$, or $\kappa>s_1$. For $i\geq2$, starting from $c_0(\kappa)=0$ and recursively unrolling these updates, we obtain:
 
 \begin{equation}
 \nonumber
 \label{eq:mink_unrolling}
 \begin{aligned}
-    c_{i-1}(\kappa)+s_i-\kappa<0
-    &\iff \sum_{j=1}^{i}(s_j-\kappa)<0 \\
-    &\iff \kappa>\frac{1}{i}\sum_{j=1}^{i}s_j.
+\kappa>\kappa_{\min}
+&\implies c_{i-1}(\kappa)+s_i-\kappa<0 \\
+&\iff \big(c_{i-2}(\kappa)+s_{i-1}-\kappa\big)+s_i-\kappa<0 \\
+&\hspace{2.7em}\vdots \\
+&\iff c_0(\kappa)+(s_1-\kappa)+\cdots+(s_i-\kappa)<0 \\
+&\iff \sum_{j=1}^{i}(s_j-\kappa)<0 \\
+&\iff \kappa>\frac{1}{i}\sum_{j=1}^{i}s_j.
 \end{aligned}
 \end{equation}
