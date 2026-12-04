@@ -1,0 +1,11 @@
+For $\kappa>\kappa_{\min}$, let $i\in\{1,\ldots,T\}$ denote the first index at which clipping occurs. All preceding updates follow the linear recurrence in Equation~\eqref{eq:reversed_cusum}. Starting from $c_0(\kappa)=0$, unrolling these updates yields:
+
+\begin{equation}
+\nonumber
+\label{eq:mink_unrolling}
+\begin{aligned}
+    c_{i-1}(\kappa)+s_i-\kappa<0
+    &\iff \sum_{j=1}^{i}(s_j-\kappa)<0 \\
+    &\iff \kappa>\frac{1}{i}\sum_{j=1}^{i}s_j.
+\end{aligned}
+\end{equation}

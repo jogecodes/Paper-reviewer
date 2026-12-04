@@ -796,7 +796,22 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-lower-bound-definition-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo: definir kappa_min con la redacción aprobada para el visor: the CUSUM recursion remains linear throughout the normal calibration sequence. La equivalencia con ausencia de clipping ya se explicó antes y no se repite aquí. Conservar que reducir kappa por debajo de ese límite no mejora la recuperación de S, sin equiparar el comportamiento de detección ni afirmar monotonicidad de la entropía. Introducir la derivación mediante el inicio de clipping para referencias mayores; acotar el índice existencial a t en 1,...,T. No modificar ni aprobar el resto de la derivación ni las fuentes del manuscrito.',
+                              reason='Definición y condición aprobadas por Jorge en verde: definir kappa_min con la redacción acordada: the CUSUM recursion remains linear throughout the normal calibration sequence. La equivalencia con ausencia de clipping ya se explicó antes y no se repite aquí. Conservar que reducir kappa por debajo de ese límite no mejora la recuperación de S, sin equiparar el comportamiento de detección ni afirmar monotonicidad de la entropía. Introducir la derivación mediante el inicio de clipping para referencias mayores; acotar el índice existencial a t en 1,...,T. No modificar ni aprobar el resto de la derivación ni las fuentes del manuscrito.',
+                              status='accepted',comment='',updatedAt=0))
+    lower_bound_unrolling_blocks=renderer.blocks[search_space_position+13:search_space_position+15]
+    if ([block['kind'] for block in lower_bound_unrolling_blocks]!=['paragraph','equation']
+            or not lower_bound_unrolling_blocks[0]['latex'].startswith('Let $i$ denote')
+            or r'\label{eq:mink_unrolling}' not in lower_bound_unrolling_blocks[1]['latex']):
+        raise ValueError('Missing first-clipping-event paragraph and unrolling')
+    unrolling_text=(HERE/'methodology-search-space-lower-bound-unrolling.tex').read_text().strip().split('\n\n')
+    if len(unrolling_text)!=2:
+        raise ValueError('Expected first-clipping-event paragraph and derivation')
+    for number,(block,text) in enumerate(zip(lower_bound_unrolling_blocks,unrolling_text),start=1):
+        markup=renderer.environment('equation',text) if block['kind']=='equation' else '<p>'+renderer.inline(text)+'</p>'
+        proposals.append(dict(id='methodology-search-space-lower-bound-unrolling-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Propuesta pendiente en amarillo: para kappa>kappa_min, definir i como el primer índice con clipping y usar que los anteriores siguen la recurrencia sin clipping. Explicitar c_0=0 antes de unrolling. Sustituir el paso con c_(i-2), que invoca c_(-1) si i=1, por la suma de incrementos hasta i; conservar la equivalencia final con la media de los primeros i scores. La condición kappa>kappa_min ya se fija en el párrafo introductorio. No modificar ni aprobar todavía la fórmula posterior de kappa_min ni las fuentes del manuscrito.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
