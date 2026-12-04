@@ -4,4 +4,4 @@ The largest score in the normal calibration sequence defines the upper bound for
     \kappa_{\max}=\max_{t=1,\ldots,T}s_t.
 \]
 
-For $\kappa\geq\kappa_{\max}$, every increment $s_t-\kappa$ is nonpositive, so the CUSUM recurrence yields $c_t(\kappa)=0$ for all $t$. Conversely, if $\kappa<\kappa_{\max}$, at least one score satisfies $s_t>\kappa$ and therefore produces $c_t(\kappa)>0$. Thus, $\kappa_{\max}$ is the smallest reference value that makes the entire accumulated sequence zero on the calibration data. We therefore restrict the search to $\kappa<\kappa_{\max}$.
+For $\kappa\geq\kappa_{\max}$, we have $s_t-\kappa\leq0,\ \forall t$, and the CUSUM recurrence collapses to $c_t(\kappa)=0$ for all $t$. Conversely, if $\kappa<\kappa_{\max}$, at least one score satisfies $s_t>\kappa$ and therefore produces $c_t(\kappa)>0$. Thus, $\kappa_{\max}$ is the smallest reference value that makes the entire accumulated sequence zero on the calibration data. We therefore restrict the search to $\kappa<\kappa_{\max}$.
