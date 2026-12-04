@@ -598,8 +598,8 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-nondegeneracy-001',
                           blockId=nondegeneracy['id'],originalHash=nondegeneracy['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Fusión pendiente revisada con Jorge: conservar el argumento de no degeneración y To operationalize this idea. Usar la frase acordada por Jorge: «AutoCUSUM instead aims to limit false alarms while preserving as much information as possible from the original anomaly score stream, relying exclusively on normal data for calibration». La exclusividad de los datos normales se refiere explícitamente a calibración. Mantener aims como formulación del objetivo, sin presentar una garantía alcanzada ni fijar aquí una medida de información. Conservar ambos bloques en amarillo y el foco en el fusionado; no modificar fuentes del manuscrito.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Fusión aprobada por Jorge en verde: conservar el argumento de no degeneración y To operationalize this idea. Usar la frase acordada por Jorge: «AutoCUSUM instead aims to limit false alarms while preserving as much information as possible from the original anomaly score stream, relying exclusively on normal data for calibration». La exclusividad de los datos normales se refiere explícitamente a calibración. Mantener aims como formulación del objetivo, sin presentar una garantía alcanzada ni fijar aquí una medida de información. Aprobar ambos bloques en verde y avanzar a Component 1; no modificar fuentes del manuscrito.',
+                          status='accepted',comment='',updatedAt=0))
     optimization_roadmap=renderer.blocks[optimization_position+3]
     if (optimization_roadmap['kind']!='paragraph'
             or not optimization_roadmap['latex'].startswith(r'\textsc{AutoCUSUM} therefore formalizes')):
@@ -608,8 +608,31 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-roadmap-001',
                           blockId=optimization_roadmap['id'],originalHash=optimization_roadmap['sourceHash'],
                           proposedLatex=text,proposedHtml=('<p>'+renderer.inline(text)+'</p>' if text else ''),
-                          reason='Eliminación pendiente del bloque separado: su contenido de tres componentes se conserva al final del párrafo anterior, introducido por To operationalize this idea. El roadmap introduce los tres componentes y precede a Component 1. Mostrar el cambio en amarillo; no duplicar el texto ni modificar fuentes del manuscrito.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Eliminación aprobada por Jorge en verde del bloque separado: su contenido de tres componentes se conserva al final del párrafo anterior, introducido por To operationalize this idea. El roadmap introduce los tres componentes y precede a Component 1. Mostrar la aprobación en verde; no duplicar el texto ni modificar fuentes del manuscrito.',
+                          status='accepted',comment='',updatedAt=0))
+    search_space_position=next(i for i,block in enumerate(renderer.blocks)
+                               if block['source']=='sections/3_methodology.tex'
+                               and block['kind']=='heading'
+                               and 'Component 1: Parameter Search Space' in block['latex'])
+    search_space_blocks=renderer.blocks[search_space_position+1:search_space_position+4]
+    if ([block['kind'] for block in search_space_blocks]!=['paragraph','equation','paragraph']
+            or not search_space_blocks[0]['latex'].startswith('Let $S =')):
+        raise ValueError('Missing parameter search-space opening')
+    search_space_text=(HERE/'methodology-search-space-overview.tex').read_text().strip().split('\n\n')
+    if len(search_space_text)!=3:
+        raise ValueError('Expected search-space introduction, sequence and explanation')
+    for number,(block,text) in enumerate(zip(search_space_blocks,search_space_text),start=1):
+        if block['kind']=='equation':
+            if not (text.startswith(r'\[') and text.endswith(r'\]')):
+                raise ValueError('Expected unnumbered accumulated-sequence display')
+            markup='<div class="equation">'+html.escape(plain_math(text[2:-2]))+'</div>'
+        else:
+            markup='<p>'+renderer.inline(text)+'</p>'
+        proposals.append(dict(id='methodology-search-space-overview-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Propuesta pendiente para Component 1: reutilizar S ya definido, manteniendo explícita su condición de secuencia de calibración normal. Escribir C(kappa) como tupla ordenada, conservar su dependencia del reference value y recordar c_0(kappa)=0. Anunciar la derivación de cotas desde el comportamiento de C en los scores de calibración sin adelantar garantías, entropía ni fórmulas aún no revisadas. Retirar la reiteración de la definición de S y el calificativo principled. Conservar fuentes del manuscrito; mostrar amarillo y centrar el primer bloque.',
+                              status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
@@ -674,7 +697,7 @@ def build(paper):
     initial_block=next((block['id'] for block in renderer.blocks
                         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes')
                         and review_content.get(block['id'],block['html']).strip()),
-                       nondegeneracy['id'])
+                       search_space_blocks[0]['id'])
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
