@@ -796,7 +796,7 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-lower-bound-definition-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo: definir kappa_min por la ausencia de clipping en toda la secuencia normal de calibración. Conservar que reducir kappa por debajo de ese límite no mejora la recuperación de S, sin equiparar el comportamiento de detección ni afirmar monotonicidad de la entropía. Introducir la derivación mediante el inicio de clipping para referencias mayores; acotar el índice existencial a t en 1,...,T. No modificar ni aprobar el resto de la derivación ni las fuentes del manuscrito.',
+                              reason='Propuesta pendiente en amarillo: definir kappa_min con la redacción aprobada para el visor: the CUSUM recursion remains linear throughout the normal calibration sequence. La equivalencia con ausencia de clipping ya se explicó antes y no se repite aquí. Conservar que reducir kappa por debajo de ese límite no mejora la recuperación de S, sin equiparar el comportamiento de detección ni afirmar monotonicidad de la entropía. Introducir la derivación mediante el inicio de clipping para referencias mayores; acotar el índice existencial a t en 1,...,T. No modificar ni aprobar el resto de la derivación ni las fuentes del manuscrito.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]

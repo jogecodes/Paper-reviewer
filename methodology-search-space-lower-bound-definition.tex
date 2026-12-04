@@ -1,4 +1,4 @@
-We therefore define $\kappa_{\min}$ as the largest reference value for which no clipping occurs on the normal calibration sequence. For $\kappa\leq\kappa_{\min}$, the original scores remain exactly recoverable, so decreasing $\kappa$ further provides no additional benefit in terms of information preservation. To derive this boundary, we characterize the onset of clipping: any $\kappa>\kappa_{\min}$ must produce a negative argument to $\max\{0,\cdot\}$ at least once:
+We therefore define $\kappa_{\min}$ as the largest reference value for which the CUSUM recursion remains linear throughout the normal calibration sequence. For $\kappa\leq\kappa_{\min}$, the original scores remain exactly recoverable, so decreasing $\kappa$ further provides no additional benefit in terms of information preservation. To derive this boundary, we characterize the onset of clipping: any $\kappa>\kappa_{\min}$ must produce a negative argument to $\max\{0,\cdot\}$ at least once:
 
 \[
     \kappa>\kappa_{\min}\implies
