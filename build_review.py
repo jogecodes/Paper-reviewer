@@ -777,8 +777,27 @@ def build(paper):
     proposals.append(dict(id='methodology-search-space-lower-bound-inverse-001',
                           blockId=lower_bound_inverse['id'],originalHash=lower_bound_inverse['sourceHash'],
                           proposedLatex=text,proposedHtml=renderer.environment('equation',text),
-                          reason='Propuesta pendiente en amarillo para la ecuación siguiente: conservar la recurrencia lineal y la inversión exacta dados kappa y c_0=0. Sustituir el alcance infinito forall t>0 por t=1,...,T, referido a la secuencia finita de calibración que define kappa_min. No modificar ni aprobar todavía la definición formal o su derivación posterior; fuentes del manuscrito intactas.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Ecuación aprobada por Jorge en verde: conservar la recurrencia lineal y la inversión exacta dados kappa y c_0=0. Sustituir el alcance infinito forall t>0 por t=1,...,T, referido a la secuencia finita de calibración que define kappa_min. Jorge acepta el alcance finito y pide avanzar a la definición formal. Mantener el resto de la derivación pendiente de revisión; fuentes del manuscrito intactas.',
+                          status='accepted',comment='',updatedAt=0))
+    lower_bound_definition_blocks=renderer.blocks[search_space_position+11:search_space_position+13]
+    if ([block['kind'] for block in lower_bound_definition_blocks]!=['paragraph','equation']
+            or not lower_bound_definition_blocks[0]['latex'].startswith('We therefore define')):
+        raise ValueError('Missing lower-bound definition and clipping condition')
+    definition_text=(HERE/'methodology-search-space-lower-bound-definition.tex').read_text().strip().split('\n\n')
+    if len(definition_text)!=2:
+        raise ValueError('Expected lower-bound definition and finite clipping condition')
+    for number,(block,text) in enumerate(zip(lower_bound_definition_blocks,definition_text),start=1):
+        if block['kind']=='equation':
+            if not (text.startswith(r'\[') and text.endswith(r'\]')):
+                raise ValueError('Expected display of finite clipping condition')
+            markup=equation_markup(text[2:-2])
+        else:
+            markup='<p>'+renderer.inline(text)+'</p>'
+        proposals.append(dict(id='methodology-search-space-lower-bound-definition-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Propuesta pendiente en amarillo: definir kappa_min por la ausencia de clipping en toda la secuencia normal de calibración. Conservar que reducir kappa por debajo de ese límite no mejora la recuperación de S, sin equiparar el comportamiento de detección ni afirmar monotonicidad de la entropía. Introducir la derivación mediante el inicio de clipping para referencias mayores; acotar el índice existencial a t en 1,...,T. No modificar ni aprobar el resto de la derivación ni las fuentes del manuscrito.',
+                              status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
