@@ -40,7 +40,7 @@ SYMBOLS = dict(kappa='κ', sigma='σ', mu='μ', delta='δ', alpha='α', lambda_=
                theta='θ', rho='ρ', pi='π', tau='τ', mathbb='𝕀', leq='≤', geq='≥',
                approx='≈', equiv='≡', coloneqq='≔', infty='∞', times='×', cdot='·',
                sum='∑', forall='∀', exists='∃', implies='⇒', iff='⇔', in_='∈',
-               dots='…', ldots='…', cdots='⋯', pm='±', to='→', downarrow='↓',
+               dots='…', ldots='…', cdots='⋯', pm='±', to='→', mapsto='↦', downarrow='↓',
                uparrow='↑', ell='ℓ', top='⊤', otimes='⊗', Pi='Π', textwidth='',
                linewidth='', quad=' ', qquad=' ', nonumber='', centering='',
                hfill='', mid='|', vert='|', lVert='‖', rVert='‖', underbrace='')
@@ -700,8 +700,8 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-overview-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason=('Párrafo reabierto en amarillo por petición de Jorge: terminar aquí la explicación de la recurrencia y de c_0(kappa)=0. Introducir un salto de párrafo antes de The AutoCUSUM optimization procedure begins y conservar esa oración unida a la introducción del límite superior en el bloque siguiente. No modificar la fuente del manuscrito.' if number==3 else 'Apertura de Component 1 aprobada por Jorge en verde: reutilizar S y escribir C(kappa) como tupla ordenada. Conservar fuentes del manuscrito.'),
-                              status=('pending' if number==3 else 'accepted'),comment='',updatedAt=0))
+                              reason=('Párrafo aprobado por Jorge en verde: terminar aquí la explicación de la recurrencia y de c_0(kappa)=0. Conservar el salto antes de The AutoCUSUM optimization procedure begins y mantener esa oración unida a la introducción del límite superior en el bloque siguiente. No modificar la fuente del manuscrito.' if number==3 else 'Apertura de Component 1 aprobada por Jorge en verde: reutilizar S y escribir C(kappa) como tupla ordenada. Conservar fuentes del manuscrito.'),
+                              status='accepted',comment='',updatedAt=0))
     upper_bound_blocks=renderer.blocks[search_space_position+4:search_space_position+9]
     if ([block['kind'] for block in upper_bound_blocks]!=['paragraph','equation','paragraph','equation','paragraph']
             or not upper_bound_blocks[0]['latex'].startswith('We define the upper bound')
@@ -723,8 +723,18 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-upper-bound-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo: comenzar el párrafo introductorio con The AutoCUSUM optimization procedure begins, después de un salto tras c_0(kappa)=0. Mantener el anuncio del espacio de búsqueda unido a la introducción del límite superior, sin duplicar ninguna oración. Definir kappa_max por el máximo de S y justificar directamente que es el menor reference value que anula toda la secuencia acumulada en calibración. Conservar ambas direcciones del argumento y excluir kappa >= kappa_max del espacio no degenerado. Restaurar por acuerdo con Jorge la interpretación informacional: usar explícitamente the Shannon entropy of the empirical distribution of accumulated values, concentrada en cero, y la ecuación breve H_emp[C(kappa_max)]=-1 log 1=0. Conservar la oración sobre larger values y distinguir este argumento discreto del proxy de entropía diferencial gaussiana que se revisará después. Interpretar el colapso sobre los datos de calibración, sin prometer detección futura ni denominarlo una cota universal de teoría de la información. No modificar la fuente del manuscrito; mostrar el conjunto en amarillo.',
-                              status='pending',comment='',updatedAt=0))
+                              reason='Pasaje aprobado por Jorge en verde: comenzar el párrafo introductorio con The AutoCUSUM optimization procedure begins, después de un salto tras c_0(kappa)=0. Mantener el anuncio del espacio de búsqueda unido a la introducción del límite superior, sin duplicar ninguna oración. Definir kappa_max por el máximo de S y justificar directamente que es el menor reference value que anula toda la secuencia acumulada en calibración. Conservar ambas direcciones del argumento y excluir kappa >= kappa_max del espacio no degenerado. Restaurar por acuerdo con Jorge la interpretación informacional: usar explícitamente the Shannon entropy of the empirical distribution of accumulated values, concentrada en cero, y la ecuación breve H_emp[C(kappa_max)]=-1 log 1=0. Conservar la oración sobre larger values y distinguir este argumento discreto del proxy de entropía diferencial gaussiana que se revisará después. Interpretar el colapso sobre los datos de calibración, sin prometer detección futura ni denominarlo una cota universal de teoría de la información. Conservar la conclusión preferida This formally confirms… sobre la variabilidad de S. No modificar la fuente del manuscrito; mostrar el conjunto en verde en ambas columnas.',
+                              status='accepted',comment='',updatedAt=0))
+    lower_bound_opening=renderer.blocks[search_space_position+9]
+    if (lower_bound_opening['kind']!='paragraph'
+            or not lower_bound_opening['latex'].startswith('The only information-destructive operation')):
+        raise ValueError('Missing lower-bound information-preservation opening')
+    text=(HERE/'methodology-search-space-lower-bound-opening.tex').read_text().strip()
+    proposals.append(dict(id='methodology-search-space-lower-bound-opening-001',
+                          blockId=lower_bound_opening['id'],originalHash=lower_bound_opening['sourceHash'],
+                          proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta pendiente en amarillo: continuar el argumento informacional en sentido inverso para identificar kappa_min por la ausencia de clipping en la calibración. Precisar que kappa es fijo y conocido al reconstruir S, y que la recuperación exacta corresponde al régimen lineal sin clipping. Omitir el reclamo no demostrado de aumento monótono de la información preservada o de la entropía al bajar kappa. Conservar la ecuación de inversión y la derivación posterior sin cambios y sin aprobarlas todavía. No modificar fuentes del manuscrito.',
+                          status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
