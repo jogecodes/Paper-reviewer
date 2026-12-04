@@ -589,8 +589,8 @@ def build(paper):
     proposals.append(dict(id='methodology-optimization-overview-001',
                           blockId=optimization_opening['id'],originalHash=optimization_opening['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Apertura aprobada por Jorge en verde de The AutoCUSUM Optimization Algorithm: presentar la selección conjunta de kappa/h desde una secuencia finita y ordenada de anomaly scores obtained from normal behavior, explicitando su procedencia por petición de Jorge, y formular la calibración como optimización restringida. Retirar la motivación genérica sobre malos parámetros, ya explicada antes. No fijar todavía combinación de objetivos, entropía, resultados ni detalles experimentales; revisar los párrafos posteriores uno a uno. Mostrar verde en ambas columnas, sin marcas de palabras; avanzar al requisito de no degeneración.',
-                          status='accepted',comment='',updatedAt=0))
+                          reason='Definición revisada pendiente: conservar S y C(kappa) sin subíndices normal, N, cal ni superscripts adicionales. Por acuerdo con Jorge, declarar que durante toda la calibración S denota una secuencia finita de anomaly scores obtenidos exclusivamente de comportamiento normal. Conservar selección conjunta kappa/h y optimización restringida con objetivos calculados sobre esos scores. Reabrir este párrafo previamente aprobado en amarillo porque cambia su redacción; no modificar fuentes del manuscrito ni el texto de Component 1.',
+                          status='pending',comment='',updatedAt=0))
     nondegeneracy=renderer.blocks[optimization_position+2]
     if nondegeneracy['kind']!='paragraph' or not nondegeneracy['latex'].startswith('Supervised calibration'):
         raise ValueError('Missing optimization non-degeneracy paragraph')
