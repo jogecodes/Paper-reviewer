@@ -251,6 +251,75 @@ class Renderer:
                 pos=end+2
 
 
+def prepare_bibliography(renderer, proposals):
+    """Keep the original intact; prune and number the proposed references."""
+    by_block={proposal['blockId']:proposal for proposal in proposals}
+    references={block['referenceKey']:block for block in renderer.blocks
+                if block['kind']=='reference'}
+    numbers={}
+    for block in renderer.blocks:
+        if block['kind']=='reference':
+            continue
+        text=by_block.get(block['id'],{}).get('proposedLatex',block['latex'])
+        for citation in re.finditer(r'\\cite(?:p|t)?\{([^}]+)\}',uncomment(text)):
+            for key in citation[1].split(','):
+                key=key.strip()
+                if key not in references:
+                    raise ValueError('Missing proposed reference: '+key)
+                numbers.setdefault(key,len(numbers)+1)
+    for key,block in references.items():
+        if key in numbers:
+            if block['id'] in by_block and not by_block[block['id']]['proposedLatex'].strip():
+                raise ValueError('A removed reference is still cited: '+key)
+            continue
+        if block['id'] not in by_block:
+            proposal=dict(id='reference-drop-'+key,blockId=block['id'],
+                          originalHash=block['sourceHash'],proposedLatex='',proposedHtml='',
+                          reason='Limpieza bibliográfica autorizada por Jorge: esta referencia ya no se cita en el texto propuesto. Retirarla de su bibliografía y conservar el texto y número originales en rojo en la columna original. Renumerar las referencias conservadas por primera aparición; no modificar la fuente original del manuscrito.',
+                          status='accepted',comment='',updatedAt=0)
+            proposals.append(proposal)
+            by_block[block['id']]=proposal
+    def renumber(markup):
+        def replace(match):
+            keys=html.unescape(match[2]).split(',')
+            values=sorted({numbers[key.strip()] for key in keys})
+            return match[1]+'['+', '.join(map(str,values))+']</span>'
+        return re.sub(r'(<span class="citation" title="([^"]*)">).*?</span>',replace,markup)
+    for block in renderer.blocks:
+        proposal=by_block.get(block['id'])
+        markup=proposal['proposedHtml'] if proposal else block['html']
+        if block['kind']=='reference':
+            key=block['referenceKey']
+            if key in numbers:
+                markup=re.sub(r'(<p class="reference"><span>)\[[^]]*\]',
+                              lambda match:match[1]+'['+str(numbers[key])+']',markup,count=1)
+        else:
+            markup=renumber(markup)
+        if proposal:
+            proposal['proposedHtml']=markup
+        else:
+            block['proposedHtml']=markup
+    entries={}
+    for path in (renderer.paper/'refs.bib',HERE/'proposed-references.bib',HERE/'cusum-related-references.bib'):
+        source=path.read_text()
+        for match in re.finditer(r'(?m)^@\w+\s*\{',source):
+            content,end=group(source,match.end()-1)
+            key=content.split(',',1)[0].strip()
+            if key in entries:
+                raise ValueError('Duplicate bibliography entry: '+key)
+            entries[key]=source[match.start():end]
+    missing=set(numbers)-entries.keys()
+    if missing:
+        raise ValueError('Missing BibTeX entries: '+', '.join(sorted(missing)))
+    (HERE/'bibliography-proposed.bib').write_text(
+        '% Generated from the current proposed paper; ordered by first citation.\n\n'+
+        '\n\n'.join(entries[key] for key in numbers)+'\n')
+    heading=next(block for block in renderer.blocks
+                 if block['kind']=='heading' and block['latex']=='References')
+    return dict(numbers=numbers,proposedOrder=[references[key]['id'] for key in numbers],
+                removed=[key for key in references if key not in numbers],heading=heading['id'])
+
+
 def build(paper):
     renderer=Renderer(paper)
     main=(paper/'autocusum_tran.tex').read_text()
@@ -278,7 +347,7 @@ def build(paper):
             body=re.sub(r'\\providecommand.*?(?=\n|$)','',body)
             number=renderer.citations.get(key,'?')
             renderer.add('reference',body,'build/autocusum_tran.bbl',1,
-                         '<p class="reference"><span>['+str(number)+']</span> '+renderer.inline(body)+'</p>')
+                         '<p class="reference"><span>['+str(number)+']</span> '+renderer.inline(body)+'</p>',referenceKey=key)
     source_files=['autocusum_tran.tex']+[s if s.endswith('.tex') else s+'.tex' for s in sections]
     manifest={name:hashlib.sha256((paper/name).read_bytes()).hexdigest() for name in source_files}
     source_hash=hashlib.sha256(json.dumps(manifest,sort_keys=True).encode()).hexdigest()
@@ -685,7 +754,7 @@ def build(paper):
                  '“Addressing Methodological Challenges in Time Series Anomaly Detection,” '
                  '<em>Machine Learning</em>, vol. 115, Art. no. 247, 2026. '
                  '<a href="https://doi.org/10.1007/s10994-026-07183-y">doi: 10.1007/s10994-026-07183-y</a>.</p>',
-                 proposedOnly=True)
+                 proposedOnly=True,referenceKey='xu_bostrom_2026')
     general_reference=(HERE/'proposed-references.bib').read_text().strip()
     number=renderer.citations['ruff_review_2021']
     renderer.add('reference',general_reference,'../paper-review/proposed-references.bib',1,
@@ -693,7 +762,7 @@ def build(paper):
                  '“A Unifying Review of Deep and Shallow Anomaly Detection,” '
                  '<em>Proceedings of the IEEE</em>, 2021. '
                  '<a href="https://doi.org/10.1109/JPROC.2021.3052449">doi: 10.1109/JPROC.2021.3052449</a>.</p>',
-                 proposedOnly=True)
+                 proposedOnly=True,referenceKey='ruff_review_2021')
     cusum_references=(HERE/'cusum-related-references.bib').read_text()
     for key,description in (
         ('gong_nn_cusum_2024',
@@ -712,7 +781,8 @@ def build(paper):
         renderer.add('reference',entry[0],'../paper-review/cusum-related-references.bib',
                      cusum_references[:entry.start()].count('\n')+1,
                      '<p class="reference"><span>['+str(number)+']</span> '+description+'</p>',
-                     proposedOnly=True)
+                     proposedOnly=True,referenceKey=key)
+    bibliography=prepare_bibliography(renderer,proposals)
     review_statuses={proposal['blockId']:proposal['status'] for proposal in proposals}
     review_content={proposal['blockId']:proposal['proposedHtml'] for proposal in proposals}
     # Keep focus on the latest approved paragraph when no active edits remain.
@@ -724,7 +794,7 @@ def build(paper):
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
-              initialProposals=proposals,
+              initialProposals=proposals,bibliography=bibliography,
               initialBlock=initial_block)
     json_text=json.dumps(data,ensure_ascii=False)
     (HERE/'review-data.json').write_text(json_text+'\n')

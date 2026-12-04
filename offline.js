@@ -17,6 +17,19 @@
   }
   function align(source,target) {
     const list=blocks.get(source),y=source.scrollTop;
+    // Each bibliography has its own order and length after citation cleanup.
+    const reference=source.querySelector('[data-reference-heading]');
+    if(reference&&y>=top(reference,source)) {
+      const otherReference=target.querySelector('[data-reference-heading]');
+      const start=top(reference,source),otherStart=top(otherReference,target);
+      const range=source.scrollHeight-source.clientHeight-start;
+      const fraction=range>0?Math.max(0,Math.min(1,(y-start)/range)):0;
+      const position=otherStart+fraction*Math.max(0,target.scrollHeight-target.clientHeight-otherStart);
+      if(Math.abs(target.scrollTop-position)<1)return;
+      updating=true;target.scrollTop=position;
+      requestAnimationFrame(()=>updating=false);
+      return;
+    }
     let low=0,high=list.length-1;
     while(low<high) {
       const middle=Math.ceil((low+high)/2);

@@ -50,13 +50,14 @@
     return '<'+tag+'>'+output.join('')+'</'+tag+'>';
   }
   function content(b,side) {
+    const p=proposals.get(b.id);
     if(b.proposedOnly) {
       if(side==='original')return '';
-      if(b.kind==='paragraph'&&b.reviewStatus!=='accepted'&&$('word-diff').checked)
-        return '<p><mark class="word-added">'+M.escapeHtml(plain(b.html))+'</mark></p>';
-      return b.html;
+      const markup=p?proposalHtml(p):(b.proposedHtml??b.html);
+      if(b.kind==='paragraph'&&(p?.status??b.reviewStatus)!=='accepted'&&$('word-diff').checked)
+        return '<p><mark class="word-added">'+M.escapeHtml(plain(markup))+'</mark></p>';
+      return markup;
     }
-    const p=proposals.get(b.id);
     if(b.kind==='heading') {
       const heading=p&&side==='proposed'?M.escapeHtml(plain(proposalHtml(p))):b.html;
       return heading?'<h'+b.level+'>'+heading+'</h'+b.level+'>':'';
@@ -68,19 +69,24 @@
         return wordHtml(side==='original'?diff.left:diff.right,side);
       }
     }
-    return p&&side==='proposed'?proposalHtml(p):b.html;
+    return side==='proposed'?(p?proposalHtml(p):(b.proposedHtml??b.html)):b.html;
   }
   function renderBlock(b,side) {
     const el=document.createElement('div');el.id=side+'-'+b.id;el.dataset.block=b.id;
     const status=proposals.get(b.id)?.status||b.reviewStatus;
-    el.className='paper-block '+side+(status==='accepted'?' approved':status==='provisional'?' provisional':['pending','needs_changes'].includes(status)?' changed':'');el.innerHTML=content(b,side);
+    const p=proposals.get(b.id),removed=side==='original'&&p&&!proposalHtml(p).trim();
+    el.className='paper-block '+side+(removed?' removed':status==='accepted'?' approved':status==='provisional'?' provisional':['pending','needs_changes'].includes(status)?' changed':'');el.innerHTML=content(b,side);
+    if(b.id===D.bibliography.heading)el.dataset.referenceHeading='true';
     return el;
   }
   for(const side of ['original','proposed']) {
     const paper=$(side+'-paper'), header=document.createElement('header');header.className='paper-header';
     header.innerHTML='<h1>'+D.title+'</h1><p>'+M.escapeHtml(D.authors)+'</p>';
     paper.append(header);
-    for(const b of D.blocks)paper.append(renderBlock(b,side));
+    const order=new Map(D.bibliography.proposedOrder.map((id,index)=>[id,index]));
+    const ordered=side==='original'?D.blocks:[...D.blocks.filter(b=>b.kind!=='reference'),
+      ...D.blocks.filter(b=>b.kind==='reference').sort((a,b)=>(order.get(a.id)??order.size)-(order.get(b.id)??order.size))];
+    for(const b of ordered)paper.append(renderBlock(b,side));
   }
   function blockTop(el,pane) {return el.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop;}
   function focusBoth(id) {
@@ -98,6 +104,17 @@
   }
   function align(source,target) {
     const y=source.scrollTop, blocks=[...source.querySelectorAll('.paper-block')];
+    const reference=source.querySelector('[data-reference-heading]');
+    if(reference&&y>=blockTop(reference,source)) {
+      const otherReference=target.querySelector('[data-reference-heading]');
+      const start=blockTop(reference,source),otherStart=blockTop(otherReference,target);
+      const range=source.scrollHeight-source.clientHeight-start;
+      const fraction=range>0?Math.max(0,Math.min(1,(y-start)/range)):0;
+      syncing=true;
+      target.scrollTop=otherStart+fraction*Math.max(0,target.scrollHeight-target.clientHeight-otherStart);
+      requestAnimationFrame(()=>syncing=false);
+      return;
+    }
     const top=blocks.filter(el=>blockTop(el,source)<=y+30).at(-1)||blocks[0];
     if(!top)return;
     const other=$(target.id.startsWith('original')?'original-'+top.dataset.block:'proposed-'+top.dataset.block);

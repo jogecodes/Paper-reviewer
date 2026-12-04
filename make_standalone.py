@@ -77,7 +77,9 @@ def build():
             encoded=base64.b64encode(path.read_bytes()).decode('ascii')
             return 'src="data:'+mime+';base64,'+encoded+'"'
         return re.sub(r'src="(assets/[^"<>]+)"',replace,markup)
-    for block in data['blocks']:block['html']=inline_images(block['html'])
+    for block in data['blocks']:
+        block['html']=inline_images(block['html'])
+        if 'proposedHtml' in block:block['proposedHtml']=inline_images(block['proposedHtml'])
     for proposal in data['initialProposals']:
         if 'proposedHtml' in proposal:proposal['proposedHtml']=inline_images(proposal['proposedHtml'])
     proposals={proposal['blockId']:proposal for proposal in data['initialProposals']}
@@ -88,10 +90,16 @@ def build():
 
     def paper_html(side):
         parts=['<header class="paper-header"><h1>'+data['title']+'</h1><p>'+html.escape(data['authors'])+'</p></header>']
-        for block in data['blocks']:
+        ordered=data['blocks']
+        if side=='proposed':
+            order={block_id:index for index,block_id in enumerate(data['bibliography']['proposedOrder'])}
+            ordered=[block for block in ordered if block['kind']!='reference']+sorted(
+                (block for block in ordered if block['kind']=='reference'),
+                key=lambda block:order.get(block['id'],len(order)))
+        for block in ordered:
             proposal=proposals.get(block['id'])
             review_status=proposal.get('status') if proposal else block.get('reviewStatus')
-            content=block['html']
+            content=block.get('proposedHtml',block['html']) if side=='proposed' else block['html']
             if block.get('proposedOnly') and side=='original':content=''
             elif block.get('proposedOnly') and block['kind']=='paragraph' and review_status!='accepted':
                 content='<p><mark class="word-added">'+html.escape(TextContent(content).text)+'</mark></p>'
@@ -104,9 +112,11 @@ def build():
                 if proposal and side=='proposed':
                     content=html.escape(TextContent(content).text)
                 content='<'+tag+'>'+content+'</'+tag+'>'
-            classes='paper-block '+side+(' approved' if review_status=='accepted' else ' provisional' if review_status=='provisional' else ' changed' if review_status in ('pending','needs_changes') else '')
+            removed=side=='original' and proposal is not None and not proposal['proposedHtml'].strip()
+            classes='paper-block '+side+(' removed' if removed else ' approved' if review_status=='accepted' else ' provisional' if review_status=='provisional' else ' changed' if review_status in ('pending','needs_changes') else '')
             block_id=html.escape(block['id'],quote=True)
-            parts.append('<div id="'+side+'-'+block_id+'" data-block="'+block_id+'" class="'+classes+'">'+content+'</div>')
+            reference_heading=' data-reference-heading="true"' if block['id']==data['bibliography']['heading'] else ''
+            parts.append('<div id="'+side+'-'+block_id+'" data-block="'+block_id+'"'+reference_heading+' class="'+classes+'">'+content+'</div>')
         return ''.join(parts)
 
     page=(HERE/'index.html').read_text()

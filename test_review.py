@@ -3,6 +3,9 @@
 import hashlib
 import importlib.util
 import json
+import re
+from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,7 +22,7 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==48
+assert len(data['initialProposals'])==73
 p=data['initialProposals'][0]
 for proposal in data['initialProposals']:
     assert proposal['status']==('pending' if proposal['id'].startswith('methodology-search-space-upper-bound-') else 'accepted')
@@ -95,6 +98,78 @@ left,right=standalone_module.marked_paragraphs('<p>Old opening.</p>',
 assert left.count('<p>')==1 and right.count('<p>')==2
 assert 'word-removed' in left and 'word-added' in right
 assert standalone_module.TextContent(right).text.endswith('Another study.')
+
+# The proposed bibliography must contain exactly the cited works, numbered in
+# first-appearance order, while original citations and removed entries survive.
+numbers=data['bibliography']['numbers']
+references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
+assert len(numbers)==53 and len(data['bibliography']['removed'])==28
+assert list(numbers.values())==list(range(1,54))
+first_appearance=[]
+for block in data['blocks']:
+    if block['kind']=='reference':continue
+    proposal=proposals_by_block.get(block['id'],{})
+    text=proposal.get('proposedLatex',block['latex'])
+    first_appearance.extend(key.strip()
+                            for match in re.finditer(r'\\cite(?:p|t)?\{([^}]+)\}',text)
+                            for key in match[1].split(','))
+    markup=proposal.get('proposedHtml',block.get('proposedHtml',block['html']))
+    for match in re.finditer(r'<span class="citation" title="([^"]*)">\[([^]]*)\]</span>',markup):
+        expected=sorted({numbers[key.strip()] for key in unescape(match[1]).split(',')})
+        assert [int(value) for value in match[2].split(',')]==expected
+assert list(dict.fromkeys(first_appearance))==list(numbers)
+assert set(references)-set(numbers)==set(data['bibliography']['removed'])
+assert data['bibliography']['proposedOrder']==[references[key]['id'] for key in numbers]
+bib_keys=re.findall(r'(?m)^@\w+\s*\{([^,]+),',(HERE/'bibliography-proposed.bib').read_text())
+assert [key.strip() for key in bib_keys]==list(numbers)
+original_numbers={key:index for index,key in enumerate(re.findall(
+    r'\\bibitem(?:\[[^]]*\])?\{([^}]+)\}',(paper/'build/autocusum_tran.bbl').read_text()),start=1)}
+for block in data['blocks']:
+    if block.get('proposedOnly'):continue
+    for match in re.finditer(r'<span class="citation" title="([^"]*)">\[([^]]*)\]</span>',block['html']):
+        expected=[original_numbers[key.strip()] for key in unescape(match[1]).split(',')]
+        assert [int(value) for value in match[2].split(',')]==expected
+
+class PreviewBlocks(HTMLParser):
+    def __init__(self,markup):
+        super().__init__(convert_charrefs=True)
+        self.blocks={};self.order=[];self.current=None;self.depth=0
+        self.feed(markup)
+    def handle_starttag(self,tag,attrs):
+        attrs=dict(attrs)
+        if tag=='div' and 'paper-block' in attrs.get('class','').split():
+            assert self.current is None
+            self.current=dict(attrs,text=[]);self.depth=1
+        elif tag=='div' and self.current is not None:self.depth+=1
+    def handle_data(self,text):
+        if self.current is not None:self.current['text'].append(text)
+    def handle_endtag(self,tag):
+        if tag!='div' or self.current is None:return
+        self.depth-=1
+        if self.depth==0:
+            record=self.current;record['text']=' '.join(''.join(record['text']).split())
+            self.blocks[record['id']]=record;self.order.append(record['id']);self.current=None
+preview=PreviewBlocks((HERE/'comparador.html').read_text())
+for key in data['bibliography']['removed']:
+    block=references[key]
+    left=preview.blocks['original-'+block['id']];right=preview.blocks['proposed-'+block['id']]
+    assert 'removed' in left['class'].split() and 'approved' not in left['class'].split()
+    assert left['text']==standalone_module.TextContent(block['html']).text
+    assert not right['text']
+proposed_visible=[]
+for block_id in preview.order:
+    if block_id.startswith('proposed-') and blocks[block_id[len('proposed-'):]]['kind']=='reference':
+        text=preview.blocks[block_id]['text']
+        if text:proposed_visible.append(int(re.match(r'\[(\d+)\]',text)[1]))
+assert proposed_visible==list(range(1,54))
+for proposal in data['initialProposals']:
+    if not proposal['proposedHtml'].strip():
+        assert 'removed' in preview.blocks['original-'+proposal['blockId']]['class'].split()
+assert '.paper-block.removed.original{background:' in (HERE/'styles.css').read_text()
+assert '<span class="legend-removed">Eliminado</span>' in (HERE/'comparador.html').read_text()
+print('Bibliography: all cited works retained, consecutive appearance order, original preserved and deletions red: passed')
+
+
 applications=next(proposal for proposal in data['initialProposals'] if proposal['id']=='related-cusum-003')
 assert applications['proposedHtml'].count('<p>')==1
 assert 'but prescribed the size of the change to be detected and the alarm threshold' in applications['proposedLatex']
