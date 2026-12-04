@@ -709,9 +709,9 @@ def build(paper):
             or not upper_bound_blocks[4]['latex'].startswith('This formally confirms')):
         raise ValueError('Missing reference-value upper-bound argument')
     upper_bound_text=(HERE/'methodology-search-space-upper-bound.tex').read_text().strip().split('\n\n')
-    if len(upper_bound_text)!=3:
-        raise ValueError('Expected search-space transition, upper-bound equation and justification')
-    for number,(block,text) in enumerate(zip(upper_bound_blocks,upper_bound_text+['','']),start=1):
+    if len(upper_bound_text)!=5:
+        raise ValueError('Expected upper-bound introduction, equation, argument, empirical entropy and interpretation')
+    for number,(block,text) in enumerate(zip(upper_bound_blocks,upper_bound_text),start=1):
         if not text:
             markup=''
         elif block['kind']=='equation':
@@ -723,7 +723,7 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-upper-bound-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo: comenzar el párrafo introductorio con The AutoCUSUM optimization procedure begins, después de un salto tras c_0(kappa)=0. Mantener el anuncio del espacio de búsqueda unido a la introducción del límite superior, sin duplicar ninguna oración. Definir kappa_max por el máximo de S y justificar directamente que es el menor reference value que anula toda la secuencia acumulada en calibración. Conservar ambas direcciones del argumento y excluir kappa >= kappa_max del espacio no degenerado. Proponer retirar la ecuación de entropía y su conclusión separada porque el colapso se demuestra mediante la recurrencia, sin comprometer objetivos de entropía ni garantías sobre el stream futuro. No modificar la fuente del manuscrito ni aprobar esta simplificación todavía.',
+                              reason='Propuesta pendiente en amarillo: comenzar el párrafo introductorio con The AutoCUSUM optimization procedure begins, después de un salto tras c_0(kappa)=0. Mantener el anuncio del espacio de búsqueda unido a la introducción del límite superior, sin duplicar ninguna oración. Definir kappa_max por el máximo de S y justificar directamente que es el menor reference value que anula toda la secuencia acumulada en calibración. Conservar ambas direcciones del argumento y excluir kappa >= kappa_max del espacio no degenerado. Restaurar por acuerdo con Jorge la interpretación informacional: usar explícitamente the Shannon entropy of the empirical distribution of accumulated values, concentrada en cero, y la ecuación breve H_emp[C(kappa_max)]=-1 log 1=0. Conservar la oración sobre larger values y distinguir este argumento discreto del proxy de entropía diferencial gaussiana que se revisará después. Interpretar el colapso sobre los datos de calibración, sin prometer detección futura ni denominarlo una cota universal de teoría de la información. No modificar la fuente del manuscrito; mostrar el conjunto en amarillo.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]

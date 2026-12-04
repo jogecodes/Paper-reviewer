@@ -4,4 +4,10 @@ The AutoCUSUM optimization procedure begins by defining a search space for $\kap
     \kappa_{\max}=\max_{t=1,\ldots,T}s_t.
 \]
 
-For $\kappa\geq\kappa_{\max}$, we have $s_t-\kappa\leq0,\ \forall t$, and the CUSUM recurrence collapses to $c_t(\kappa)=0$ for all $t$. Conversely, if $\kappa<\kappa_{\max}$, at least one score satisfies $s_t>\kappa$ and therefore produces $c_t(\kappa)>0$. Thus, $\kappa_{\max}$ is the smallest reference value that makes the entire accumulated sequence zero on the calibration data. We therefore restrict the search to $\kappa<\kappa_{\max}$.
+For $\kappa\geq\kappa_{\max}$, we have $s_t-\kappa\leq0,\ \forall t$, and the CUSUM recurrence collapses to $c_t(\kappa)=0$ for all $t$. Conversely, if $\kappa<\kappa_{\max}$, at least one score satisfies $s_t>\kappa$ and therefore produces $c_t(\kappa)>0$. Thus, $\kappa_{\max}$ is the smallest reference value that makes the entire accumulated sequence zero on the calibration data. Larger values of $\kappa$ produce the same degenerate behavior, so we restrict the search to $\kappa<\kappa_{\max}$. In information-theoretic terms, the Shannon entropy of the empirical distribution of accumulated values is zero at this boundary, since all empirical probability mass is concentrated at zero~\cite{elements_information_theory}:
+
+\[
+    \mathcal{H}_{\mathrm{emp}}[C(\kappa_{\max})]=-1\log 1=0.
+\]
+
+The accumulated sequence therefore retains none of the variation observed in $S$. This gives an information-theoretic interpretation of the degenerate upper boundary.
