@@ -811,8 +811,8 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-lower-bound-unrolling-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo: conservar el unrolling detallado del original con sustitución por c_(i-2), puntos suspensivos y paso a la suma de incrementos y la media parcial. Por petición de Jorge, retirar la explicación separada de i=1 y el paso explícito con c_0 en la ecuación. Por petición posterior de Jorge, retirar también For i>=2, considerado obvio, y comenzar la transición directamente con Starting from c_0=0 and recursively unrolling these updates, we obtain. Conservar la condición inicial ya indicada en el párrafo. La fórmula de kappa_min y la unidad posterior permanecen intactas; no modificar fuentes del manuscrito.',
-                              status='pending',comment='',updatedAt=0))
+                              reason='Párrafo y ecuación aprobados por Jorge en verde: conservar el unrolling detallado del original con sustitución por c_(i-2), puntos suspensivos y paso a la suma de incrementos y la media parcial. Por petición de Jorge, retirar la explicación separada de i=1 y el paso explícito con c_0 en la ecuación. Por petición posterior de Jorge, retirar también For i>=2, considerado obvio, y comenzar la transición directamente con Starting from c_0=0 and recursively unrolling these updates, we obtain. Conservar la condición inicial ya indicada en el párrafo. Conservar también All preceding updates then follow y omitir las explicaciones adicionales ya retiradas por Jorge. No modificar fuentes del manuscrito.',
+                              status='accepted',comment='',updatedAt=0))
     lower_bound_formula_blocks=renderer.blocks[search_space_position+15:search_space_position+17]
     if ([block['kind'] for block in lower_bound_formula_blocks]!=['paragraph','equation']
             or not lower_bound_formula_blocks[0]['latex'].startswith('Equivalently, clipping occurs')
@@ -826,8 +826,17 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-lower-bound-formula-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo: hacer explícito que clipping equivale a superar la media de al menos un tramo inicial de la calibración, mientras que ausencia de clipping exige no superar ninguna de esas medias. El mayor reference value que satisface todas las desigualdades es el mínimo de las medias parciales. Conservar literalmente la ecuación original de kappa_min, sin cambios matemáticos ni de LaTeX. No modificar la fuente del manuscrito ni aprobar la síntesis posterior de los límites.',
-                              status='pending',comment='',updatedAt=0))
+                              reason='Párrafo y fórmula aprobados por Jorge en verde: hacer explícito que clipping equivale a superar la media de al menos un tramo inicial de la calibración, mientras que ausencia de clipping exige no superar ninguna de esas medias. El mayor reference value que satisface todas las desigualdades es el mínimo de las medias parciales. Conservar literalmente la ecuación original de kappa_min, sin cambios matemáticos ni de LaTeX. No modificar la fuente del manuscrito ni aprobar la síntesis posterior de los límites.',
+                              status='accepted',comment='',updatedAt=0))
+    bounds_summary=renderer.blocks[search_space_position+17]
+    if bounds_summary['kind']!='paragraph' or not bounds_summary['latex'].startswith('Summarizing the above'):
+        raise ValueError('Missing reference-value bounds summary')
+    text=(HERE/'methodology-search-space-bounds-summary.tex').read_text().strip()
+    proposals.append(dict(id='methodology-search-space-bounds-summary-001',
+                          blockId=bounds_summary['id'],originalHash=bounds_summary['sourceHash'],
+                          proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                          reason='Propuesta pendiente en amarillo: resumir los regímenes de colapso, recuperación exacta e interior con clipping sobre la calibración normal. Retirar all reference values outside are equivalent, porque compartir recuperabilidad no implica producir los mismos C ni alarmas. Presentar el interior como región para explorar el balance de preservación y filtrado, sin afirmar garantías sobre datos futuros ni fijar aquí la inclusión o exclusión de extremos: la rejilla del estudio incluye ambos y debe alinearse con el protocolo final. No modificar párrafos previamente aprobados ni fuentes del manuscrito.',
+                          status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
