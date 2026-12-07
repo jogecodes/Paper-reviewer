@@ -1,9 +1,9 @@
-Each such choice of $\kappa$ induces a corresponding search space for the decision limit $h$. The logical lower bound is $h_{\min}=0$, since $c_t(\kappa)\geq0$ by construction, and an upper bound for each $\kappa$ is naturally defined by the maximum value attained by $C(\kappa)$. Since this maximum is nonincreasing in $\kappa$, we enclose these individual ranges in a common rectangular search space with upper boundary
+Each such choice of $\kappa$ induces a corresponding search space for the decision limit $h$. The logical lower bound is $h_{\min}=0$, since $c_t(\kappa)\geq0$ by construction, and an upper bound can be naturally defined as the maximum value attained by the CUSUM series on the normal calibration data:
 
 \begin{equation}
 \nonumber
 \label{eq:hmax}
-    h_{\max}=\max_{t=1,\ldots,T} c_t(\kappa_{\min}).
+    h_{\max}(\kappa)=\max_{t=1,\ldots,T} c_t(\kappa).
 \end{equation}
 
-Any $h\geq h_{\max}$ would produce no alarms on the normal calibration sequence for any $\kappa\geq\kappa_{\min}$.
+For a fixed $\kappa$, any $h\geq h_{\max}(\kappa)$ produces no alarms on the normal calibration sequence. We restrict the search to $0\leq h\leq h_{\max}(\kappa)$, retaining the smallest decision limit that yields zero calibration alarms.
