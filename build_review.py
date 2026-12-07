@@ -657,8 +657,8 @@ def build(paper):
         proposals.append(dict(id='methodology-cusum-recurrence-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Revisión solicitada por Jorge: retirar la frase sobre disipación del efecto de un spike de esta sección, pues el filtrado ya se explica en la introducción. Recuperar el flujo directo definición de kappa, secuencia C, límite h y regla binaria. Jorge aprueba de nuevo el párrafo de kappa en verde; conservar introducción y ecuación de recurrencia verdes. No modificar fuentes del manuscrito ni implementaciones.',
-                              status='accepted',comment='',updatedAt=0))
+                              reason=('Corrección de coherencia autorizada por Jorge: usar C>h y admitir h>=0, conforme al código original de calibración y despliegue y a los experimentos. Conservar el resto del párrafo aprobado. Se aplica también la corrección puntual a la fuente del manuscrito v2 y este párrafo vuelve a amarillo para identificar el cambio; la introducción y la ecuación de recurrencia permanecen verdes. No modificar experimentos.' if number==3 else 'Revisión solicitada por Jorge: retirar la frase sobre disipación del efecto de un spike de esta sección, pues el filtrado ya se explica en la introducción. Recuperar el flujo directo definición de kappa, secuencia C, límite h y regla binaria. Jorge aprueba de nuevo el párrafo de kappa en verde; conservar introducción y ecuación de recurrencia verdes. No modificar fuentes del manuscrito ni implementaciones.'),
+                              status='pending' if number==3 else 'accepted',comment='',updatedAt=0))
     decision_blocks=renderer.blocks[recurrence_position+3:recurrence_position+5]
     if ([block['kind'] for block in decision_blocks]!=['paragraph','equation']
             or not decision_blocks[0]['latex'].startswith('The resulting accumulation sequence')):
@@ -669,8 +669,8 @@ def build(paper):
         proposals.append(dict(id='methodology-cusum-decision-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Fusión y regla binaria aprobadas por Jorge en verde: trasladar el contenido del párrafo sobre C y h al cierre que define kappa, después de la recurrencia, y eliminar el bloque separado para no duplicarlo. Conservar íntegra la ecuación de decisión binaria. No modificar fuentes del manuscrito ni implementación.',
-                              status='accepted',comment='',updatedAt=0))
+                              reason=('Corrección de coherencia autorizada por Jorge: la etiqueta positiva se define por C>h, como en calibración, despliegue y experimentos. Corregir también la ecuación fuente del manuscrito v2; marcar esta ecuación en amarillo para identificar la modificación. No modificar la recurrencia ni los experimentos.' if number==2 else 'Fusión aprobada por Jorge en verde: trasladar el contenido del párrafo sobre C y h al cierre que define kappa, después de la recurrencia, y eliminar el bloque separado para no duplicarlo. La corrección posterior de C>h se recoge en el párrafo fusionado y en la ecuación; conservar esta eliminación aprobada.'),
+                              status='pending' if number==2 else 'accepted',comment='',updatedAt=0))
     episodes=renderer.blocks[recurrence_position+5]
     if episodes['kind']!='paragraph' or not episodes['latex'].startswith('After an anomalous episode'):
         raise ValueError('Missing post-decision alarm-episode paragraph')
@@ -678,8 +678,8 @@ def build(paper):
     proposals.append(dict(id='methodology-cusum-episodes-001',blockId=episodes['id'],
                           originalHash=episodes['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Párrafo aprobado por Jorge en verde, con apertura «We define an alarm episode as»: sustituir la discusión de reset manual por una definición operativa de episodio como tramo contiguo de etiquetas positivas, omitiendo maximal y la explicación de los límites por preferencia explícita de Jorge. Explicar que c_t puede seguir por encima de h durante descensos breves del score y consolidar excursiones intermitentes; formularlo como posibilidad, sin garantizar un episodio por incidente. Por petición de Jorge, omitir la frase sobre el efecto del spike en esta sección y conservar aquí únicamente definición de episodio y consolidación. Usar at or above h conforme a la desigualdad de decisión. Jorge aprueba ambos párrafos revisados en verde. Retirar la interpretación no justificada de c_t como severidad del incidente y el reclamo de recuperar más información. No fijar todavía protocolo experimental, resultados ni mecanismos de respuesta. Conservar fuentes originales y mostrar la aprobación en verde, sin marcas de palabras.',
-                          status='accepted',comment='',updatedAt=0))
+                          reason='Corrección de coherencia autorizada por Jorge: sustituir at or above por above para concordar con la regla estricta C>h. Conservar la definición aprobada de episodio como tramo contiguo de etiquetas positivas y la consolidación como posibilidad, sin garantizar un episodio por incidente. No reintroducir maximal, la frase sobre spikes, resets ni otros contenidos retirados. El párrafo vuelve a amarillo por esta única modificación de redacción.',
+                          status='pending',comment='',updatedAt=0))
     optimization_position=next(i for i,block in enumerate(renderer.blocks)
                                if block['source']=='sections/3_methodology.tex'
                                and block['kind']=='heading'
@@ -850,8 +850,18 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-decision-limit-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo, con el enfoque geométrico solicitado por Jorge: conservar Each such choice of kappa induces a corresponding search space for the decision limit h y recuperar The logical lower bound is h_min=0, since c_t(kappa)>=0 by construction. Aclarar que la igualdad se excluye bajo la regla del manuscrito C>=h porque h=0 etiqueta todas las observaciones como anomalías; denominarlo frontera excluida, no valor inalcanzable. Pasar después a la cota superior de cada kappa y a la caja rectangular común con h_max calculado en kappa_min. La ecuación y la última oración permanecen intactas. La exclusión de h=0 corresponde a la regla ya establecida en el manuscrito; no cambia el código del estudio, que usa C>h e incluye cero en su rejilla, diferencia pendiente de alineación final. Conservar fuentes del manuscrito y dejar esta unidad pendiente de aprobación.',
+                              reason='Propuesta pendiente en amarillo, con el enfoque geométrico solicitado por Jorge: conservar Each such choice of kappa induces a corresponding search space for the decision limit h y The logical lower bound is h_min=0, since c_t(kappa)>=0 by construction, enlazando directamente con la cota superior. Corrección de coherencia autorizada por Jorge: adoptar C>h y admitir h=0, retirando la exclusión propuesta anteriormente. Cambiar la última oración a h>=h_max porque la igualdad tampoco produce alarmas en calibración bajo la regla estricta. Mantener la ecuación global en kappa_min, aún pendiente de aprobación, y la justificación de la caja rectangular. La fuente del manuscrito recibe únicamente la corrección de desigualdad para su cota condicional; no se aplica todavía la cota global ni se modifican experimentos. Permanece pendiente la política de extremos de kappa.',
                               status='pending',comment='',updatedAt=0))
+    alarm_objectives=next(block for block in renderer.blocks
+                          if block['source']=='sections/3_methodology.tex'
+                          and block['kind']=='list'
+                          and r'J_{\text{alarm}}(\kappa, h) =' in block['latex'])
+    text=alarm_objectives['latex']
+    proposals.append(dict(id='methodology-cusum-alarm-objective-001',
+                          blockId=alarm_objectives['id'],originalHash=alarm_objectives['sourceHash'],
+                          proposedLatex=text,proposedHtml=renderer.environment('enumerate',text),
+                          reason='Corrección de coherencia autorizada por Jorge: usar C>h en el indicador de J_alarm, concordando con la regla binaria y el código de calibración y evaluación. La corrección puntual se aplica al manuscrito v2. Marcar esta lista en amarillo para localizar la ecuación modificada; el resto de la lista se conserva literalmente y sigue pendiente de revisión de contenido cuando se llegue a Component 2.',
+                          status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
