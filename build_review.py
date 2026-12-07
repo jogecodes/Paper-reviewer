@@ -835,8 +835,23 @@ def build(paper):
     proposals.append(dict(id='methodology-search-space-bounds-summary-001',
                           blockId=bounds_summary['id'],originalHash=bounds_summary['sourceHash'],
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Propuesta pendiente en amarillo: resumir los regímenes de colapso, recuperación exacta e interior con clipping sobre la calibración normal. Retirar all reference values outside are equivalent, porque compartir recuperabilidad no implica producir los mismos C ni alarmas. Presentar el interior como región para explorar el balance de preservación y filtrado, sin afirmar garantías sobre datos futuros ni fijar aquí la inclusión o exclusión de extremos: la rejilla del estudio incluye ambos y debe alinearse con el protocolo final. No modificar párrafos previamente aprobados ni fuentes del manuscrito.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Síntesis aprobada por Jorge en verde: distinguir los regímenes de colapso, recuperación exacta e interior con clipping sobre la calibración normal. Retirar all reference values outside are equivalent, porque compartir recuperabilidad no implica producir los mismos C ni alarmas. Presentar el interior como región para explorar el balance de preservación y filtrado, sin afirmar garantías sobre datos futuros ni fijar aquí la inclusión o exclusión de extremos: la rejilla del estudio incluye ambos y debe alinearse con el protocolo final. No modificar fuentes del manuscrito.',
+                          status='accepted',comment='',updatedAt=0))
+    decision_limit_blocks=renderer.blocks[search_space_position+18:search_space_position+21]
+    if ([block['kind'] for block in decision_limit_blocks]!=['paragraph','equation','paragraph']
+            or not decision_limit_blocks[0]['latex'].startswith('Each such choice')
+            or r'\label{eq:hmax}' not in decision_limit_blocks[1]['latex']):
+        raise ValueError('Missing decision-limit bounds passage')
+    decision_limit_text=(HERE/'methodology-search-space-decision-limit.tex').read_text().strip().split('\n\n')
+    if len(decision_limit_text)!=3:
+        raise ValueError('Expected decision-limit introduction, upper bound and interpretation')
+    for number,(block,text) in enumerate(zip(decision_limit_blocks,decision_limit_text),start=1):
+        markup=renderer.environment('equation',text) if block['kind']=='equation' else '<p>'+renderer.inline(text)+'</p>'
+        proposals.append(dict(id='methodology-search-space-decision-limit-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Propuesta pendiente en amarillo: conservar cero como frontera inferior de h y proponer una cota superior común calculada en kappa_min, conforme a la caja rectangular implementada en rutile y reutilizada por el estudio. El original define una cota dependiente de cada kappa; explicar el cambio mediante la monotonía no creciente de c_t respecto a kappa. Mantener el alcance sobre la secuencia normal de calibración y afirmar ausencia de alarmas solo para h estrictamente mayor que la cota. No resolver aquí la diferencia pendiente entre C>h y C>=h ni los extremos de la rejilla. Conservar fuentes del manuscrito y dejar esta unidad pendiente de aprobación.',
+                              status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
