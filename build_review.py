@@ -657,8 +657,8 @@ def build(paper):
         proposals.append(dict(id='methodology-cusum-recurrence-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason=('Corrección de coherencia autorizada por Jorge: usar C>h y admitir h>=0, conforme al código original de calibración y despliegue y a los experimentos. Conservar el resto del párrafo aprobado. Se aplica también la corrección puntual a la fuente del manuscrito v2 y este párrafo vuelve a amarillo para identificar el cambio; la introducción y la ecuación de recurrencia permanecen verdes. No modificar experimentos.' if number==3 else 'Revisión solicitada por Jorge: retirar la frase sobre disipación del efecto de un spike de esta sección, pues el filtrado ya se explica en la introducción. Recuperar el flujo directo definición de kappa, secuencia C, límite h y regla binaria. Jorge aprueba de nuevo el párrafo de kappa en verde; conservar introducción y ecuación de recurrencia verdes. No modificar fuentes del manuscrito ni implementaciones.'),
-                              status='pending' if number==3 else 'accepted',comment='',updatedAt=0))
+                              reason=('Corrección de coherencia aprobada por Jorge en verde: usar C>h y admitir h>=0, conforme al código original de calibración y despliegue y a los experimentos. Jorge confirma el cambio después de ver la comparación antes/después. Conservar el resto del párrafo aprobado, la introducción y la ecuación de recurrencia. No modificar el texto ni los experimentos en esta aprobación.' if number==3 else 'Revisión solicitada por Jorge: retirar la frase sobre disipación del efecto de un spike de esta sección, pues el filtrado ya se explica en la introducción. Recuperar el flujo directo definición de kappa, secuencia C, límite h y regla binaria. Jorge aprueba de nuevo el párrafo de kappa en verde; conservar introducción y ecuación de recurrencia verdes. No modificar fuentes del manuscrito ni implementaciones.'),
+                              status='accepted',comment='',updatedAt=0))
     decision_blocks=renderer.blocks[recurrence_position+3:recurrence_position+5]
     if ([block['kind'] for block in decision_blocks]!=['paragraph','equation']
             or not decision_blocks[0]['latex'].startswith('The resulting accumulation sequence')):
@@ -669,8 +669,8 @@ def build(paper):
         proposals.append(dict(id='methodology-cusum-decision-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason=('Corrección de coherencia autorizada por Jorge: la etiqueta positiva se define por C>h, como en calibración, despliegue y experimentos. Corregir también la ecuación fuente del manuscrito v2; marcar esta ecuación en amarillo para identificar la modificación. No modificar la recurrencia ni los experimentos.' if number==2 else 'Fusión aprobada por Jorge en verde: trasladar el contenido del párrafo sobre C y h al cierre que define kappa, después de la recurrencia, y eliminar el bloque separado para no duplicarlo. La corrección posterior de C>h se recoge en el párrafo fusionado y en la ecuación; conservar esta eliminación aprobada.'),
-                              status='pending' if number==2 else 'accepted',comment='',updatedAt=0))
+                              reason=('Corrección de coherencia aprobada por Jorge en verde: la etiqueta positiva se define por C>h, como en calibración, despliegue y experimentos. Jorge confirma esta ecuación tras revisar la comparación antes/después. Conservar la fórmula y no modificar la recurrencia ni los experimentos.' if number==2 else 'Fusión aprobada por Jorge en verde: trasladar el contenido del párrafo sobre C y h al cierre que define kappa, después de la recurrencia, y eliminar el bloque separado para no duplicarlo. La corrección posterior de C>h se recoge en el párrafo fusionado y en la ecuación; conservar esta eliminación aprobada.'),
+                              status='accepted',comment='',updatedAt=0))
     episodes=renderer.blocks[recurrence_position+5]
     if episodes['kind']!='paragraph' or not episodes['latex'].startswith('After an anomalous episode'):
         raise ValueError('Missing post-decision alarm-episode paragraph')
@@ -678,8 +678,8 @@ def build(paper):
     proposals.append(dict(id='methodology-cusum-episodes-001',blockId=episodes['id'],
                           originalHash=episodes['sourceHash'],proposedLatex=text,
                           proposedHtml='<p>'+renderer.inline(text)+'</p>',
-                          reason='Corrección de coherencia autorizada por Jorge: sustituir at or above por above para concordar con la regla estricta C>h. Conservar la definición aprobada de episodio como tramo contiguo de etiquetas positivas y la consolidación como posibilidad, sin garantizar un episodio por incidente. No reintroducir maximal, la frase sobre spikes, resets ni otros contenidos retirados. El párrafo vuelve a amarillo por esta única modificación de redacción.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Corrección de coherencia aprobada por Jorge en verde: usar above en lugar de at or above para concordar con la regla estricta C>h. Jorge confirma el párrafo después de revisar la comparación antes/después. Conservar la definición aprobada de episodio como tramo contiguo de etiquetas positivas y la consolidación como posibilidad, sin garantizar un episodio por incidente. No reintroducir maximal, la frase sobre spikes, resets ni otros contenidos retirados. No modificar la redacción en esta aprobación.',
+                          status='accepted',comment='',updatedAt=0))
     optimization_position=next(i for i,block in enumerate(renderer.blocks)
                                if block['source']=='sections/3_methodology.tex'
                                and block['kind']=='heading'

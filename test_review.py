@@ -25,9 +25,6 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==86
 p=data['initialProposals'][0]
 pending_ids={
-    'methodology-cusum-recurrence-003',
-    'methodology-cusum-decision-002',
-    'methodology-cusum-episodes-001',
     'methodology-cusum-alarm-objective-001',
     *('methodology-search-space-decision-limit-'+str(i).zfill(3) for i in range(1,4)),
 }
@@ -44,7 +41,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
 next_block=blocks[data['initialBlock']]
 assert next_block['kind']=='paragraph' and next_block['id']==next(
     proposal['blockId'] for proposal in data['initialProposals']
-    if proposal['id']=='methodology-cusum-recurrence-003')
+    if proposal['id']=='methodology-search-space-decision-limit-001')
 assert proposals_by_block[next_block['id']]['status']=='pending'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
