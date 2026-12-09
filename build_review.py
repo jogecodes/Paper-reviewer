@@ -847,11 +847,13 @@ def build(paper):
         raise ValueError('Expected decision-limit introduction, upper bound and interpretation')
     for number,(block,text) in enumerate(zip(decision_limit_blocks,decision_limit_text),start=1):
         markup=renderer.environment('equation',text) if block['kind']=='equation' else '<p>'+renderer.inline(text)+'</p>'
+        approved=number==3
         proposals.append(dict(id='methodology-search-space-decision-limit-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta pendiente en amarillo: Jorge aclara que el diseño deseado usa un h_max distinto para cada kappa y rechaza el techo compartido. Restaurar h_max(kappa)=max_t c_t(kappa) y el rango 0<=h<=h_max(kappa), conservando el enfoque geométrico y las aperturas Each such choice… y The logical lower bound…. Bajo C>h, h_max(kappa) es el menor h que produce cero alarmas de calibración. Retirar la caja rectangular y la monotonía de esta propuesta. La discrepancia queda registrada como un cambio pendiente en la implementación, sin adaptar el manuscrito al dominio compartido ni modificar código o experimentos. La fuente v2 ya conserva la cota por kappa. La redacción propuesta y la política de extremos de kappa siguen pendientes de aprobación.',
-                              status='pending',comment='',updatedAt=0))
+                              reason=('Párrafo de cierre aprobado por Jorge en verde: usar We thus restrict the search y explicar que h=h_max(kappa) ya produce cero alarmas de calibración, mientras que límites mayores dejan las etiquetas de calibración sin cambios. Conservar la cota condicional por kappa y la regla estricta C>h. Esta aprobación afecta únicamente al párrafo de interpretación, sin aplicar la propuesta a las fuentes del manuscrito ni aprobar otros bloques.' if approved else
+                                      'Propuesta pendiente en amarillo: Jorge aclara que el diseño deseado usa un h_max distinto para cada kappa y rechaza el techo compartido. Restaurar h_max(kappa)=max_t c_t(kappa) y el rango 0<=h<=h_max(kappa), conservando el enfoque geométrico y las aperturas Each such choice… y The logical lower bound…. Bajo C>h, h_max(kappa) es el menor h que produce cero alarmas de calibración. Retirar la caja rectangular y la monotonía de esta propuesta. La discrepancia queda registrada como un cambio pendiente en la implementación, sin adaptar el manuscrito al dominio compartido ni modificar código o experimentos. La fuente v2 ya conserva la cota por kappa. La redacción propuesta y la política de extremos de kappa siguen pendientes de aprobación.'),
+                              status='accepted' if approved else 'pending',comment='',updatedAt=0))
     alarm_objectives=next(block for block in renderer.blocks
                           if block['source']=='sections/3_methodology.tex'
                           and block['kind']=='list'

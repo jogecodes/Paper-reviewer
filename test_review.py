@@ -26,7 +26,7 @@ assert len(data['initialProposals'])==86
 p=data['initialProposals'][0]
 pending_ids={
     'methodology-cusum-alarm-objective-001',
-    *('methodology-search-space-decision-limit-'+str(i).zfill(3) for i in range(1,4)),
+    *('methodology-search-space-decision-limit-'+str(i).zfill(3) for i in range(1,3)),
 }
 for proposal in data['initialProposals']:
     assert proposal['status']==('pending' if proposal['id'] in pending_ids else 'accepted')
