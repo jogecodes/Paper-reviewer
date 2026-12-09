@@ -869,8 +869,14 @@ def build(paper):
     objective_draft.parse(objective_source,(HERE/'methodology-objective-function.tex').read_text())
     draft=objective_draft.blocks
     if [block['kind'] for block in draft]!=[
-            'heading','paragraph','list','table','paragraph','equation','table','paragraph','paragraph']:
-        raise ValueError('Expected two-goal introduction, parameter effects, proxy rationale, vector, roles table and closing paragraphs')
+            'heading','paragraph','list','table','paragraph','table','paragraph','equation','paragraph','paragraph']:
+        raise ValueError('Expected two-goal introduction, parameter effects, criteria rationale, definitions table, vector introduction, vector and closing paragraphs')
+    # Typeset the two full definitions inside their table cells; the plain inline
+    # approximation is insufficient for the summation and its limits.
+    for definition in re.findall(r'\$([^$]+)\$',draft[5]['latex']):
+        if '=' in definition:
+            draft[5]['html']=draft[5]['html'].replace(
+                objective_draft.inline('$'+definition+'$'),equation_markup(definition))
     replacements={0:draft[1],1:draft[2],2:draft[3],4:draft[4]}
     for number,block in enumerate(objective_blocks):
         replacement=replacements.get(number)
@@ -885,10 +891,11 @@ def build(paper):
                               status='accepted' if approved else 'pending',comment='',updatedAt=0))
     objective_insertion=renderer.blocks.index(objective_blocks[4])+1
     for offset,(block,block_id) in enumerate((
-            (draft[5],'methodology-objective-function-vector'),
-            (draft[6],'methodology-objective-function-roles'),
-            (draft[7],'methodology-objective-function-alarm-explanation'),
-            (draft[8],'methodology-objective-function-scope'))):
+            (draft[5],'methodology-objective-function-roles'),
+            (draft[6],'methodology-objective-function-vector-introduction'),
+            (draft[7],'methodology-objective-function-vector'),
+            (draft[8],'methodology-objective-function-alarm-explanation'),
+            (draft[9],'methodology-objective-function-scope'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
                               proposedOnly=True,reviewStatus='pending')
         addition['id']=block_id

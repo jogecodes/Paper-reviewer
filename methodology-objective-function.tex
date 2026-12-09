@@ -23,44 +23,33 @@ $\uparrow h$ & Worsens & Improves & Higher activation level \\
 \end{tabular}
 \end{table}
 
-Detection sensitivity cannot be directly evaluated from normal data alone. We therefore represent $O_{\mathrm{DS}}$ through structural criteria that encourage responsiveness, while $O_{\mathrm{FA}}$ is represented by measures of accumulation and false-positive observations on the normal calibration sequence $S$. These considerations yield the following four-component objective vector, with all components minimized:
-
-\begin{equation}
-\label{eq:calibration_objectives}
-\mathbf{J}(\kappa,h)=
-\begin{pmatrix}
-    J_{\kappa}(\kappa) \\
-    J_h(h) \\
-    J_{\max}(\kappa) \\
-    J_{\mathrm{alarm}}(\kappa,h)
-\end{pmatrix}
-=
-\begin{pmatrix}
-    \kappa \\
-    h \\
-    \displaystyle\max_{t=1,\ldots,T} c_t(\kappa) \\
-    \displaystyle\sum_{t=1}^{T}\mathbb{I}\big(c_t(\kappa)>h\big)
-\end{pmatrix}.
-\end{equation}
+Detection sensitivity cannot be directly evaluated from normal data alone. We therefore represent $O_{\mathrm{DS}}$ by minimizing $\kappa$ and $h$, discouraging excessive damping and unnecessarily high alarm thresholds. To represent $O_{\mathrm{FA}}$, we penalize the maximum accumulated value and the number of observations labeled anomalous on the normal calibration sequence $S$. Table~\ref{tab:objectives} defines these four objective terms and summarizes their roles.
 
 \begin{table}[!t]
 \centering
-\caption{Roles of the four AutoCUSUM calibration objectives.}
+\caption{Definitions and roles of the four AutoCUSUM calibration objectives.}
 \label{tab:objectives}
 \begin{tabularx}{\columnwidth}{lX}
 \toprule
-\textbf{Objective} & \textbf{Role} \\
+\textbf{Objective term} & \textbf{Role} \\
 \midrule
 \multicolumn{2}{l}{\textbf{Detection sensitivity} ($O_{\mathrm{DS}}$)} \\
-$J_{\kappa}$ & Discourage excessive suppression of incoming evidence. \\
-$J_h$ & Discourage unnecessarily high alarm thresholds. \\
+$\kappa$ & Discourage excessive suppression of incoming evidence. \\
+$h$ & Discourage unnecessarily high alarm thresholds. \\
 \midrule
 \multicolumn{2}{l}{\textbf{False alarms} ($O_{\mathrm{FA}}$)} \\
-$J_{\max}$ & Penalize large accumulations during normal behavior. \\
-$J_{\mathrm{alarm}}$ & Penalize normal observations labeled anomalous. \\
+$J_{\max}(\kappa)=\max_{t=1,\ldots,T}c_t(\kappa)$ & Penalize large accumulations during normal behavior. \\
+$J_{\mathrm{alarm}}(\kappa,h)=\sum_{t=1}^{T}\mathbb{I}\big(c_t(\kappa)>h\big)$ & Penalize normal observations labeled anomalous. \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Using these components, we construct the calibration objective vector, with all components minimized:
+
+\begin{equation}
+\label{eq:calibration_objectives}
+\mathbf{J}(\kappa,h)=\bigl(\kappa,\;h,\;J_{\max}(\kappa),\;J_{\mathrm{alarm}}(\kappa,h)\bigr).
+\end{equation}
 
 Here, $\mathbb{I}(\cdot)$ is the indicator function. Because $S$ contains only normal observations, $J_{\mathrm{alarm}}$ counts false-positive observations rather than distinct alarm episodes. The first two objectives discourage overly conservative charts, while the latter two penalize accumulation and anomalous labels during normal behavior. Their joint optimization seeks a compromise between responsiveness and observed false alarms.
 

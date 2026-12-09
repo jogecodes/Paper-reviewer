@@ -57,6 +57,7 @@ a:visited{color:#c6b1e5}
 .table-scroll{overflow-x:auto;width:100%}
 .manuscript-table{border-collapse:collapse;font:14px/1.5 var(--ui);width:100%;margin:6px 0;border-block:2px solid #69778d}
 .manuscript-table td{padding:7px 6px;border-bottom:1px solid #3c4654;vertical-align:top;min-width:35px}
+.manuscript-table .equation{font-size:14px;background:transparent;padding:0;border:0;margin:0;white-space:normal}
 .manuscript-table tr:first-child{background:#27303d;font-weight:650}
 .reference{font:13px/1.55 Georgia,serif!important;text-align:left!important}
 .reference span{color:#b1bdce}
