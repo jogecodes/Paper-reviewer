@@ -871,22 +871,24 @@ def build(paper):
     if [block['kind'] for block in draft]!=[
             'heading','paragraph','list','table','paragraph','equation','table','paragraph','paragraph']:
         raise ValueError('Expected two-goal introduction, parameter effects, proxy rationale, vector, roles table and closing paragraphs')
-    replacements={0:draft[1],1:draft[2],2:draft[3],3:draft[7],4:draft[8]}
+    replacements={0:draft[1],1:draft[2],2:draft[3],4:draft[4]}
     for number,block in enumerate(objective_blocks):
         replacement=replacements.get(number)
-        approved=number<3
+        approved=number<4
         proposals.append(dict(id='methodology-objective-function-'+str(number+1).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'] if replacement else '',
                               proposedHtml=replacement['html'] if replacement else '',
-                              reason=('Aprobación explícita de Jorge hasta el pie de la tabla de efectos: marcar en verde la apertura de Component 2, la lista de O_DS/O_FA y la tabla de efectos de kappa y h, incluido su pie. Añadir la oración aprobada sobre decisiones binarias piecewise constant para una secuencia fija y la posibilidad de etiquetas sin cambios ante pequeñas variaciones de parámetros. Conservar el resto de Component 2 pendiente en amarillo y las fuentes del manuscrito intactas.' if approved else
+                              reason=('Retirada explícita aprobada por Jorge: eliminar por completo el párrafo original que empieza Table I summarizes the monotone effect. Mostrarlo íntegramente en rojo en el original, sin palabras compartidas con otro párrafo propuesto y sin contraparte en la columna propuesta. Alinear la revisión amarilla siguiente con el párrafo original sobre la imposibilidad de evaluar directamente O_DS, manteniendo pendiente su reformulación.' if number==3 else
+                                      'Aprobación explícita de Jorge hasta el pie de la tabla de efectos: marcar en verde la apertura de Component 2, la lista de O_DS/O_FA y la tabla de efectos de kappa y h, incluido su pie. Añadir la oración aprobada sobre decisiones binarias piecewise constant para una secuencia fija y la posibilidad de etiquetas sin cambios ante pequeñas variaciones de parámetros. Conservar el resto de Component 2 pendiente en amarillo y las fuentes del manuscrito intactas.' if approved else
                                       'Propuesta completa de Component 2 solicitada por Jorge, pendiente en amarillo: presentar la receta M fija, con kappa, h, máximo C y observaciones normales alarmadas, todos minimizados. Retirar del método el catálogo de entropía gaussiana, log returns y media C; conservar el argumento informacional aprobado de Component 1. Distinguir observaciones alarmadas de episodios y mantener C>h. Reservar alternativas para la ablación y normalización/selección para Component 3. No afirmar selección automática de objetivos con datos normales ni aplicar esta propuesta a las fuentes LaTeX del manuscrito.'),
                               status='accepted' if approved else 'pending',comment='',updatedAt=0))
-    objective_insertion=renderer.blocks.index(objective_blocks[2])+1
+    objective_insertion=renderer.blocks.index(objective_blocks[4])+1
     for offset,(block,block_id) in enumerate((
-            (draft[4],'methodology-objective-function-rationale'),
             (draft[5],'methodology-objective-function-vector'),
-            (draft[6],'methodology-objective-function-roles'))):
+            (draft[6],'methodology-objective-function-roles'),
+            (draft[7],'methodology-objective-function-alarm-explanation'),
+            (draft[8],'methodology-objective-function-scope'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
                               proposedOnly=True,reviewStatus='pending')
         addition['id']=block_id
