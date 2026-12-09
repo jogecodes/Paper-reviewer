@@ -23,7 +23,7 @@ $\uparrow h$ & Worsens & Improves & Higher activation level \\
 \end{tabular}
 \end{table}
 
-Detection sensitivity cannot be directly evaluated from normal data alone. We therefore represent $O_{\mathrm{DS}}$ by minimizing $\kappa$ and $h$, discouraging excessive damping and unnecessarily high alarm thresholds. To represent $O_{\mathrm{FA}}$, we penalize the maximum accumulated value and the number of observations labeled anomalous on the normal calibration sequence $S$. Table~\ref{tab:objectives} defines these four objective terms and summarizes their roles.
+Detection sensitivity cannot be directly evaluated from normal data alone. We therefore represent $O_{\mathrm{DS}}$ by minimizing $\kappa$ and $h$. Smaller $\kappa$ values reduce unnecessary damping, as they limit clipping of accumulated evidence, while smaller $h$ values discourage unnecessarily high alarm thresholds. To represent $O_{\mathrm{FA}}$, we penalize the maximum accumulated value and the number of observations labeled anomalous on the normal calibration sequence $S$. Table~\ref{tab:objectives} defines these four objective terms and summarizes their roles.
 
 \begin{table}[!t]
 \centering
