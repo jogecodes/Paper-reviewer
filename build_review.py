@@ -874,12 +874,14 @@ def build(paper):
     replacements={0:draft[1],1:draft[2],2:draft[3],3:draft[7],4:draft[8]}
     for number,block in enumerate(objective_blocks):
         replacement=replacements.get(number)
+        approved=number<3
         proposals.append(dict(id='methodology-objective-function-'+str(number+1).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'] if replacement else '',
                               proposedHtml=replacement['html'] if replacement else '',
-                              reason='Propuesta completa de Component 2 solicitada por Jorge, pendiente en amarillo: presentar la receta M fija, con kappa, h, máximo C y observaciones normales alarmadas, todos minimizados. Retirar del método el catálogo de entropía gaussiana, log returns y media C; conservar el argumento informacional aprobado de Component 1. Distinguir observaciones alarmadas de episodios y mantener C>h. Reservar alternativas para la ablación y normalización/selección para Component 3. No afirmar selección automática de objetivos con datos normales ni aplicar esta propuesta a las fuentes LaTeX del manuscrito.',
-                              status='pending',comment='',updatedAt=0))
+                              reason=('Aprobación explícita de Jorge hasta el pie de la tabla de efectos: marcar en verde la apertura de Component 2, la lista de O_DS/O_FA y la tabla de efectos de kappa y h, incluido su pie. Añadir la oración aprobada sobre decisiones binarias piecewise constant para una secuencia fija y la posibilidad de etiquetas sin cambios ante pequeñas variaciones de parámetros. Conservar el resto de Component 2 pendiente en amarillo y las fuentes del manuscrito intactas.' if approved else
+                                      'Propuesta completa de Component 2 solicitada por Jorge, pendiente en amarillo: presentar la receta M fija, con kappa, h, máximo C y observaciones normales alarmadas, todos minimizados. Retirar del método el catálogo de entropía gaussiana, log returns y media C; conservar el argumento informacional aprobado de Component 1. Distinguir observaciones alarmadas de episodios y mantener C>h. Reservar alternativas para la ablación y normalización/selección para Component 3. No afirmar selección automática de objetivos con datos normales ni aplicar esta propuesta a las fuentes LaTeX del manuscrito.'),
+                              status='accepted' if approved else 'pending',comment='',updatedAt=0))
     objective_insertion=renderer.blocks.index(objective_blocks[2])+1
     for offset,(block,block_id) in enumerate((
             (draft[4],'methodology-objective-function-rationale'),
@@ -890,7 +892,7 @@ def build(paper):
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(objective_insertion+offset,addition)
-    renderer.blocks[objective_position]['reviewStatus']='pending'
+    renderer.blocks[objective_position]['reviewStatus']='accepted'
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
