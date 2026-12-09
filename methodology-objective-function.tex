@@ -7,6 +7,22 @@ With the search space for $(\kappa,h)$ defined, we formulate calibration as a mu
     \item \textbf{Minimizing false alarms ($O_{\mathrm{FA}}$):} the system should limit anomalous labels during normal operation.
 \end{enumerate}
 
+\begin{table}[!t]
+\centering
+\caption{Qualitative effect of $(\kappa,h)$ on $O_{\mathrm{DS}}$ and $O_{\mathrm{FA}}$. Effects are non-strict and refer to observation-level sensitivity and false positives.}
+\label{tab:param_effects}
+\begin{tabular}{clll}
+\toprule
+\textbf{Change} & \textbf{$O_{\mathrm{DS}}$} & \textbf{$O_{\mathrm{FA}}$} & \textbf{Rationale} \\
+\midrule
+$\downarrow\kappa$ & Improves & Worsens & Stronger reactivity \\
+$\downarrow h$ & Improves & Worsens & Lower activation level \\
+$\uparrow\kappa$ & Worsens & Improves & Increased damping \\
+$\uparrow h$ & Worsens & Improves & Higher activation level \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 Detection sensitivity cannot be directly evaluated from normal data alone. We therefore represent $O_{\mathrm{DS}}$ through structural criteria that encourage responsiveness, while $O_{\mathrm{FA}}$ is represented by measures of accumulation and false-positive observations on the normal calibration sequence $S$. These considerations yield the following four-component objective vector, with all components minimized:
 
 \begin{equation}

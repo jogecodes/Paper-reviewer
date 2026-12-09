@@ -46,7 +46,7 @@ for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()
     assert b['line']>0
-assert sum(b['kind']=='table' for b in blocks.values())==9
+assert sum(b['kind']=='table' for b in blocks.values())==10
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
 assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==4
