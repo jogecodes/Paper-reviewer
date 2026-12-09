@@ -868,9 +868,10 @@ def build(paper):
     objective_draft.refs=renderer.refs
     objective_draft.parse(objective_source,(HERE/'methodology-objective-function.tex').read_text())
     draft=objective_draft.blocks
-    if [block['kind'] for block in draft]!=['heading','paragraph','equation','table','paragraph','paragraph']:
-        raise ValueError('Expected objective introduction, vector, roles table and two closing paragraphs')
-    replacements={0:draft[1],2:draft[3],3:draft[4],4:draft[5]}
+    if [block['kind'] for block in draft]!=[
+            'heading','paragraph','list','paragraph','equation','table','paragraph','paragraph']:
+        raise ValueError('Expected two-goal introduction, proxy rationale, vector, roles table and closing paragraphs')
+    replacements={0:draft[1],1:draft[2],2:draft[5],3:draft[6],4:draft[7]}
     for number,block in enumerate(objective_blocks):
         replacement=replacements.get(number)
         proposals.append(dict(id='methodology-objective-function-'+str(number+1).zfill(3),
@@ -879,13 +880,15 @@ def build(paper):
                               proposedHtml=replacement['html'] if replacement else '',
                               reason='Propuesta completa de Component 2 solicitada por Jorge, pendiente en amarillo: presentar la receta M fija, con kappa, h, máximo C y observaciones normales alarmadas, todos minimizados. Retirar del método el catálogo de entropía gaussiana, log returns y media C; conservar el argumento informacional aprobado de Component 1. Distinguir observaciones alarmadas de episodios y mantener C>h. Reservar alternativas para la ablación y normalización/selección para Component 3. No afirmar selección automática de objetivos con datos normales ni aplicar esta propuesta a las fuentes LaTeX del manuscrito.',
                               status='pending',comment='',updatedAt=0))
-    objective_equation=draft[2]
-    objective_equation=renderer.add('equation',objective_equation['latex'],objective_source,
-                                    objective_equation['line'],objective_equation['html'],
-                                    proposedOnly=True,reviewStatus='pending')
-    objective_equation['id']='methodology-objective-function-vector'
-    renderer.blocks.remove(objective_equation)
-    renderer.blocks.insert(renderer.blocks.index(objective_blocks[0])+1,objective_equation)
+    objective_insertion=renderer.blocks.index(objective_blocks[1])+1
+    for offset,(block,block_id) in enumerate((
+            (draft[3],'methodology-objective-function-rationale'),
+            (draft[4],'methodology-objective-function-vector'))):
+        addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
+                              proposedOnly=True,reviewStatus='pending')
+        addition['id']=block_id
+        renderer.blocks.remove(addition)
+        renderer.blocks.insert(objective_insertion+offset,addition)
     renderer.blocks[objective_position]['reviewStatus']='pending'
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
