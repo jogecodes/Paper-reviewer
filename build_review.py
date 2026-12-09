@@ -898,7 +898,7 @@ def build(paper):
             (draft[8],'methodology-objective-function-alarm-explanation'),
             (draft[9],'methodology-objective-function-scope'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus='accepted' if offset<3 else 'pending')
+                              proposedOnly=True,reviewStatus='accepted' if 0<offset<3 else 'pending')
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(objective_insertion+offset,addition)

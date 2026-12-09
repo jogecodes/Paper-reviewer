@@ -27,19 +27,19 @@ To represent $O_{\mathrm{FA}}$, we penalize the maximum accumulated value and th
 
 \begin{table}[!t]
 \centering
-\caption{Definitions and roles of the four AutoCUSUM calibration objectives.}
+\caption{Definitions, roles, and direct parameter pressures of the four AutoCUSUM calibration objectives. All terms are minimized.}
 \label{tab:objectives}
-\begin{tabularx}{\columnwidth}{lX}
+\begin{tabularx}{\columnwidth}{lXl}
 \toprule
-\textbf{Objective term} & \textbf{Role} \\
+\textbf{Objective term} & \textbf{Role} & \textbf{Pressure} \\
 \midrule
-\multicolumn{2}{l}{\textbf{False alarms} ($O_{\mathrm{FA}}$)} \\
-$J_{\max}(\kappa)=\max_{t=1,\ldots,T}c_t(\kappa)$ & Penalize large accumulations during normal behavior. \\
-$J_{\mathrm{alarm}}(\kappa,h)=\sum_{t=1}^{T}\mathbb{I}\big(c_t(\kappa)>h\big)$ & Penalize normal observations labeled anomalous. \\
+\multicolumn{3}{l}{\textbf{False alarms} ($O_{\mathrm{FA}}$)} \\
+$J_{\max}(\kappa)=\max_{t=1,\ldots,T}c_t(\kappa)$ & Penalize large accumulations during normal behavior. & $\kappa\uparrow$ \\
+$J_{\mathrm{alarm}}(\kappa,h)=\sum_{t=1}^{T}\mathbb{I}\big(c_t(\kappa)>h\big)$ & Penalize normal observations labeled anomalous. & $\kappa\uparrow,\;h\uparrow$ \\
 \midrule
-\multicolumn{2}{l}{\textbf{Detection sensitivity} ($O_{\mathrm{DS}}$)} \\
-$\kappa$ & Discourage excessive suppression of incoming evidence. \\
-$h$ & Discourage unnecessarily high alarm thresholds. \\
+\multicolumn{3}{l}{\textbf{Detection sensitivity} ($O_{\mathrm{DS}}$)} \\
+$\kappa$ & Discourage excessive suppression of incoming evidence. & $\kappa\downarrow$ \\
+$h$ & Discourage unnecessarily high alarm thresholds. & $h\downarrow$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
