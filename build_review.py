@@ -920,12 +920,12 @@ def build(paper):
     if [block['kind'] for block in pareto_draft_blocks]!=[
             'heading','paragraph','paragraph','equation','paragraph','equation',
             'paragraph','equation','paragraph']:
-        raise ValueError('Expected grid, dominance, payoff normalization and ideal-point selection')
+        raise ValueError('Expected equal-weight scalarization, payoff normalization and parameter selection')
     for number,(block,replacement) in enumerate(zip(pareto_blocks,pareto_draft_blocks[1:3]),start=1):
         proposals.append(dict(id='methodology-pareto-search-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
-                              reason='Propuesta de Component 3 pendiente en amarillo: usar la apertura acordada que presenta NSGA-II para la implementación práctica y selección por distancia al ideal. Reservar la rejilla provisional, la ablación de objetivos y la validación del optimizador para Diseño Experimental. Mantener la normalización mediante tabla de pagos sobre el conjunto de candidatos evaluados: reescalado preliminar, anclas con epsilon=1e-6, escalas obtenidas de las anclas, rangos nulos y desempate entre pares distintos. La alineación y validación de la implementación práctica siguen pendientes; los resultados actuales de rejilla no se atribuyen a NSGA-II. Component 2 queda aprobado y las fuentes del manuscrito permanecen intactas.',
+                              reason='Decisión de Jorge del 2026-12-09: abrir Component 3 con la suma de pesos iguales de los cuatro objetivos normalizados mediante tabla de pagos y sustituir la selección por distancia al ideal. Mantener anclas con epsilon=1e-6, escalas, rangos nulos y desempate entre pares distintos; solo cambia la agregación de cuadrados a suma. La elección entre EDA y NSGA-II sigue abierta y la implementación práctica deberá alinearse y validarse. Guardar la rejilla y la validación para Diseño Experimental. La comparación del selector es post hoc; no insertar nuevas cifras en las tablas hasta recibir los resultados regenerados. Todo Component 3 sigue amarillo, Component 2 aprobado y las fuentes del manuscrito intactas.',
                               status='pending',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(

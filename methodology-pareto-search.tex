@@ -1,9 +1,20 @@
-% Experimental-design agreement, 2026-12-09; planned protocol, not new results:
+% Selector decision by Jorge, 2026-12-09: use the equal-weight sum of
+% payoff-normalized objectives, replacing payoff-normalized ideal distance.
+% Retain the anchors, normalization, conditional cap, recipe M and tie rule.
+% Only the aggregation changes from sum of squares to sum of normalized terms.
+% Practical optimizer choice (EDA or NSGA-II) remains open.
+% Study docs now live in /app/studies/wip/autocusum_v3/docs/.
+% Results and the objective ablation are being regenerated; do not insert the
+% supplied sum-selector numbers into the main tables before that set arrives.
+% Report the selector change as post hoc; earlier confirmation does not transfer.
+% A positive weighted sum can reach only supported Pareto solutions; this is a
+% scalarization property, including on an exhaustively evaluated candidate grid.
+% Experimental-design agreement; planned protocol, not new results:
 % Keep the two blocks: AutoCUSUM ablations, then comparisons with other rules.
 % Use a fixed reference grid for the objective-component ablation, separating
 % objective design from stochastic optimizer behavior; disclose its post-hoc scope.
 % Distinguish calibration ablations from temporal-rule/reset ablations.
-% Validate NSGA-II against refined grids with the same objectives, normalization
+% Validate the chosen practical optimizer against refined grids with the same objectives, normalization
 % and selector; compare calibration quality, optimizer seeds and wall time.
 % Intended final comparisons use the practical implementation against published
 % defaults, labeled holdout calibration, and the oracle if included.
@@ -12,7 +23,7 @@
 % Freeze the method and protocol before any new confirmatory evaluation.
 \subsubsection*{\textbf{Component 3: Pareto Search}}
 
-AutoCUSUM formulates calibration as a multi-objective optimization problem over $(\kappa,h)$. In the practical implementation, NSGA-II approximates the Pareto set of candidate parameter pairs, from which a single compromise solution is selected using normalized distance to the ideal point.
+AutoCUSUM selects a single parameter pair $(\kappa,h)$ by minimizing the equally weighted sum of the four payoff-normalized calibration objectives.
 
 Let $\mathcal{G}$ denote the set of evaluated candidate parameter pairs. To compare objectives with different scales, we use payoff-table normalization. First, each component is shifted by its minimum over $\mathcal{G}$ and divided by its range over $\mathcal{G}$, yielding $F_d$ for $d=1,\ldots,4$. An anchor candidate $p_d$ for each objective is then selected by:
 
@@ -30,11 +41,11 @@ r_d=\max_{j=1,\ldots,4}F_d(p_j),
 \qquad \widehat{J}_d(p)=\frac{F_d(p)}{r_d}.
 \end{equation}
 
-A zero range in either normalization stage is replaced by 1. The ideal point is therefore the origin, although the final normalized components need not all lie in $[0,1]$. We select a single compromise solution by minimizing its Euclidean distance to this ideal point~\cite{pareto_selection}:
+A zero range in either normalization stage is replaced by 1. Each payoff-normalized component is 0 at its best value and 1 at its worst anchor value, although other candidates can exceed 1. We select the parameter pair that minimizes their equally weighted sum~\cite{pareto_selection}:
 
 \begin{equation}
-\label{eq:ideal_point_selection}
-(\kappa^*,h^*)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\left\|\widehat{\mathbf{J}}(\kappa,h)\right\|_2.
+\label{eq:equal_weight_selection}
+(\kappa^*,h^*)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\sum_{d=1}^{4}\widehat{J}_d(\kappa,h).
 \end{equation}
 
-Minimizing this distance over $\mathcal{G}$ yields a nondominated candidate, so explicit Pareto filtering is unnecessary. For exact ties, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.
+Minimizing this sum over $\mathcal{G}$ yields a nondominated candidate, so explicit Pareto filtering is unnecessary. For exact ties, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.
