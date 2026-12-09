@@ -38,7 +38,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['kind']=='table' and next_block['id']=='methodology-objective-function-roles'
+assert next_block['kind']=='paragraph' and next_block['id']=='methodology-objective-function-alarm-explanation'
 assert next_block['reviewStatus']=='pending'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
