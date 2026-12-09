@@ -875,23 +875,20 @@ def build(paper):
     replacements={0:draft[1],1:draft[2],2:draft[3],4:draft[7]}
     for number,block in enumerate(objective_blocks):
         replacement=replacements.get(number)
-        approved=number<4
         proposals.append(dict(id='methodology-objective-function-'+str(number+1).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'] if replacement else '',
                               proposedHtml=replacement['html'] if replacement else '',
-                              reason=('Retirada explícita aprobada por Jorge: eliminar por completo el párrafo original que empieza Table I summarizes the monotone effect. Mostrarlo íntegramente en rojo en el original, sin palabras compartidas con otro párrafo propuesto y sin contraparte en la columna propuesta. Alinear la revisión amarilla siguiente con el párrafo original sobre la imposibilidad de evaluar directamente O_DS, manteniendo pendiente su reformulación.' if number==3 else
-                                      'Párrafo reabierto en amarillo por petición de Jorge: separar la explicación de O_FA y la de O_DS, introducir J_max, J_alarm y el indicador antes de la tabla y conservar la motivación mediante regularización de parámetros. Alinear este bloque con el párrafo original de sensibilidad. Retirar la explicación repetida después del vector y conservar verdes la tabla y ecuación aprobadas. Fuentes del manuscrito intactas.' if number==4 else
-                                      'Aprobación explícita de Jorge hasta el pie de la tabla de efectos: marcar en verde la apertura de Component 2, la lista de O_DS/O_FA y la tabla de efectos de kappa y h, incluido su pie. Añadir la oración aprobada sobre decisiones binarias piecewise constant para una secuencia fija y la posibilidad de etiquetas sin cambios ante pequeñas variaciones de parámetros. Conservar el resto de Component 2 pendiente en amarillo y las fuentes del manuscrito intactas.' if approved else
-                                      'Propuesta completa de Component 2 solicitada por Jorge, pendiente en amarillo: presentar la receta M fija, con kappa, h, máximo C y observaciones normales alarmadas, todos minimizados. Retirar del método el catálogo de entropía gaussiana, log returns y media C; conservar el argumento informacional aprobado de Component 1. Distinguir observaciones alarmadas de episodios y mantener C>h. Reservar alternativas para la ablación y normalización/selección para Component 3. No afirmar selección automática de objetivos con datos normales ni aplicar esta propuesta a las fuentes LaTeX del manuscrito.'),
-                              status='accepted' if approved else 'pending',comment='',updatedAt=0))
+                              reason=('Retirada explícita aprobada por Jorge: eliminar por completo el párrafo original que empieza Table I summarizes the monotone effect. Mostrarlo íntegramente en rojo en el original, sin palabras compartidas con otro párrafo propuesto y sin contraparte en la columna propuesta. El resto de Component 2 queda igualmente aprobado, sin aplicar la propuesta a las fuentes del manuscrito.' if number==3 else
+                                      'Aprobación explícita de todo Component 2 por Jorge: conservar O_FA antes de O_DS, las definiciones de J_max y J_alarm y la explicación del indicador antes de la tabla, la regularización como proxy de sensibilidad y el vector fijo entre puntuadores y datasets. Mostrar el texto retenido en verde y las retiradas originales en rojo. Las fuentes del manuscrito permanecen intactas.'),
+                              status='accepted',comment='',updatedAt=0))
     false_alarm_insertion=renderer.blocks.index(objective_blocks[4])
     for offset,(block,block_id) in enumerate((
             (draft[4],'methodology-objective-function-false-alarm-introduction'),
             (draft[5],'methodology-objective-function-false-alarm-definitions'),
             (draft[6],'methodology-objective-function-indicator'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus='pending')
+                              proposedOnly=True,reviewStatus='accepted')
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(false_alarm_insertion+offset,addition)
@@ -901,11 +898,49 @@ def build(paper):
             (draft[9],'methodology-objective-function-vector-introduction'),
             (draft[10],'methodology-objective-function-vector'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus='accepted' if offset==2 else 'pending')
+                              proposedOnly=True,reviewStatus='accepted')
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(objective_insertion+offset,addition)
     renderer.blocks[objective_position]['reviewStatus']='accepted'
+    pareto_position=next(i for i,block in enumerate(renderer.blocks)
+                         if block['source']=='sections/3_methodology.tex'
+                         and block['kind']=='heading' and 'Component 3:' in block['latex'])
+    pareto_end=next(i for i in range(pareto_position+1,len(renderer.blocks))
+                    if renderer.blocks[i]['kind']=='heading')
+    pareto_blocks=renderer.blocks[pareto_position+1:pareto_end]
+    if [block['kind'] for block in pareto_blocks]!=['paragraph','list']:
+        raise ValueError('Missing Pareto-search introduction and selection-rule list')
+    pareto_source='../paper-review/methodology-pareto-search.tex'
+    pareto_draft=Renderer(paper)
+    pareto_draft.citations=renderer.citations
+    pareto_draft.refs=renderer.refs
+    pareto_draft.parse(pareto_source,(HERE/'methodology-pareto-search.tex').read_text())
+    pareto_draft_blocks=pareto_draft.blocks
+    if [block['kind'] for block in pareto_draft_blocks]!=[
+            'heading','paragraph','paragraph','equation','paragraph','equation',
+            'paragraph','equation','paragraph']:
+        raise ValueError('Expected grid, dominance, payoff normalization and ideal-point selection')
+    for number,(block,replacement) in enumerate(zip(pareto_blocks,pareto_draft_blocks[1:3]),start=1):
+        proposals.append(dict(id='methodology-pareto-search-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
+                              reason='Propuesta inicial de Component 3 solicitada por Jorge, pendiente en amarillo: describir la rejilla 71x71 con cota condicional de h, el frente discreto como noción de dominancia y la selección por distancia al ideal con normalización mediante tabla de pagos. Reflejar events/hcond.py y PAPER_HANDOVER_20261207.md: reescalado preliminar, anclas con epsilon=1e-6, escalas obtenidas de las anclas, tratamiento de rangos nulos y desempate determinista entre pares distintos. Retirar la regla de rodilla y la normalización sobre una población evolutiva; no atribuir NSGA-II a los experimentos. Component 2 queda aprobado y las fuentes del manuscrito permanecen intactas.',
+                              status='pending',comment='',updatedAt=0))
+    pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
+    for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
+            'methodology-pareto-search-anchors',
+            'methodology-pareto-search-payoff-table',
+            'methodology-pareto-search-normalization',
+            'methodology-pareto-search-selection-introduction',
+            'methodology-pareto-search-selection',
+            'methodology-pareto-search-ties'))):
+        addition=renderer.add(block['kind'],block['latex'],pareto_source,block['line'],block['html'],
+                              proposedOnly=True,reviewStatus='pending')
+        addition['id']=block_id
+        renderer.blocks.remove(addition)
+        renderer.blocks.insert(pareto_insertion+offset,addition)
+    renderer.blocks[pareto_position]['reviewStatus']='pending'
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
@@ -973,10 +1008,10 @@ def build(paper):
                         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes')
                         and review_content.get(block['id'],block['html']).strip()),
                        search_space_blocks[0]['id'])
-    # Jorge is now reviewing Component 2; retain earlier pending decisions without
+    # Jorge is now reviewing Component 3; retain earlier pending decisions without
     # moving the reading position away from the newly requested subsection.
-    if review_statuses.get(objective_blocks[0]['id'])=='pending':
-        initial_block=objective_blocks[0]['id']
+    if review_statuses.get(pareto_blocks[0]['id'])=='pending':
+        initial_block=pareto_blocks[0]['id']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,

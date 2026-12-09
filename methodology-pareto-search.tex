@@ -1,0 +1,28 @@
+\subsubsection*{\textbf{Component 3: Pareto Search}}
+
+We evaluate $\mathbf{J}$ on a finite grid $\mathcal{G}$ of candidate parameter pairs. For each sampled $\kappa$, the decision limits satisfy $0\leq h\leq h_{\max}(\kappa)$; the experiments use 71 reference values and 71 decision limits per reference value. A candidate is Pareto-dominated if another grid point is no worse on every objective and strictly better on at least one. The remaining candidates form the discrete Pareto set $\mathcal{P}$.
+
+To compare objectives with different scales, we use payoff-table normalization. First, each component is shifted by its minimum over $\mathcal{G}$ and divided by its range over $\mathcal{G}$, yielding $F_d$ for $d=1,\ldots,4$. An anchor candidate $p_d$ for each objective is then selected by:
+
+\begin{equation}
+\label{eq:payoff_anchors}
+p_d=\underset{p\in\mathcal{G}}{\arg\min}\left[F_d(p)+\varepsilon\sum_{j\neq d}F_j(p)\right],
+\qquad \varepsilon=10^{-6}.
+\end{equation}
+
+The four anchor objective vectors form the payoff table. For each component, its largest value across the anchors defines the final scale:
+
+\begin{equation}
+\label{eq:payoff_normalization}
+r_d=\max_{j=1,\ldots,4}F_d(p_j),
+\qquad \widehat{J}_d(p)=\frac{F_d(p)}{r_d}.
+\end{equation}
+
+A zero range in either normalization stage is replaced by 1. The ideal point is therefore the origin, although the final normalized components need not all lie in $[0,1]$. We select a single compromise solution by minimizing its Euclidean distance to this ideal point~\cite{pareto_selection}:
+
+\begin{equation}
+\label{eq:ideal_point_selection}
+(\kappa^*,h^*)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\left\|\widehat{\mathbf{J}}(\kappa,h)\right\|_2.
+\end{equation}
+
+Minimizing this distance over $\mathcal{G}$ yields a nondominated grid candidate, so explicit Pareto filtering is unnecessary. For exact ties, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.

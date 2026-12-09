@@ -22,10 +22,11 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==96
+assert len(data['initialProposals'])==98
 p=data['initialProposals'][0]
 pending_ids={
-    *('methodology-objective-function-'+str(i).zfill(3) for i in range(5,11)),
+    'methodology-pareto-search-001',
+    'methodology-pareto-search-002',
 }
 for proposal in data['initialProposals']:
     assert proposal['status']==('pending' if proposal['id'] in pending_ids else 'accepted')
@@ -38,8 +39,8 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['kind']=='paragraph' and next_block['id']=='methodology-objective-function-false-alarm-introduction'
-assert next_block['reviewStatus']=='pending'
+assert next_block['kind']=='paragraph' and next_block['id']=='sections-3_methodology-059'
+assert proposals_by_block[next_block['id']]['status']=='pending'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()
