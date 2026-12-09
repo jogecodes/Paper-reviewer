@@ -854,16 +854,40 @@ def build(paper):
                               reason=('Párrafo de cierre aprobado por Jorge en verde: usar We thus restrict the search y explicar que h=h_max(kappa) ya produce cero alarmas de calibración, mientras que límites mayores dejan las etiquetas de calibración sin cambios. Conservar la cota condicional por kappa y la regla estricta C>h. Esta aprobación afecta únicamente al párrafo de interpretación, sin aplicar la propuesta a las fuentes del manuscrito ni aprobar otros bloques.' if approved else
                                       'Propuesta pendiente en amarillo: Jorge aclara que el diseño deseado usa un h_max distinto para cada kappa y rechaza el techo compartido. Restaurar h_max(kappa)=max_t c_t(kappa) y el rango 0<=h<=h_max(kappa), conservando el enfoque geométrico y las aperturas Each such choice… y The logical lower bound…. Bajo C>h, h_max(kappa) es el menor h que produce cero alarmas de calibración. Retirar la caja rectangular y la monotonía de esta propuesta. La discrepancia queda registrada como un cambio pendiente en la implementación, sin adaptar el manuscrito al dominio compartido ni modificar código o experimentos. La fuente v2 ya conserva la cota por kappa. La redacción propuesta y la política de extremos de kappa siguen pendientes de aprobación.'),
                               status='accepted' if approved else 'pending',comment='',updatedAt=0))
-    alarm_objectives=next(block for block in renderer.blocks
-                          if block['source']=='sections/3_methodology.tex'
-                          and block['kind']=='list'
-                          and r'J_{\text{alarm}}(\kappa, h) =' in block['latex'])
-    text=alarm_objectives['latex']
-    proposals.append(dict(id='methodology-cusum-alarm-objective-001',
-                          blockId=alarm_objectives['id'],originalHash=alarm_objectives['sourceHash'],
-                          proposedLatex=text,proposedHtml=renderer.environment('enumerate',text),
-                          reason='Corrección de coherencia autorizada por Jorge: usar C>h en el indicador de J_alarm, concordando con la regla binaria y el código de calibración y evaluación. La corrección puntual se aplica al manuscrito v2. Marcar esta lista en amarillo para localizar la ecuación modificada; el resto de la lista se conserva literalmente y sigue pendiente de revisión de contenido cuando se llegue a Component 2.',
-                          status='pending',comment='',updatedAt=0))
+    objective_position=next(i for i,block in enumerate(renderer.blocks)
+                            if block['source']=='sections/3_methodology.tex'
+                            and block['kind']=='heading' and 'Component 2:' in block['latex'])
+    objective_end=next(i for i in range(objective_position+1,len(renderer.blocks))
+                       if renderer.blocks[i]['kind']=='heading')
+    objective_blocks=renderer.blocks[objective_position+1:objective_end]
+    if [block['kind'] for block in objective_blocks]!=[
+            'paragraph','list','table','paragraph','paragraph','list','paragraph','list','paragraph','table']:
+        raise ValueError('Missing complete objective-function subsection')
+    objective_source='../paper-review/methodology-objective-function.tex'
+    objective_draft=Renderer(paper)
+    objective_draft.citations=renderer.citations
+    objective_draft.refs=renderer.refs
+    objective_draft.parse(objective_source,(HERE/'methodology-objective-function.tex').read_text())
+    draft=objective_draft.blocks
+    if [block['kind'] for block in draft]!=['heading','paragraph','equation','table','paragraph','paragraph']:
+        raise ValueError('Expected objective introduction, vector, roles table and two closing paragraphs')
+    replacements={0:draft[1],2:draft[3],3:draft[4],4:draft[5]}
+    for number,block in enumerate(objective_blocks):
+        replacement=replacements.get(number)
+        proposals.append(dict(id='methodology-objective-function-'+str(number+1).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=replacement['latex'] if replacement else '',
+                              proposedHtml=replacement['html'] if replacement else '',
+                              reason='Propuesta completa de Component 2 solicitada por Jorge, pendiente en amarillo: presentar la receta M fija, con kappa, h, máximo C y observaciones normales alarmadas, todos minimizados. Retirar del método el catálogo de entropía gaussiana, log returns y media C; conservar el argumento informacional aprobado de Component 1. Distinguir observaciones alarmadas de episodios y mantener C>h. Reservar alternativas para la ablación y normalización/selección para Component 3. No afirmar selección automática de objetivos con datos normales ni aplicar esta propuesta a las fuentes LaTeX del manuscrito.',
+                              status='pending',comment='',updatedAt=0))
+    objective_equation=draft[2]
+    objective_equation=renderer.add('equation',objective_equation['latex'],objective_source,
+                                    objective_equation['line'],objective_equation['html'],
+                                    proposedOnly=True,reviewStatus='pending')
+    objective_equation['id']='methodology-objective-function-vector'
+    renderer.blocks.remove(objective_equation)
+    renderer.blocks.insert(renderer.blocks.index(objective_blocks[0])+1,objective_equation)
+    renderer.blocks[objective_position]['reviewStatus']='pending'
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
@@ -931,6 +955,10 @@ def build(paper):
                         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes')
                         and review_content.get(block['id'],block['html']).strip()),
                        search_space_blocks[0]['id'])
+    # Jorge is now reviewing Component 2; retain earlier pending decisions without
+    # moving the reading position away from the newly requested subsection.
+    if review_statuses.get(objective_blocks[0]['id'])=='pending':
+        initial_block=objective_blocks[0]['id']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,

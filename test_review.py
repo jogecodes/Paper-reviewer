@@ -22,10 +22,10 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==86
+assert len(data['initialProposals'])==96
 p=data['initialProposals'][0]
 pending_ids={
-    'methodology-cusum-alarm-objective-001',
+    *('methodology-objective-function-'+str(i).zfill(3) for i in range(1,11)),
     *('methodology-search-space-decision-limit-'+str(i).zfill(3) for i in range(1,3)),
 }
 for proposal in data['initialProposals']:
@@ -41,7 +41,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
 next_block=blocks[data['initialBlock']]
 assert next_block['kind']=='paragraph' and next_block['id']==next(
     proposal['blockId'] for proposal in data['initialProposals']
-    if proposal['id']=='methodology-search-space-decision-limit-001')
+    if proposal['id']=='methodology-objective-function-001')
 assert proposals_by_block[next_block['id']]['status']=='pending'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
@@ -109,8 +109,8 @@ assert standalone_module.TextContent(right).text.endswith('Another study.')
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
-assert len(numbers)==53 and len(data['bibliography']['removed'])==28
-assert list(numbers.values())==list(range(1,54))
+assert len(numbers)==52 and len(data['bibliography']['removed'])==29
+assert list(numbers.values())==list(range(1,53))
 first_appearance=[]
 for block in data['blocks']:
     if block['kind']=='reference':continue
@@ -167,7 +167,7 @@ for block_id in preview.order:
     if block_id.startswith('proposed-') and blocks[block_id[len('proposed-'):]]['kind']=='reference':
         text=preview.blocks[block_id]['text']
         if text:proposed_visible.append(int(re.match(r'\[(\d+)\]',text)[1]))
-assert proposed_visible==list(range(1,54))
+assert proposed_visible==list(range(1,53))
 for proposal in data['initialProposals']:
     if not proposal['proposedHtml'].strip():
         assert 'removed' in preview.blocks['original-'+proposal['blockId']]['class'].split()

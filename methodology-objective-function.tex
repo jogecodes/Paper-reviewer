@@ -1,0 +1,41 @@
+\subsubsection*{\textbf{Component 2: Objective Function}}
+
+With the search space defined, calibration must balance responsiveness to increases in anomaly scores against false alarms during normal operation. Directly optimizing detection rates or delays would require labeled anomalies. We therefore define a compact vector of four objectives evaluated on the normal calibration sequence $S$, with all components minimized:
+
+\begin{equation}
+\label{eq:calibration_objectives}
+\mathbf{J}(\kappa,h)=
+\begin{pmatrix}
+    J_{\kappa}(\kappa) \\
+    J_h(h) \\
+    J_{\max}(\kappa) \\
+    J_{\mathrm{alarm}}(\kappa,h)
+\end{pmatrix}
+=
+\begin{pmatrix}
+    \kappa \\
+    h \\
+    \displaystyle\max_{t=1,\ldots,T} c_t(\kappa) \\
+    \displaystyle\sum_{t=1}^{T}\mathbb{I}\big(c_t(\kappa)>h\big)
+\end{pmatrix}.
+\end{equation}
+
+\begin{table}[!t]
+\centering
+\caption{Roles of the four AutoCUSUM calibration objectives.}
+\label{tab:objectives}
+\begin{tabularx}{\columnwidth}{lX}
+\toprule
+\textbf{Objective} & \textbf{Role} \\
+\midrule
+$J_{\kappa}$ & Discourage excessive suppression of incoming evidence. \\
+$J_h$ & Discourage unnecessarily high alarm thresholds. \\
+$J_{\max}$ & Penalize large accumulations during normal behavior. \\
+$J_{\mathrm{alarm}}$ & Penalize normal observations labeled anomalous. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Here, $\mathbb{I}(\cdot)$ is the indicator function. Because $S$ contains only normal observations, $J_{\mathrm{alarm}}$ counts false-positive observations rather than distinct alarm episodes. The first two objectives discourage overly conservative charts, while the latter two penalize accumulation and anomalous labels during normal behavior. Their joint optimization seeks a compromise between responsiveness and observed false alarms.
+
+The four objective terms are fixed across scorers and datasets; only $\kappa$ and $h$ are calibrated for each normal score sequence. Component~3 describes their normalization and the selection of a single compromise solution. Section~\ref{subsec:results_optimal_config} evaluates simpler and richer objective combinations to assess the balance between performance and compactness.
