@@ -869,15 +869,10 @@ def build(paper):
     objective_draft.parse(objective_source,(HERE/'methodology-objective-function.tex').read_text())
     draft=objective_draft.blocks
     if [block['kind'] for block in draft]!=[
-            'heading','paragraph','list','table','paragraph','paragraph','table','paragraph','equation','paragraph']:
-        raise ValueError('Expected two-goal introduction, parameter effects, false-alarm definitions, sensitivity rationale, definitions table, vector and scope')
-    # Typeset the two full definitions inside their table cells; the plain inline
-    # approximation is insufficient for the summation and its limits.
-    for definition in re.findall(r'\$([^$]+)\$',draft[6]['latex']):
-        if '=' in definition:
-            draft[6]['html']=draft[6]['html'].replace(
-                objective_draft.inline('$'+definition+'$'),equation_markup(definition))
-    replacements={0:draft[1],1:draft[2],2:draft[3],4:draft[5]}
+            'heading','paragraph','list','table','paragraph','equation','paragraph','paragraph',
+            'table','paragraph','equation','paragraph']:
+        raise ValueError('Expected false-alarm introduction, displayed definitions, indicator explanation, sensitivity rationale, summary table, vector and scope')
+    replacements={0:draft[1],1:draft[2],2:draft[3],4:draft[7]}
     for number,block in enumerate(objective_blocks):
         replacement=replacements.get(number)
         approved=number<4
@@ -890,21 +885,24 @@ def build(paper):
                                       'Aprobación explícita de Jorge hasta el pie de la tabla de efectos: marcar en verde la apertura de Component 2, la lista de O_DS/O_FA y la tabla de efectos de kappa y h, incluido su pie. Añadir la oración aprobada sobre decisiones binarias piecewise constant para una secuencia fija y la posibilidad de etiquetas sin cambios ante pequeñas variaciones de parámetros. Conservar el resto de Component 2 pendiente en amarillo y las fuentes del manuscrito intactas.' if approved else
                                       'Propuesta completa de Component 2 solicitada por Jorge, pendiente en amarillo: presentar la receta M fija, con kappa, h, máximo C y observaciones normales alarmadas, todos minimizados. Retirar del método el catálogo de entropía gaussiana, log returns y media C; conservar el argumento informacional aprobado de Component 1. Distinguir observaciones alarmadas de episodios y mantener C>h. Reservar alternativas para la ablación y normalización/selección para Component 3. No afirmar selección automática de objetivos con datos normales ni aplicar esta propuesta a las fuentes LaTeX del manuscrito.'),
                               status='accepted' if approved else 'pending',comment='',updatedAt=0))
-    false_alarm_intro=draft[4]
-    false_alarm_intro=renderer.add('paragraph',false_alarm_intro['latex'],objective_source,
-                                   false_alarm_intro['line'],false_alarm_intro['html'],
-                                   proposedOnly=True,reviewStatus='pending')
-    false_alarm_intro['id']='methodology-objective-function-false-alarm-introduction'
-    renderer.blocks.remove(false_alarm_intro)
-    renderer.blocks.insert(renderer.blocks.index(objective_blocks[4]),false_alarm_intro)
+    false_alarm_insertion=renderer.blocks.index(objective_blocks[4])
+    for offset,(block,block_id) in enumerate((
+            (draft[4],'methodology-objective-function-false-alarm-introduction'),
+            (draft[5],'methodology-objective-function-false-alarm-definitions'),
+            (draft[6],'methodology-objective-function-indicator'))):
+        addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
+                              proposedOnly=True,reviewStatus='pending')
+        addition['id']=block_id
+        renderer.blocks.remove(addition)
+        renderer.blocks.insert(false_alarm_insertion+offset,addition)
     objective_insertion=renderer.blocks.index(objective_blocks[4])+1
     for offset,(block,block_id) in enumerate((
-            (draft[6],'methodology-objective-function-roles'),
-            (draft[7],'methodology-objective-function-vector-introduction'),
-            (draft[8],'methodology-objective-function-vector'),
-            (draft[9],'methodology-objective-function-scope'))):
+            (draft[8],'methodology-objective-function-roles'),
+            (draft[9],'methodology-objective-function-vector-introduction'),
+            (draft[10],'methodology-objective-function-vector'),
+            (draft[11],'methodology-objective-function-scope'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus='accepted' if offset<3 else 'pending')
+                              proposedOnly=True,reviewStatus='accepted' if 0<offset<3 else 'pending')
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(objective_insertion+offset,addition)
