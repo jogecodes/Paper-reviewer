@@ -1,8 +1,20 @@
+% Experimental-design agreement, 2026-12-09; planned protocol, not new results:
+% Keep the two blocks: AutoCUSUM ablations, then comparisons with other rules.
+% Use a fixed reference grid for the objective-component ablation, separating
+% objective design from stochastic optimizer behavior; disclose its post-hoc scope.
+% Distinguish calibration ablations from temporal-rule/reset ablations.
+% Validate NSGA-II against refined grids with the same objectives, normalization
+% and selector; compare calibration quality, optimizer seeds and wall time.
+% Intended final comparisons use the practical implementation against published
+% defaults, labeled holdout calibration, and the oracle if included.
+% The current 71x71 grid is provisional; existing grid results are not NSGA-II results.
+% Final datasets, oracle placement, ablation variants and figures remain open.
+% Freeze the method and protocol before any new confirmatory evaluation.
 \subsubsection*{\textbf{Component 3: Pareto Search}}
 
-We evaluate $\mathbf{J}$ on a finite grid $\mathcal{G}$ of candidate parameter pairs. For each sampled $\kappa$, the decision limits satisfy $0\leq h\leq h_{\max}(\kappa)$; the experiments use 71 reference values and 71 decision limits per reference value. A candidate is Pareto-dominated if another grid point is no worse on every objective and strictly better on at least one. The remaining candidates form the discrete Pareto set $\mathcal{P}$.
+AutoCUSUM formulates calibration as a multi-objective optimization problem over $(\kappa,h)$. In the practical implementation, NSGA-II approximates the Pareto set of candidate parameter pairs, from which a single compromise solution is selected using normalized distance to the ideal point.
 
-To compare objectives with different scales, we use payoff-table normalization. First, each component is shifted by its minimum over $\mathcal{G}$ and divided by its range over $\mathcal{G}$, yielding $F_d$ for $d=1,\ldots,4$. An anchor candidate $p_d$ for each objective is then selected by:
+Let $\mathcal{G}$ denote the set of evaluated candidate parameter pairs. To compare objectives with different scales, we use payoff-table normalization. First, each component is shifted by its minimum over $\mathcal{G}$ and divided by its range over $\mathcal{G}$, yielding $F_d$ for $d=1,\ldots,4$. An anchor candidate $p_d$ for each objective is then selected by:
 
 \begin{equation}
 \label{eq:payoff_anchors}
@@ -25,4 +37,4 @@ A zero range in either normalization stage is replaced by 1. The ideal point is 
 (\kappa^*,h^*)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\left\|\widehat{\mathbf{J}}(\kappa,h)\right\|_2.
 \end{equation}
 
-Minimizing this distance over $\mathcal{G}$ yields a nondominated grid candidate, so explicit Pareto filtering is unnecessary. For exact ties, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.
+Minimizing this distance over $\mathcal{G}$ yields a nondominated candidate, so explicit Pareto filtering is unnecessary. For exact ties, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.
