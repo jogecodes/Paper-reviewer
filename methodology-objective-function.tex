@@ -56,11 +56,10 @@ $h$ & Discourage unnecessarily high alarm thresholds. & $h\downarrow$ \\
 \end{tabularx}
 \end{table}
 
-Using these components, we construct the calibration objective vector, with all components minimized:
+These terms define a calibration objective vector that is kept fixed across scorers and datasets, with all components minimized:
 
 \begin{equation}
 \label{eq:calibration_objectives}
 \mathbf{J}(\kappa,h)=\bigl(J_{\max}(\kappa),\;J_{\mathrm{alarm}}(\kappa,h),\;\kappa,\;h\bigr).
 \end{equation}
 
-The four objective terms are fixed across scorers and datasets; only $\kappa$ and $h$ are calibrated for each normal score sequence. Component~3 describes their normalization and the selection of a single compromise solution. Section~\ref{subsec:results_optimal_config} evaluates simpler and richer objective combinations to assess the balance between performance and compactness.

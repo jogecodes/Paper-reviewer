@@ -870,8 +870,8 @@ def build(paper):
     draft=objective_draft.blocks
     if [block['kind'] for block in draft]!=[
             'heading','paragraph','list','table','paragraph','equation','paragraph','paragraph',
-            'table','paragraph','equation','paragraph']:
-        raise ValueError('Expected false-alarm introduction, displayed definitions, indicator explanation, sensitivity rationale, summary table, vector and scope')
+            'table','paragraph','equation']:
+        raise ValueError('Expected false-alarm introduction, displayed definitions, indicator explanation, sensitivity rationale, summary table and vector')
     replacements={0:draft[1],1:draft[2],2:draft[3],4:draft[7]}
     for number,block in enumerate(objective_blocks):
         replacement=replacements.get(number)
@@ -899,10 +899,9 @@ def build(paper):
     for offset,(block,block_id) in enumerate((
             (draft[8],'methodology-objective-function-roles'),
             (draft[9],'methodology-objective-function-vector-introduction'),
-            (draft[10],'methodology-objective-function-vector'),
-            (draft[11],'methodology-objective-function-scope'))):
+            (draft[10],'methodology-objective-function-vector'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus='accepted' if 0<offset<3 else 'pending')
+                              proposedOnly=True,reviewStatus='accepted' if offset==2 else 'pending')
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(objective_insertion+offset,addition)
