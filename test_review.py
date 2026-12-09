@@ -25,7 +25,7 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==96
 p=data['initialProposals'][0]
 pending_ids={
-    *('methodology-objective-function-'+str(i).zfill(3) for i in range(6,11)),
+    *('methodology-objective-function-'+str(i).zfill(3) for i in range(5,11)),
 }
 for proposal in data['initialProposals']:
     assert proposal['status']==('pending' if proposal['id'] in pending_ids else 'accepted')
@@ -38,7 +38,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['kind']=='paragraph' and next_block['id']=='methodology-objective-function-alarm-explanation'
+assert next_block['kind']=='paragraph' and next_block['id']=='methodology-objective-function-false-alarm-introduction'
 assert next_block['reviewStatus']=='pending'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()

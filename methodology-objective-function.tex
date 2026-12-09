@@ -23,7 +23,9 @@ $\uparrow h$ & Improves & Worsens & Higher activation level \\
 \end{tabular}
 \end{table}
 
-To represent $O_{\mathrm{FA}}$, we penalize the maximum accumulated value and the number of observations labeled anomalous on the normal calibration sequence $S$. Detection sensitivity, however, cannot be directly evaluated from normal data alone. We therefore use parameter regularization as a proxy for $O_{\mathrm{DS}}$, penalizing large values of $\kappa$ and $h$. This steers calibration toward more responsive settings without estimating sensitivity to unseen anomalies. Smaller $\kappa$ values reduce unnecessary damping, as they limit clipping of accumulated evidence, while smaller $h$ values discourage unnecessarily high alarm thresholds. Table~\ref{tab:objectives} presents the four terms used to balance these competing goals.
+To represent $O_{\mathrm{FA}}$, we introduce two objectives on the normal calibration sequence $S$: $J_{\max}(\kappa)$ penalizes the maximum accumulated value, and $J_{\mathrm{alarm}}(\kappa,h)$ counts observations labeled anomalous. The latter uses the indicator $\mathbb{I}(c_t(\kappa)>h)$, equal to 1 when the condition holds and 0 otherwise, and therefore counts false-positive observations rather than distinct alarm episodes.
+
+Detection sensitivity, however, cannot be directly evaluated from normal data alone. We therefore use parameter regularization as a proxy for $O_{\mathrm{DS}}$, penalizing large values of $\kappa$ and $h$. This steers calibration toward more responsive settings without estimating sensitivity to unseen anomalies. Smaller $\kappa$ values reduce unnecessary damping, as they limit clipping of accumulated evidence, while smaller $h$ values discourage unnecessarily high alarm thresholds. Table~\ref{tab:objectives} presents the four terms used to balance these competing goals.
 
 \begin{table}[!t]
 \centering
@@ -50,7 +52,5 @@ Using these components, we construct the calibration objective vector, with all 
 \label{eq:calibration_objectives}
 \mathbf{J}(\kappa,h)=\bigl(J_{\max}(\kappa),\;J_{\mathrm{alarm}}(\kappa,h),\;\kappa,\;h\bigr).
 \end{equation}
-
-Here, $\mathbb{I}(\cdot)$ is the indicator function. Because $S$ contains only normal observations, $J_{\mathrm{alarm}}$ counts false-positive observations rather than distinct alarm episodes. The first two objectives penalize accumulation and anomalous labels during normal behavior, while the latter two discourage overly conservative charts. Their joint optimization seeks a compromise between responsiveness and observed false alarms.
 
 The four objective terms are fixed across scorers and datasets; only $\kappa$ and $h$ are calibrated for each normal score sequence. Component~3 describes their normalization and the selection of a single compromise solution. Section~\ref{subsec:results_optimal_config} evaluates simpler and richer objective combinations to assess the balance between performance and compactness.

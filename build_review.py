@@ -869,33 +869,39 @@ def build(paper):
     objective_draft.parse(objective_source,(HERE/'methodology-objective-function.tex').read_text())
     draft=objective_draft.blocks
     if [block['kind'] for block in draft]!=[
-            'heading','paragraph','list','table','paragraph','table','paragraph','equation','paragraph','paragraph']:
-        raise ValueError('Expected two-goal introduction, parameter effects, criteria rationale, definitions table, vector introduction, vector and closing paragraphs')
+            'heading','paragraph','list','table','paragraph','paragraph','table','paragraph','equation','paragraph']:
+        raise ValueError('Expected two-goal introduction, parameter effects, false-alarm definitions, sensitivity rationale, definitions table, vector and scope')
     # Typeset the two full definitions inside their table cells; the plain inline
     # approximation is insufficient for the summation and its limits.
-    for definition in re.findall(r'\$([^$]+)\$',draft[5]['latex']):
+    for definition in re.findall(r'\$([^$]+)\$',draft[6]['latex']):
         if '=' in definition:
-            draft[5]['html']=draft[5]['html'].replace(
+            draft[6]['html']=draft[6]['html'].replace(
                 objective_draft.inline('$'+definition+'$'),equation_markup(definition))
-    replacements={0:draft[1],1:draft[2],2:draft[3],4:draft[4]}
+    replacements={0:draft[1],1:draft[2],2:draft[3],4:draft[5]}
     for number,block in enumerate(objective_blocks):
         replacement=replacements.get(number)
-        approved=number<5
+        approved=number<4
         proposals.append(dict(id='methodology-objective-function-'+str(number+1).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'] if replacement else '',
                               proposedHtml=replacement['html'] if replacement else '',
                               reason=('Retirada explícita aprobada por Jorge: eliminar por completo el párrafo original que empieza Table I summarizes the monotone effect. Mostrarlo íntegramente en rojo en el original, sin palabras compartidas con otro párrafo propuesto y sin contraparte en la columna propuesta. Alinear la revisión amarilla siguiente con el párrafo original sobre la imposibilidad de evaluar directamente O_DS, manteniendo pendiente su reformulación.' if number==3 else
-                                      'Párrafo aprobado explícitamente por Jorge en verde hasta la ecuación J(kappa,h)=(J_max,J_alarm,kappa,h): conservar el orden O_FA antes de O_DS, la regularización de parámetros como proxy de sensibilidad y la redacción steers calibration toward more responsive settings. Aprobar también la tabla de definiciones, la introducción del vector y su ecuación; mantener pendiente la explicación posterior del indicador y el resto de Component 2. Fuentes del manuscrito intactas.' if number==4 else
+                                      'Párrafo reabierto en amarillo por petición de Jorge: separar la explicación de O_FA y la de O_DS, introducir J_max, J_alarm y el indicador antes de la tabla y conservar la motivación mediante regularización de parámetros. Alinear este bloque con el párrafo original de sensibilidad. Retirar la explicación repetida después del vector y conservar verdes la tabla y ecuación aprobadas. Fuentes del manuscrito intactas.' if number==4 else
                                       'Aprobación explícita de Jorge hasta el pie de la tabla de efectos: marcar en verde la apertura de Component 2, la lista de O_DS/O_FA y la tabla de efectos de kappa y h, incluido su pie. Añadir la oración aprobada sobre decisiones binarias piecewise constant para una secuencia fija y la posibilidad de etiquetas sin cambios ante pequeñas variaciones de parámetros. Conservar el resto de Component 2 pendiente en amarillo y las fuentes del manuscrito intactas.' if approved else
                                       'Propuesta completa de Component 2 solicitada por Jorge, pendiente en amarillo: presentar la receta M fija, con kappa, h, máximo C y observaciones normales alarmadas, todos minimizados. Retirar del método el catálogo de entropía gaussiana, log returns y media C; conservar el argumento informacional aprobado de Component 1. Distinguir observaciones alarmadas de episodios y mantener C>h. Reservar alternativas para la ablación y normalización/selección para Component 3. No afirmar selección automática de objetivos con datos normales ni aplicar esta propuesta a las fuentes LaTeX del manuscrito.'),
                               status='accepted' if approved else 'pending',comment='',updatedAt=0))
+    false_alarm_intro=draft[4]
+    false_alarm_intro=renderer.add('paragraph',false_alarm_intro['latex'],objective_source,
+                                   false_alarm_intro['line'],false_alarm_intro['html'],
+                                   proposedOnly=True,reviewStatus='pending')
+    false_alarm_intro['id']='methodology-objective-function-false-alarm-introduction'
+    renderer.blocks.remove(false_alarm_intro)
+    renderer.blocks.insert(renderer.blocks.index(objective_blocks[4]),false_alarm_intro)
     objective_insertion=renderer.blocks.index(objective_blocks[4])+1
     for offset,(block,block_id) in enumerate((
-            (draft[5],'methodology-objective-function-roles'),
-            (draft[6],'methodology-objective-function-vector-introduction'),
-            (draft[7],'methodology-objective-function-vector'),
-            (draft[8],'methodology-objective-function-alarm-explanation'),
+            (draft[6],'methodology-objective-function-roles'),
+            (draft[7],'methodology-objective-function-vector-introduction'),
+            (draft[8],'methodology-objective-function-vector'),
             (draft[9],'methodology-objective-function-scope'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
                               proposedOnly=True,reviewStatus='accepted' if offset<3 else 'pending')
