@@ -23,7 +23,7 @@ $\uparrow h$ & Improves & Worsens & Higher activation level \\
 \end{tabular}
 \end{table}
 
-To represent $O_{\mathrm{FA}}$, we penalize the maximum accumulated value and the number of observations labeled anomalous on the normal calibration sequence $S$. Detection sensitivity, however, cannot be directly evaluated from normal data alone. We therefore represent $O_{\mathrm{DS}}$ by minimizing $\kappa$ and $h$. Smaller $\kappa$ values reduce unnecessary damping, as they limit clipping of accumulated evidence, while smaller $h$ values discourage unnecessarily high alarm thresholds. Table~\ref{tab:objectives} defines these four objective terms and summarizes their roles.
+To represent $O_{\mathrm{FA}}$, we penalize the maximum accumulated value and the number of observations labeled anomalous on the normal calibration sequence $S$. Detection sensitivity, however, cannot be directly evaluated from normal data alone. We therefore use two proxy objectives for $O_{\mathrm{DS}}$: minimizing $\kappa$ and $h$. Smaller $\kappa$ values reduce unnecessary damping, as they limit clipping of accumulated evidence, while smaller $h$ values discourage unnecessarily high alarm thresholds. Table~\ref{tab:objectives} defines these four objective terms and summarizes their roles.
 
 \begin{table}[!t]
 \centering
