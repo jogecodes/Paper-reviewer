@@ -1039,6 +1039,11 @@ def build(paper):
                  '<a href="https://doi.org/10.1109/JPROC.2021.3052449">doi: 10.1109/JPROC.2021.3052449</a>.</p>',
                  proposedOnly=True,referenceKey='ruff_review_2021')
     for key,description in (
+        ('deb_payoff_2008',
+         'K. Deb, K. Miettinen, and S. Chaudhuri, '
+         '“Estimating Nadir Objective Vector: Hybrid of Evolutionary and Local Search,” '
+         'Helsinki School of Economics, Helsinki, HSE Working Papers W-440, 2008. '
+         '<a href="https://epub.lib.aalto.fi/pdf/wp/w440.pdf">Full text</a>.'),
         ('eda_larranaga_lozano_2002',
          'P. Larrañaga and J. A. Lozano, Eds., '
          '<em>Estimation of Distribution Algorithms: A New Tool for Evolutionary Computation</em>. '
