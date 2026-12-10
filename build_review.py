@@ -1016,6 +1016,11 @@ def build(paper):
                  '<a href="https://doi.org/10.1109/JPROC.2021.3052449">doi: 10.1109/JPROC.2021.3052449</a>.</p>',
                  proposedOnly=True,referenceKey='ruff_review_2021')
     for key,description in (
+        ('eda_larranaga_lozano_2002',
+         'P. Larrañaga and J. A. Lozano, Eds., '
+         '<em>Estimation of Distribution Algorithms: A New Tool for Evolutionary Computation</em>. '
+         'Springer, 2002. '
+         '<a href="https://doi.org/10.1007/978-1-4615-1539-5">doi: 10.1007/978-1-4615-1539-5</a>.'),
         ('miettinen_scalarizing_2002',
          'K. Miettinen and M. M. Mäkelä, “On Scalarizing Functions in Multiobjective Optimization,” '
          '<em>OR Spectrum</em>, vol. 24, no. 2, pp. 193–213, 2002. '
@@ -1025,7 +1030,7 @@ def build(paper):
          '“EDAspy: An Extensible Python Package for Estimation of Distribution Algorithms,” '
          '<em>Neurocomputing</em>, vol. 598, Art. no. 128043, 2024. '
          '<a href="https://doi.org/10.1016/j.neucom.2024.128043">doi: 10.1016/j.neucom.2024.128043</a>.')):
-        entry=re.search(r'(?ms)^@article\{'+re.escape(key)+r',.*?^\}',general_references)
+        entry=re.search(r'(?ms)^@\w+\{'+re.escape(key)+r',.*?^\}',general_references)
         if not entry:raise ValueError('Missing optimization bibliography entry: '+key)
         number=renderer.citations[key]
         renderer.add('reference',entry[0],'../paper-review/proposed-references.bib',

@@ -52,7 +52,7 @@ for b in blocks.values():
 assert sum(b['kind']=='table' for b in blocks.values())==10
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
-assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==6
+assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==7
 
 # The proposed optimizer is an EDA; retain superseded descriptions only in the
 # original column and identify old numerical results as legacy data.
@@ -60,7 +60,7 @@ proposed_body='\n'.join(proposals_by_block.get(b['id'],{}).get('proposedLatex',b
                         for b in data['blocks'] if b['kind']!='reference')
 assert 'NSGA' not in proposed_body and 'pymoo' not in proposed_body
 assert {'nsga2_paper','pymoo_citation'} <= set(data['bibliography']['removed'])
-assert {'miettinen_scalarizing_2002','edaspy_2024'} <= set(data['bibliography']['numbers'])
+assert {'eda_larranaga_lozano_2002','miettinen_scalarizing_2002','edaspy_2024'} <= set(data['bibliography']['numbers'])
 assert 'Legacy objective-comparison results' in proposals_by_block['sections-5_results-005']['proposedLatex']
 
 # Real-number sets must render as R with double strokes, not as the indicator
@@ -133,8 +133,8 @@ assert standalone_module.TextContent(left).text==standalone_module.TextContent(r
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
-assert len(numbers)==52 and len(data['bibliography']['removed'])==31
-assert list(numbers.values())==list(range(1,53))
+assert len(numbers)==53 and len(data['bibliography']['removed'])==31
+assert list(numbers.values())==list(range(1,54))
 first_appearance=[]
 for block in data['blocks']:
     if block['kind']=='reference':continue
@@ -196,7 +196,7 @@ for block_id in preview.order:
     if block_id.startswith('proposed-') and blocks[block_id[len('proposed-'):]]['kind']=='reference':
         text=preview.blocks[block_id]['text']
         if text:proposed_visible.append(int(re.match(r'\[(\d+)\]',text)[1]))
-assert proposed_visible==list(range(1,53))
+assert proposed_visible==list(numbers.values())
 for proposal in data['initialProposals']:
     if not proposal['proposedHtml'].strip():
         assert 'removed' in preview.blocks['original-'+proposal['blockId']]['class'].split()

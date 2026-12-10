@@ -26,7 +26,7 @@
 % Freeze the method and protocol before any new confirmatory evaluation.
 \subsubsection*{\textbf{Component 3: Optimization and Selection}}
 
-Calibrating $(\kappa,h)$ requires reconciling four competing objectives. Pareto-optimal parameter pairs offer alternative trade-offs among these objectives, but a specific trade-off, in the form of a single parameter pair, must still be chosen for deployment. AutoCUSUM makes this selection by minimizing an equally weighted sum of the normalized calibration objectives.
+Calibrating $(\kappa,h)$ requires reconciling four competing objectives. AutoCUSUM first obtains four reference parameter pairs, each prioritizing a different objective, to establish the normalization scales. It then minimizes an equally weighted sum of the normalized objectives to obtain a single parameter pair for deployment. An estimation of distribution algorithm (EDA)~\cite{eda_larranaga_lozano_2002} performs the four reference searches and the final compromise search.
 
 Because these objectives have different scales, we normalize them using a payoff table built from four reference solutions, each prioritizing a different objective. Let $\mathcal{G}$ denote the set of evaluated parameter pairs. To choose the reference solutions, we first rescale each objective to $[0,1]$ across the evaluated candidates. Equal or nearly equal minima are distinguished by a small positive augmentation involving the remaining objectives~\cite{miettinen_scalarizing_2002}, with its coefficient fixed at $\varepsilon=10^{-6}$. This augmentation is used only to construct the reference solutions; the final selection uses equal weights. For each objective, its best value across $\mathcal{G}$ and its worst value among the reference solutions define the normalization range:
 
@@ -47,4 +47,4 @@ Here $(\kappa_j,h_j)$ denotes reference solution $j$. If a payoff range is zero,
 (\kappa^*,h^*)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\sum_{i=1}^{4}\widehat{J}_i(\kappa,h).
 \end{equation}
 
-The reference solutions and the final parameter pair are obtained using an estimation of distribution algorithm (EDA), implemented through EDAspy~\cite{edaspy_2024}. This solves the four augmented reference objectives followed by the normalized sum, without requiring an explicit approximation of the entire Pareto front. For exact ties among evaluated candidates in the final selection, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.
+The practical searches are implemented through EDAspy~\cite{edaspy_2024}. For exact ties among evaluated candidates in the final selection, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.
