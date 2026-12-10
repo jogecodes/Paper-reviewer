@@ -926,7 +926,7 @@ def build(paper):
     pareto_draft.parse(pareto_source,(HERE/'methodology-pareto-search.tex').read_text())
     pareto_draft_blocks=pareto_draft.blocks
     if [block['kind'] for block in pareto_draft_blocks]!=[
-            'heading','paragraph','paragraph','equation','paragraph','paragraph',
+            'heading','paragraph','paragraph','equation','paragraph','list','paragraph','paragraph',
             'equation','paragraph','equation','paragraph']:
         raise ValueError('Expected equal-weight scalarization, payoff normalization and parameter selection')
     heading=renderer.blocks[pareto_position]
@@ -946,6 +946,8 @@ def build(paper):
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
             'methodology-pareto-search-reference-objective',
             'methodology-pareto-search-reference-minimizers',
+            'methodology-pareto-search-reference-cases',
+            'methodology-pareto-search-reference-procedures',
             'methodology-pareto-search-payoff-introduction',
             'methodology-pareto-search-normalization',
             'methodology-pareto-search-selection-introduction',
@@ -1094,6 +1096,11 @@ def build(paper):
         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes'):
             initial_block=block['id']
             break
+    # Keep the requested reference-case list centered while reviewing its layout.
+    reference_cases=next(block for block in renderer.blocks
+                         if block['id']=='methodology-pareto-search-reference-cases')
+    if reference_cases.get('reviewStatus') in ('pending','needs_changes'):
+        initial_block=reference_cases['id']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,

@@ -43,8 +43,8 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['kind']=='paragraph' and next_block['id']=='sections-3_methodology-059'
-assert proposals_by_block[next_block['id']]['status']=='pending'
+assert next_block['kind']=='list' and next_block['id']=='methodology-pareto-search-reference-cases'
+assert next_block.get('proposedOnly') and next_block['reviewStatus']=='pending'
 assert blocks['methodology-pareto-search-reference-minimizers']['reviewStatus']=='pending'
 assert blocks['methodology-pareto-search-reference-objective']['reviewStatus']=='accepted'
 for b in blocks.values():

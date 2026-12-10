@@ -44,7 +44,15 @@ The reference pairs are constructed lexicographically. The objectives are first 
 \qquad i=1,\ldots,4.
 \end{equation}
 
-In case of a tie, we select the pair with the smallest $\kappa$ and then the smallest $h$. The choice of these four objectives, together with the previously derived search space limits, reduces reference-pair construction to three one-dimensional searches and one direct solution. For the $\kappa$ and $h$ objectives, we fix $\kappa=\kappa_{\min}$ and $h=h_{\min}$, respectively, and select the complementary parameter using the remaining objectives. For $J_{\mathrm{alarm}}$, setting $h=h_{\max}(\kappa)$ gives zero calibration alarms, leaving a search over $\kappa$. Minimizing $J_{\max}$ fixes $\kappa=\kappa_{\max}$, at which the conditional search space also forces $h=h_{\min}$, giving the reference pair directly. This computational advantage allows us to find the reference pairs using simple deterministic procedures: an exact threshold search for $h$, exploiting the fact that labels change only at the finitely many observed CUSUM values, and one-dimensional searches over $\kappa$.
+In case of a tie, we select the pair with the smallest $\kappa$ and then the smallest $h$. The choice of these four objectives, together with the previously derived search space limits, reduces reference-pair construction to three one-dimensional searches and one direct solution:
+
+\begin{itemize}
+    \item For the $\kappa$ and $h$ objectives, we fix $\kappa=\kappa_{\min}$ and $h=h_{\min}$, respectively, and select the complementary parameter using the remaining objectives.
+    \item For $J_{\mathrm{alarm}}$, setting $h=h_{\max}(\kappa)$ gives zero calibration alarms, leaving a search over $\kappa$.
+    \item Minimizing $J_{\max}$ fixes $\kappa=\kappa_{\max}$, at which the conditional search space also forces $h=h_{\min}$, giving the reference pair directly.
+\end{itemize}
+
+This computational advantage allows us to find the reference pairs using simple deterministic procedures: an exact threshold search for $h$, exploiting the fact that labels change only at the finitely many observed CUSUM values, and one-dimensional searches over $\kappa$.
 
 The objective values at the four reference pairs form the payoff table used for final normalization. Its componentwise best value is zero because every primary minimum is represented. For each objective, its worst value among the reference solutions defines the final scale:
 
