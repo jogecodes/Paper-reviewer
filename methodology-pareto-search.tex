@@ -25,13 +25,13 @@
 
 Calibrating $(\kappa,h)$ requires reconciling four competing objectives. Evolutionary algorithms such as NSGA-II~\cite{nsga2_paper} can approximate the Pareto front by searching for nondominated solutions. Once this front has been obtained, a specific trade-off must still be chosen for deployment. AutoCUSUM makes this selection by minimizing an equally weighted sum of the normalized calibration objectives.
 
-Because these objectives have different scales, we normalize them using a payoff table built from four reference solutions, each prioritizing a different objective. For each objective, its best observed value and its worst value among the reference solutions define the normalization range. Let $\mathcal{G}$ denote the set of evaluated candidate pairs $p=(\kappa,h)$, and let $J_d(p)$ denote the $d$-th component of the calibration objective vector.
+Because these objectives have different scales, we normalize them using a payoff table built from four reference solutions, each prioritizing a different objective. For each objective, its best observed value and its worst value among the reference solutions define the normalization range. Let $\mathcal{G}$ denote the set of evaluated parameter pairs. We apply the same normalization to all four calibration objectives.
 
-To obtain the reference solutions, each component is first shifted by its minimum over $\mathcal{G}$ and divided by its range over $\mathcal{G}$, yielding $F_d$ for $d=1,\ldots,4$. An anchor candidate $p_d$ for each objective is then selected by:
+To obtain the reference solutions, each $J_i(\kappa,h)$ is first shifted by its minimum over $\mathcal{G}$ and divided by its range over $\mathcal{G}$, yielding $F_i(\kappa,h)$ for $i=1,\ldots,4$. An anchor candidate $(\kappa_i,h_i)$ for each objective is then selected by:
 
 \begin{equation}
 \label{eq:payoff_anchors}
-p_d=\underset{p\in\mathcal{G}}{\arg\min}\left[F_d(p)+\varepsilon\sum_{j\neq d}F_j(p)\right],
+(\kappa_i,h_i)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\left[F_i(\kappa,h)+\varepsilon\sum_{j\neq i}F_j(\kappa,h)\right],
 \qquad \varepsilon=10^{-6}.
 \end{equation}
 
@@ -39,15 +39,15 @@ The four anchor objective vectors form the payoff table. For each component, its
 
 \begin{equation}
 \label{eq:payoff_normalization}
-r_d=\max_{j=1,\ldots,4}F_d(p_j),
-\qquad \widehat{J}_d(p)=\frac{F_d(p)}{r_d}.
+r_i=\max_{j=1,\ldots,4}F_i(\kappa_j,h_j),
+\qquad \widehat{J}_i(\kappa,h)=\frac{F_i(\kappa,h)}{r_i}.
 \end{equation}
 
 A zero range in either normalization stage is replaced by 1. Each payoff-normalized component is 0 at its best value and 1 at its worst anchor value, although other candidates can exceed 1. We select the parameter pair that minimizes their equally weighted sum~\cite{pareto_selection}:
 
 \begin{equation}
 \label{eq:equal_weight_selection}
-(\kappa^*,h^*)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\sum_{d=1}^{4}\widehat{J}_d(\kappa,h).
+(\kappa^*,h^*)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\sum_{i=1}^{4}\widehat{J}_i(\kappa,h).
 \end{equation}
 
 Minimizing this sum over $\mathcal{G}$ yields a nondominated candidate, so explicit Pareto filtering is unnecessary. For exact ties, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.
