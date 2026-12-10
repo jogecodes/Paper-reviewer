@@ -105,11 +105,12 @@ def build():
         for block in ordered:
             proposal=proposals.get(block['id'])
             review_status=proposal.get('status') if proposal else block.get('reviewStatus')
+            if side=='original':review_status=block.get('originalReviewStatus',review_status)
             content=block.get('proposedHtml',block['html']) if side=='proposed' else block['html']
             if block.get('proposedOnly') and side=='original':content=''
             elif block.get('proposedOnly') and block['kind']=='paragraph' and review_status!='accepted' and block.get('reviewFlag')!='supervisor':
                 content='<p><mark class="word-added">'+html.escape(TextContent(content).text)+'</mark></p>'
-            if block['id'] in differences:
+            if block['id'] in differences and not (side=='original' and review_status=='accepted'):
                 content=differences[block['id']][0 if side=='original' else 1]
             elif proposal and side=='proposed':
                 content=proposal['proposedHtml']

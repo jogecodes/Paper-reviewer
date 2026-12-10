@@ -68,6 +68,7 @@
       const heading=p&&side==='proposed'?M.escapeHtml(plain(proposalHtml(p))):b.html;
       return heading?'<h'+b.level+'>'+heading+'</h'+b.level+'>':'';
     }
+    if(side==='original'&&b.originalReviewStatus==='accepted')return b.html;
     if(p&&p.status!=='accepted'&&$('word-diff').checked) {
       if(b.kind==='list')return listWordHtml(b.html,proposalHtml(p),side);
       if(b.kind==='paragraph') {
@@ -79,7 +80,8 @@
   }
   function renderBlock(b,side) {
     const el=document.createElement('div');el.id=side+'-'+b.id;el.dataset.block=b.id;
-    const status=proposals.get(b.id)?.status||b.reviewStatus;
+    const sharedStatus=proposals.get(b.id)?.status||b.reviewStatus;
+    const status=side==='original'?(b.originalReviewStatus??sharedStatus):sharedStatus;
     const p=proposals.get(b.id),removed=side==='original'&&p&&!proposalHtml(p).trim();
     el.className='paper-block '+side+(removed?' removed':status==='accepted'?' approved':status==='provisional'?' provisional':['pending','needs_changes'].includes(status)?' changed':'');el.innerHTML=content(b,side);
     if(b.reviewFlag==='supervisor') {

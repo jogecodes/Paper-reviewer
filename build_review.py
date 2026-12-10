@@ -999,13 +999,14 @@ def build(paper):
                           status='accepted',comment='',updatedAt=0))
     datasets_opening=next(block for block in renderer.blocks
                           if block['id']=='sections-4_experimental_setup-007')
+    datasets_opening['originalReviewStatus']='accepted'
     datasets_text=(HERE/'experimental-datasets-overview.tex').read_text()
     datasets_text='\n'.join(line for line in datasets_text.splitlines()
                             if not line.lstrip().startswith('%')).strip()
     proposals.append(dict(id='experimental-datasets-001',blockId=datasets_opening['id'],
                           originalHash=datasets_opening['sourceHash'],proposedLatex=datasets_text,
                           proposedHtml='<p>'+renderer.inline(datasets_text)+'</p>',
-                          reason='Jorge solicita marcar esta apertura en lavanda como provisional, porque podrían añadirse más datasets. Conservar la propuesta actual UCR/WUSTL/ICS como inventario provisional, no lista definitiva. Todo lo amarillo anterior ya está aprobado en verde; conservar cyan PC, rojo de eliminaciones y otros pasajes provisionales. Tabla, cifras, fuentes y preparación se revisarán después. No aplicar al manuscrito.',
+                          reason='Jorge solicita lavanda provisional solo en la columna propuesta, porque podrían añadirse datasets. El original ya está revisado y permanece verde. Conservar UCR/WUSTL/ICS como inventario provisional, no lista definitiva. Todo lo amarillo anterior está aprobado; conservar cyan PC, rojo de eliminaciones y otros pasajes provisionales. Tabla, cifras, fuentes y preparación se revisarán después. No aplicar al manuscrito.',
                           status='provisional',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.

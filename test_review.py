@@ -208,8 +208,11 @@ class PreviewBlocks(HTMLParser):
             record=self.current;record['text']=' '.join(''.join(record['text']).split())
             self.blocks[record['id']]=record;self.order.append(record['id']);self.current=None
 preview=PreviewBlocks((HERE/'comparador.html').read_text())
-for side in ('original','proposed'):
-    assert 'provisional' in preview.blocks[side+'-sections-4_experimental_setup-007']['class'].split()
+dataset_left=preview.blocks['original-sections-4_experimental_setup-007']
+dataset_right=preview.blocks['proposed-sections-4_experimental_setup-007']
+assert 'approved' in dataset_left['class'].split() and 'provisional' not in dataset_left['class'].split()
+assert 'provisional' in dataset_right['class'].split() and 'approved' not in dataset_right['class'].split()
+assert blocks['sections-4_experimental_setup-007']['originalReviewStatus']=='accepted'
 guard=preview.blocks['proposed-methodology-pareto-search-selection-introduction']
 assert 'supervisor-review' in guard['class'].split()
 assert {'approved','supervisor-inline'} <= set(guard['class'].split())
