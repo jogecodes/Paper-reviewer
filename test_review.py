@@ -24,15 +24,16 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==110
+assert len(data['initialProposals'])==111
 p=data['initialProposals'][0]
 pending_ids={
+    'experimental-datasets-preprocessing-001',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
     'results-legacy-optimizer-001',
 }
 for proposal in data['initialProposals']:
-    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001') else
+    expected_status=('provisional' if proposal['id']=='experimental-datasets-001' else
                      'pending' if proposal['id'] in pending_ids else 'accepted')
     assert proposal['status']==expected_status
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
@@ -44,8 +45,8 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='sections-4_experimental_setup-008'
-assert proposals_by_block[next_block['id']]['status']=='provisional'
+assert next_block['id']=='sections-4_experimental_setup-009'
+assert proposals_by_block[next_block['id']]['status']=='pending'
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
     assert proposals_by_block.get(block['id'],{}).get('status',block.get('reviewStatus')) not in ('pending','needs_changes')
@@ -61,7 +62,11 @@ assert datasets['status']=='provisional'
 assert all(name in datasets['proposedLatex'] for name in ('UCR','WUSTL-IIoT-2021','ABB','Schneider','Siemens'))
 assert 'intrusion detection' in datasets['proposedLatex']
 datasets_table=proposals_by_block['sections-4_experimental_setup-008']
-assert datasets_table['status']=='provisional'
+assert datasets_table['status']=='accepted'
+preprocessing=proposals_by_block['sections-4_experimental_setup-009']
+assert preprocessing['status']=='pending'
+assert all(term in preprocessing['proposedLatex'] for term in ('normal data','training set','calibration set','normal prefix','last anomalous observation'))
+assert 'window' not in preprocessing['proposedLatex'].lower()
 assert all(term in datasets_table['proposedLatex'] for term in (
     'UCR','WUSTL-IIoT-2021','ABB','Schneider','Siemens',
     'Main ablation analyses and comparative evaluation','intrusion-detection application',
@@ -229,8 +234,10 @@ assert 'provisional' in dataset_right['class'].split() and 'approved' not in dat
 assert blocks['sections-4_experimental_setup-007']['originalReviewStatus']=='accepted'
 table_left=preview.blocks['original-sections-4_experimental_setup-008']
 table_right=preview.blocks['proposed-sections-4_experimental_setup-008']
-assert not {'approved','provisional'} & set(table_left['class'].split())
-assert 'provisional' in table_right['class'].split()
+assert 'approved' in table_left['class'].split()
+assert 'approved' in table_right['class'].split()
+assert blocks['sections-4_experimental_setup-008']['originalReviewStatus']=='accepted'
+assert 'changed' in preview.blocks['proposed-sections-4_experimental_setup-009']['class'].split()
 assert 'Main ablation analyses and comparative evaluation' in table_right['text']
 guard=preview.blocks['proposed-methodology-pareto-search-selection-introduction']
 assert 'supervisor-review' in guard['class'].split()

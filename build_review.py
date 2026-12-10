@@ -1010,22 +1010,30 @@ def build(paper):
                           status='provisional',comment='',updatedAt=0))
     datasets_table=next(block for block in renderer.blocks
                         if block['id']=='sections-4_experimental_setup-008')
-    # This original table has not been approved; provisional applies only to
-    # the proposed replacement, unlike the already handled opening paragraph.
-    datasets_table['originalReviewStatus']='unreviewed'
+    # Jorge approved the table in both columns, preserving original content.
+    datasets_table['originalReviewStatus']='accepted'
     datasets_table_renderer=Renderer(paper)
     datasets_table_renderer.citations=renderer.citations
     datasets_table_renderer.refs=renderer.refs
     datasets_table_renderer.parse('../paper-review/experimental-datasets-table.tex',
                                   (HERE/'experimental-datasets-table.tex').read_text())
     if len(datasets_table_renderer.blocks)!=1 or datasets_table_renderer.blocks[0]['kind']!='table':
-        raise ValueError('Expected a single provisional dataset table')
+        raise ValueError('Expected a single dataset table')
     table_replacement=datasets_table_renderer.blocks[0]
     proposals.append(dict(id='experimental-datasets-table-001',blockId=datasets_table['id'],
                           originalHash=datasets_table['sourceHash'],
                           proposedLatex=table_replacement['latex'],proposedHtml=table_replacement['html'],
-                          reason='Jorge solicita completar fuentes de UCR e ICS y simplificar la tabla. Referencias verificadas: Wu/Keogh TKDE 2023 para UCR; Zhou et al. Scientific Data 2026 para ICS-NAD, cuyo identificador ScienceDB coincide con el origen local; página oficial de WUSTL-IIoT-2021 para la cita del release, distinta del artículo del testbed de 2019. Casos retenidos verificados en ci_all.csv y splits: 87 series UCR, 4 casos WUSTL, 53 casos ICS (15+19+19), sin multiplicar por inicios. Retirar columna de variables; reservar longitudes de calibración para preparación/splits. Retirar per-vendor analysis de la función ICS y usar Comparative evaluation; intrusion-detection application. Provisional lavanda solo en propuesta, original sin aprobar. No afirmar holdouts retrospectivamente intactos ni aplicar al manuscrito.',
-                          status='provisional',comment='',updatedAt=0))
+                          reason='Aprobación explícita de Jorge: marcar la tabla verde en ambas columnas, conservar cifras 87/4/53 sin unidades repetidas en celdas y mantener la explicación de los recuentos en la leyenda. Fuentes verificadas: Wu/Keogh TKDE 2023, release WUSTL 2021, Zhou et al. Scientific Data 2026 / ICS-NAD. Función ICS: Comparative evaluation; intrusion-detection application. Ventanas, preparación e inicios se explicarán aparte. Conservar original íntegro. No afirmar holdouts retrospectivamente intactos ni aplicar al manuscrito.',
+                          status='accepted',comment='',updatedAt=0))
+    preprocessing=next(block for block in renderer.blocks
+                       if block['id']=='sections-4_experimental_setup-009')
+    preprocessing_text='\n'.join(line for line in (HERE/'experimental-datasets-preprocessing.tex').read_text().splitlines()
+                                  if not line.lstrip().startswith('%')).strip()
+    proposals.append(dict(id='experimental-datasets-preprocessing-001',blockId=preprocessing['id'],
+                          originalHash=preprocessing['sourceHash'],proposedLatex=preprocessing_text,
+                          proposedHtml='<p>'+renderer.inline(preprocessing_text)+'</p>',
+                          reason='Primera propuesta tras la tabla aprobada: sustituir la descripción universal de ventanas de longitud 100 por la división entre entrenamiento normal del scorer y calibración normal de AutoCUSUM y el ámbito de tests con prefijo normal y episodio terminal. Las ventanas son específicas del scorer y se revisarán con la generación de scores; preservar para más adelante los detalles reales de alineación/etiquetas UCR, normalización, splits e inicios. Verificado en builders/recetas actuales; no afirmar que toda selección/diseño haya evitado etiquetas de test. Pendiente amarillo, sin aplicar al manuscrito.',
+                          status='pending',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1190,8 +1198,8 @@ def build(paper):
                       and proposal['status'] in ('pending','needs_changes')),None)
     if goals_focus:
         initial_block=goals_focus['blockId']
-    datasets_focus=next(proposal for proposal in proposals if proposal['id']=='experimental-datasets-table-001')
-    if not goals_focus and datasets_focus['status'] in ('pending','needs_changes','provisional'):
+    datasets_focus=next(proposal for proposal in proposals if proposal['id']=='experimental-datasets-preprocessing-001')
+    if not goals_focus and datasets_focus['status'] in ('pending','needs_changes'):
         initial_block=datasets_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',

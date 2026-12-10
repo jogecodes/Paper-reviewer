@@ -1,0 +1,4 @@
+% First shared split/evaluation-scope proposal, pending Jorge's review.
+% Scorer windows belong with model-specific scoring/preprocessing details.
+% Do not claim test labels were never used in development/scorer eligibility.
+For each dataset, normal data is divided into a training set for the upstream scorer and a separate calibration set for AutoCUSUM. Test sequences contain a normal prefix followed by an anomalous episode and end at the last anomalous observation.
