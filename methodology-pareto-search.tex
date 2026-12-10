@@ -54,7 +54,7 @@ In case of a tie, we select the pair with the smallest $\kappa$ and then the sma
 
 This computational advantage allows us to find the reference pairs using simple deterministic procedures: an exact threshold search for $h$, exploiting the fact that labels change only at the finitely many observed CUSUM values, and one-dimensional searches over $\kappa$.
 
-The objective values at the four reference pairs form the payoff table used for final normalization~\cite{deb_payoff_2008}. For final normalization, we assess how much each objective deteriorates when other objectives are prioritized. We divide each objective by the largest value it attains across the four reference pairs $(\kappa_j,h_j)$, so that equal weights reflect these competing priorities rather than the full numerical ranges of the search space:
+The objective values at the four reference pairs $(\kappa_j,h_j)$ form a payoff table~\cite{deb_payoff_2008}. Each pair minimizes one objective, while the values of the remaining objectives quantify how far they depart from their own minima under that priority. The equally weighted sum is intended to compare deterioration relative to these competing priorities rather than the full numerical ranges of the search space. We therefore use these outcomes to define the scales for the final trade-off, dividing each objective by the largest value it attains across the reference pairs:
 
 \begin{equation}
 \label{eq:payoff_normalization}
