@@ -953,7 +953,7 @@ def build(paper):
             'methodology-pareto-search-selection',
             'methodology-pareto-search-ties'))):
         addition=renderer.add(block['kind'],block['latex'],pareto_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus='pending')
+                              proposedOnly=True,reviewStatus=('accepted' if block_id=='methodology-pareto-search-reference-minimizers' else 'pending'))
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
@@ -1094,10 +1094,10 @@ def build(paper):
         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes'):
             initial_block=block['id']
             break
-    # Jorge is discussing reference construction; retain earlier yellow blocks
-    # while centering the current paragraph on manual refresh.
+    # Reference construction is approved; retain earlier yellow blocks while
+    # centering the next search-procedure paragraph on manual refresh.
     reference_focus=next(block for block in renderer.blocks
-                         if block['id']=='methodology-pareto-search-reference-minimizers')
+                         if block['id']=='methodology-pareto-search-reference-computation')
     if reference_focus.get('reviewStatus') in ('pending','needs_changes'):
         initial_block=reference_focus['id']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
