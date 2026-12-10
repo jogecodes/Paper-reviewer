@@ -120,10 +120,12 @@ def build():
                 content='<'+tag+'>'+content+'</'+tag+'>'
             removed=side=='original' and proposal is not None and not proposal['proposedHtml'].strip()
             classes='paper-block '+side+(' removed' if removed else ' approved' if review_status=='accepted' else ' provisional' if review_status=='provisional' else ' changed' if review_status in ('pending','needs_changes') else '')
-            if block.get('reviewFlag')=='supervisor':classes+=' supervisor-review'
+            if block.get('reviewFlag')=='supervisor':
+                classes+=' supervisor-review'
+                if block.get('reviewScope')=='inline':classes+=' supervisor-inline'
             block_id=html.escape(block['id'],quote=True)
             reference_heading=' data-reference-heading="true"' if block['id']==data['bibliography']['heading'] else ''
-            review_note=(' data-review-label="Consultar: Pedro y Concha" title="'+html.escape(block.get('reviewQuestion',''),quote=True)+'"') if block.get('reviewFlag')=='supervisor' else ''
+            review_note=(' data-review-label="Consultar: PC" title="'+html.escape(block.get('reviewQuestion',''),quote=True)+'"') if block.get('reviewFlag')=='supervisor' else ''
             parts.append('<div id="'+side+'-'+block_id+'" data-block="'+block_id+'"'+reference_heading+review_note+' class="'+classes+'">'+content+'</div>')
         return ''.join(parts)
 
@@ -140,7 +142,7 @@ def build():
     page=page.replace('<link rel="stylesheet" href="styles.css">','<style>\n'+css+'\n</style>')
     page=re.sub(r'\s*<script src="(?:review-data|review-model|supervisor-nav|app)\.js" defer></script>','',page)
     supervisor_count=sum(block.get('reviewFlag')=='supervisor' for block in data['blocks'])
-    page=page.replace('Pedro y Concha: 0</button>','Pedro y Concha: '+str(supervisor_count)+'</button>')
+    page=page.replace('PC: 0</button>','PC: '+str(supervisor_count)+'</button>')
     for side in ('original','proposed'):
         page=page.replace('<article id="'+side+'-paper" class="paper"></article>',
                           '<article id="'+side+'-paper" class="paper">'+paper_html(side)+'</article>')

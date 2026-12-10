@@ -84,7 +84,8 @@
     el.className='paper-block '+side+(removed?' removed':status==='accepted'?' approved':status==='provisional'?' provisional':['pending','needs_changes'].includes(status)?' changed':'');el.innerHTML=content(b,side);
     if(b.reviewFlag==='supervisor') {
       el.classList.add('supervisor-review');
-      el.dataset.reviewLabel='Consultar: Pedro y Concha';el.title=b.reviewQuestion||'';
+      if(b.reviewScope==='inline')el.classList.add('supervisor-inline');
+      el.dataset.reviewLabel='Consultar: PC';el.title=b.reviewQuestion||'';
     }
     if(b.id===D.bibliography.heading)el.dataset.referenceHeading='true';
     return el;

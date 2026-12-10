@@ -4,7 +4,7 @@
     let lastId=null;
     function refresh() {
       const ids=[...proposedPane.querySelectorAll('.paper-block.supervisor-review')].map(el=>el.dataset.block);
-      button.textContent='Pedro y Concha: '+ids.length;
+      button.textContent='PC: '+ids.length;
       button.disabled=ids.length===0;
       button.title=ids.length?'Ir al siguiente punto para consultar con Pedro y Concha':'No hay puntos pendientes para consultar';
       button.setAttribute('aria-label',ids.length+' puntos para consultar con Pedro y Concha. Ir al siguiente.');

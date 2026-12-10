@@ -42,10 +42,14 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='methodology-pareto-search-scaling-safeguard'
+assert next_block['id']=='methodology-pareto-search-ties'
 assert next_block['reviewStatus']=='pending'
-assert next_block['reviewFlag']=='supervisor'
-assert 'Pedro y Concha' in next_block['reviewQuestion']
+flagged=blocks['methodology-pareto-search-selection-introduction']
+assert flagged['reviewFlag']=='supervisor' and flagged['reviewScope']=='inline'
+assert flagged['reviewStatus']=='accepted'
+assert 'Pedro y Concha' in flagged['reviewQuestion']
+assert blocks['methodology-pareto-search-selection']['reviewStatus']=='accepted'
+assert 'methodology-pareto-search-scaling-safeguard' not in blocks
 assert blocks['methodology-pareto-search-payoff-introduction']['reviewStatus']=='accepted'
 assert blocks['methodology-pareto-search-normalization']['reviewStatus']=='accepted'
 assert proposals_by_block['sections-3_methodology-060']['status']=='accepted'
@@ -189,12 +193,17 @@ class PreviewBlocks(HTMLParser):
             record=self.current;record['text']=' '.join(''.join(record['text']).split())
             self.blocks[record['id']]=record;self.order.append(record['id']);self.current=None
 preview=PreviewBlocks((HERE/'comparador.html').read_text())
-guard=preview.blocks['proposed-methodology-pareto-search-scaling-safeguard']
+guard=preview.blocks['proposed-methodology-pareto-search-selection-introduction']
 assert 'supervisor-review' in guard['class'].split()
-assert guard['data-review-label']=='Consultar: Pedro y Concha'
+assert {'approved','supervisor-inline'} <= set(guard['class'].split())
+assert guard['data-review-label']=='Consultar: PC'
 assert 'preliminary min–max scaling is retained' in guard['text']
-assert '<span class="legend-supervisor">Consultar tutores</span>' in (HERE/'comparador.html').read_text()
-assert 'Pedro y Concha: 1</button>' in (HERE/'comparador.html').read_text()
+assert flagged['proposedHtml'].count('<p>')==1
+excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',flagged['proposedHtml'],re.S)[1]
+assert excerpt=='If an objective has zero payoff range, its preliminary min–max scaling is retained.'
+assert 'For a nonzero payoff range' not in excerpt
+assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
+assert 'PC: 1</button>' in (HERE/'comparador.html').read_text()
 assert '<script src="supervisor-nav.js"' not in (HERE/'comparador.html').read_text()
 reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
 assert 'over 𝒟, so that the sums used to select the reference pairs combine comparable quantities.' in reference_text
@@ -294,11 +303,11 @@ const jumps=[];
 const button={textContent:'',disabled:false,attrs:{},setAttribute(k,v){this.attrs[k]=v;},addEventListener(name,fn){assert.equal(name,'click');onClick=fn;}};
 const pane={querySelectorAll(selector){assert.equal(selector,'.paper-block.supervisor-review');return flagged.map(id=>({dataset:{block:id}}));}};
 navigation.mount(button,pane,id=>jumps.push(id));
-assert.equal(button.textContent,'Pedro y Concha: 3');assert.equal(button.disabled,false);
+assert.equal(button.textContent,'PC: 3');assert.equal(button.disabled,false);
 for(let i=0;i<4;i++)onClick();
 assert.deepEqual(jumps,['first','second','third','first']);
 flagged=['third'];onClick();onClick();
-assert.deepEqual(jumps.slice(-2),['third','third']);assert.equal(button.textContent,'Pedro y Concha: 1');
+assert.deepEqual(jumps.slice(-2),['third','third']);assert.equal(button.textContent,'PC: 1');
 flagged=[];onClick();assert.equal(button.disabled,true);assert.equal(jumps.length,6);
 flagged=['new'];onClick();assert.equal(button.disabled,false);assert.equal(jumps.at(-1),'new');
 console.log('Supervisor navigation: count, order, wraparound, single item, changed flags and empty list passed');

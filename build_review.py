@@ -936,7 +936,7 @@ def build(paper):
     pareto_draft_blocks=pareto_draft.blocks
     if [block['kind'] for block in pareto_draft_blocks]!=[
             'heading','paragraph','paragraph','equation','paragraph','list','paragraph','paragraph',
-            'equation','paragraph','paragraph','equation','paragraph']:
+            'equation','paragraph','equation','paragraph']:
         raise ValueError('Expected equal-weight scalarization, payoff normalization and parameter selection')
     heading=renderer.blocks[pareto_position]
     proposals.append(dict(id='methodology-calibration-search-heading',blockId=heading['id'],
@@ -959,7 +959,6 @@ def build(paper):
             'methodology-pareto-search-reference-procedures',
             'methodology-pareto-search-payoff-introduction',
             'methodology-pareto-search-normalization',
-            'methodology-pareto-search-scaling-safeguard',
             'methodology-pareto-search-selection-introduction',
             'methodology-pareto-search-selection',
             'methodology-pareto-search-ties'))):
@@ -970,11 +969,17 @@ def build(paper):
                                   'methodology-pareto-search-reference-cases',
                                   'methodology-pareto-search-reference-procedures',
                                   'methodology-pareto-search-payoff-introduction',
-                                  'methodology-pareto-search-normalization') else 'pending'))
+                                  'methodology-pareto-search-normalization',
+                                  'methodology-pareto-search-selection-introduction',
+                                  'methodology-pareto-search-selection') else 'pending'))
         addition['id']=block_id
-        if block_id=='methodology-pareto-search-scaling-safeguard':
+        if block_id=='methodology-pareto-search-selection-introduction':
             addition['reviewFlag']='supervisor'
+            addition['reviewScope']='inline'
             addition['reviewQuestion']='Consultar con Pedro y Concha: validar la elección de conservar la escala min–max preliminar cuando el rango payoff es cero. El caso es posible; la regla es un fallback definido, no una elección única demostrada.'
+            excerpt=renderer.inline(block['latex'].split('. ',1)[0]+'.')
+            addition['html']=addition['html'].replace(excerpt,
+                '<span class="supervisor-excerpt" title="Consultar: PC">'+excerpt+'</span>',1)
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
     renderer.blocks[pareto_position]['reviewStatus']='accepted'
