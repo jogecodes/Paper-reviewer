@@ -138,7 +138,7 @@ assert standalone_module.TextContent(left).text==standalone_module.TextContent(r
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
 assert len(numbers)==54 and len(data['bibliography']['removed'])==31
-assert list(numbers.values())==list(range(1,54))
+assert list(numbers.values())==list(range(1,len(numbers)+1))
 first_appearance=[]
 for block in data['blocks']:
     if block['kind']=='reference':continue
