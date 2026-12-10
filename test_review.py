@@ -25,7 +25,6 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==104
 p=data['initialProposals'][0]
 pending_ids={
-    'methodology-pareto-search-001',
     'methodology-pareto-search-002',
     'methodology-search-space-upper-bound-003',
     'experimental-optimizer-eda-001',

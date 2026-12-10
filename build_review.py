@@ -939,9 +939,9 @@ def build(paper):
         proposals.append(dict(id='methodology-pareto-search-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
-                              reason=('Reorganización solicitada por Jorge del 2026-12-10: trasladar la construcción lexicográfica al siguiente párrafo y la mención/cita de EDA al párrafo de implementación al final del componente. Reabrir en amarillo el texto modificado, sin aplicar al manuscrito.' if number==1 else
+                              reason=('Aprobación explícita de Jorge del 2026-12-10: usar la apertura que introduce los cuatro pares de referencia para construir una payoff table for normalization y marcarla en verde. La construcción lexicográfica y EDA se explican después. No aplicar al manuscrito.' if number==1 else
                                       'Reorganización solicitada por Jorge del 2026-12-10: empezar The reference pairs are constructed lexicographically, explicar después el reescalado y la selección de referencias. Reabrir solo el párrafo modificado en amarillo; la ecuación no cambia y sigue verde. Fuentes del manuscrito intactas.'),
-                              status='pending',comment='',updatedAt=0))
+                              status='accepted' if number==1 else 'pending',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
             'methodology-pareto-search-reference-objective',
