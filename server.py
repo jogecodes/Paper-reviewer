@@ -80,7 +80,7 @@ def make_handler(directory):
                 for p in proposals:
                     b=blocks.get(p.get('blockId'))
                     if not b or p.get('originalHash')!=b['sourceHash'] or p['blockId'] in seen:raise ValueError('Block mismatch')
-                    if p.get('status') not in ('pending','accepted','rejected','needs_changes'):raise ValueError('Invalid decision')
+                    if p.get('status') not in ('pending','accepted','rejected','needs_changes','provisional'):raise ValueError('Invalid decision')
                     if not isinstance(p.get('proposedLatex'),str) or len(p['proposedLatex'])>50000 or not isinstance(p.get('reason'),str):raise ValueError('Invalid proposal text')
                     seen.add(p['blockId'])
                 if not isinstance(notes,dict) or any(k not in blocks or not isinstance(v,str) or len(v)>50000 for k,v in notes.items()):raise ValueError('Invalid notes')

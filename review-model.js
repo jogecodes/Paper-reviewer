@@ -4,7 +4,7 @@
   else root.ReviewModel = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const statuses = ['pending', 'accepted', 'rejected', 'needs_changes'];
+  const statuses = ['pending', 'accepted', 'rejected', 'needs_changes', 'provisional'];
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
   }

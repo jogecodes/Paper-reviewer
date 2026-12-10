@@ -25,13 +25,14 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==109
 p=data['initialProposals'][0]
 pending_ids={
-    'experimental-datasets-001',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
     'results-legacy-optimizer-001',
 }
 for proposal in data['initialProposals']:
-    assert proposal['status']==('pending' if proposal['id'] in pending_ids else 'accepted')
+    expected_status=('provisional' if proposal['id']=='experimental-datasets-001' else
+                     'pending' if proposal['id'] in pending_ids else 'accepted')
+    assert proposal['status']==expected_status
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
 proposals_by_block={proposal['blockId']:proposal for proposal in data['initialProposals']}
 proposed_sources='\n'.join(proposals_by_block.get(block['id'],{}).get('proposedLatex',block['latex'])
@@ -42,9 +43,9 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
 assert next_block['id']=='sections-4_experimental_setup-007'
-assert proposals_by_block[next_block['id']]['status']=='pending'
+assert proposals_by_block[next_block['id']]['status']=='provisional'
 for block in data['blocks']:
-    if block['id']=='sections-4_experimental_setup-001':break
+    if block['id']=='sections-4_experimental_setup-007':break
     assert proposals_by_block.get(block['id'],{}).get('status',block.get('reviewStatus')) not in ('pending','needs_changes')
 goals=[proposal for proposal in data['initialProposals'] if proposal['id'].startswith('experimental-goals-')]
 assert len(goals)==4
@@ -54,7 +55,7 @@ goals_text='\n'.join(proposal['proposedLatex'] for proposal in goals)
 assert 'Evaluation Goals' in goals_text and 'Calibration design.' in goals_text and 'Decision performance.' in goals_text
 assert 'payoff normalization' in goals_text
 datasets=proposals_by_block['sections-4_experimental_setup-007']
-assert datasets['status']=='pending'
+assert datasets['status']=='provisional'
 assert all(name in datasets['proposedLatex'] for name in ('UCR','WUSTL-IIoT-2021','ABB','Schneider','Siemens'))
 assert 'intrusion detection' in datasets['proposedLatex']
 assert not any(term in goals_text for term in ('Q1','Q2','Q3','Q4','CATS','reset'))
@@ -207,6 +208,8 @@ class PreviewBlocks(HTMLParser):
             record=self.current;record['text']=' '.join(''.join(record['text']).split())
             self.blocks[record['id']]=record;self.order.append(record['id']);self.current=None
 preview=PreviewBlocks((HERE/'comparador.html').read_text())
+for side in ('original','proposed'):
+    assert 'provisional' in preview.blocks[side+'-sections-4_experimental_setup-007']['class'].split()
 guard=preview.blocks['proposed-methodology-pareto-search-selection-introduction']
 assert 'supervisor-review' in guard['class'].split()
 assert {'approved','supervisor-inline'} <= set(guard['class'].split())

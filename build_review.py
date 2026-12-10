@@ -1005,8 +1005,8 @@ def build(paper):
     proposals.append(dict(id='experimental-datasets-001',blockId=datasets_opening['id'],
                           originalHash=datasets_opening['sourceHash'],proposedLatex=datasets_text,
                           proposedHtml='<p>'+renderer.inline(datasets_text)+'</p>',
-                          reason='Primera propuesta de apertura de Datasets and Preprocessing: UCR, WUSTL y el conjunto ICS multivendor acordados, combinando anomalías generales e intrusion detection. Sustituir los seis datasets y Q1–Q4 heredados. La tabla, las cifras, las fuentes específicas y los detalles de preparación se revisarán después, sin inventar una partición de desarrollo/confirmación retrospectiva ni fijar nuevos datasets. No aplicar al manuscrito.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Jorge solicita marcar esta apertura en lavanda como provisional, porque podrían añadirse más datasets. Conservar la propuesta actual UCR/WUSTL/ICS como inventario provisional, no lista definitiva. Todo lo amarillo anterior ya está aprobado en verde; conservar cyan PC, rojo de eliminaciones y otros pasajes provisionales. Tabla, cifras, fuentes y preparación se revisarán después. No aplicar al manuscrito.',
+                          status='provisional',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1159,7 +1159,7 @@ def build(paper):
     if goals_focus:
         initial_block=goals_focus['blockId']
     datasets_focus=next(proposal for proposal in proposals if proposal['id']=='experimental-datasets-001')
-    if not goals_focus and datasets_focus['status'] in ('pending','needs_changes'):
+    if not goals_focus and datasets_focus['status'] in ('pending','needs_changes','provisional'):
         initial_block=datasets_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
