@@ -7,10 +7,10 @@
 % deterministic numerical approximation, not a proof of global optimality.
 % Final EDA: EDAspy 1.1.4 UMDAc defaults, 40 x 125 = 5000 search evaluations,
 % plus 4 corner evaluations for scaling; anchor construction is separate.
-% Final EDA ties retain the first encountered pair (strict best-cost update).
-% Audit 2026-12-10: no distinct exact best-cost ties in 5,760 runs; all stored
-% picks reproduced. Middle-distinct belongs to grid/pool selection, not EDA.
-% This wording correction changes no picks or results; no tolerance was added.
+% Final ties use smallest physical kappa, then h, in every selector (2026-12-10).
+% Exact equality only, no tolerance; EDA fallback checked on constructed ties.
+% Main and M grid picks are unchanged; 588 ablation picks were reselected and
+% rescored. The middle-rule ablation is archived; the current run is in v3.
 % Study docs now live in /app/studies/wip/autocusum_v3/docs/.
 % Main study summaries now use lex anchors + final EDA, averaged over 5 seeds.
 % Some diagnostic artifacts retain grid picks; distinguish their provenance.
@@ -64,4 +64,4 @@ Here $(\kappa_j,h_j)$ denotes reference solution $j$. A zero range in the prelim
 (\kappa^*,h^*)\in\underset{(\kappa,h)\in\mathcal{D}}{\arg\min}\sum_{i=1}^{4}\widehat{J}_i(\kappa,h).
 \end{equation}
 
-We approximate this solution using an EDA implemented through EDAspy~\cite{edaspy_2024}; the reference pairs and normalization remain fixed throughout this final search. We select the evaluated pair with the lowest cost, retaining the first encountered in case of an exact tie.
+We approximate this solution using an EDA implemented through EDAspy~\cite{edaspy_2024}; the reference pairs and normalization remain fixed throughout this final search. We select the evaluated pair with the lowest cost; in case of an exact tie, we choose the pair with the smallest $\kappa$ and then the smallest $h$.
