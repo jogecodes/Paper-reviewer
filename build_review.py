@@ -967,8 +967,7 @@ def build(paper):
                                   'methodology-pareto-search-reference-objective',
                                   'methodology-pareto-search-reference-minimizers',
                                   'methodology-pareto-search-reference-cases',
-                                  'methodology-pareto-search-reference-procedures',
-                                  'methodology-pareto-search-payoff-introduction') else 'pending'))
+                                  'methodology-pareto-search-reference-procedures') else 'pending'))
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
