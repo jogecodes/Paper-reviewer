@@ -25,7 +25,7 @@
 
 Calibrating $(\kappa,h)$ requires reconciling four competing objectives. Evolutionary algorithms such as NSGA-II~\cite{nsga2_paper} can approximate the Pareto front by searching for nondominated solutions. Once this front has been obtained, a specific trade-off must still be chosen for deployment. AutoCUSUM makes this selection by minimizing an equally weighted sum of the normalized calibration objectives.
 
-Because these objectives have different scales, we normalize them using a payoff table. This table records all four objective values at four reference parameter pairs, each obtained by prioritizing a different objective. Each row corresponds to a reference solution and each column to an objective, showing how the reference solutions perform across all criteria. For each objective, its best observed value and its worst value among the reference solutions define the normalization range. Let $\mathcal{G}$ denote the set of evaluated candidate pairs $p=(\kappa,h)$, and let $J_d(p)$ denote the $d$-th component of the calibration objective vector.
+Because these objectives have different scales, we normalize them using a payoff table built from four reference solutions, each prioritizing a different objective. For each objective, its best observed value and its worst value among the reference solutions define the normalization range. Let $\mathcal{G}$ denote the set of evaluated candidate pairs $p=(\kappa,h)$, and let $J_d(p)$ denote the $d$-th component of the calibration objective vector.
 
 To obtain the reference solutions, each component is first shifted by its minimum over $\mathcal{G}$ and divided by its range over $\mathcal{G}$, yielding $F_d$ for $d=1,\ldots,4$. An anchor candidate $p_d$ for each objective is then selected by:
 
