@@ -1101,11 +1101,11 @@ def build(paper):
         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes'):
             initial_block=block['id']
             break
-    # Keep the requested reference-case list centered while reviewing its layout.
-    reference_cases=next(block for block in renderer.blocks
-                         if block['id']=='methodology-pareto-search-reference-cases')
-    if reference_cases.get('reviewStatus') in ('pending','needs_changes'):
-        initial_block=reference_cases['id']
+    # Keep the payoff-table explanation centered while Jorge reviews its wording.
+    payoff_focus=next(block for block in renderer.blocks
+                      if block['id']=='methodology-pareto-search-payoff-introduction')
+    if payoff_focus.get('reviewStatus') in ('pending','needs_changes'):
+        initial_block=payoff_focus['id']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
