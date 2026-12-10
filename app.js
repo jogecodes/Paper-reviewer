@@ -2,10 +2,11 @@
   'use strict';
   const D=window.REVIEW_DATA, M=window.ReviewModel, $=id=>document.getElementById(id);
   if(!D||!M) { $('original-paper').textContent='No se pudo cargar el manuscrito.'; return; }
+  window.ReadingPosition.restorePreferences(document);
   const proposals=new Map(D.initialProposals.map(p=>[p.blockId,p]));
   const progress=$('scroll-progress');
   const progressBar=$('scroll-progress-bar');
-  let syncing=false, frame,activePane=$('original-pane');
+  let syncing=false, frame,activePane=$('original-pane'),readingPosition;
   function updateProgress(pane=activePane) {
     const maximum=Math.max(0,pane.scrollHeight-pane.clientHeight);
     const percent=maximum?Math.round(Math.max(0,Math.min(1,pane.scrollTop/maximum))*100):0;
@@ -140,7 +141,7 @@
   for(const side of ['original','proposed']) {
     const pane=$(side+'-pane'),other=$(side==='original'?'proposed-pane':'original-pane');
     pane.addEventListener('scroll',()=>{
-      if(syncing)return;
+      if(syncing||readingPosition?.restoring)return;
       activePane=pane;
       updateProgress();
       if(!$('sync').checked)return;
@@ -171,6 +172,7 @@
   });
   window.addEventListener('resize',()=>updateProgress());
   document.addEventListener('load',()=>updateProgress(),true);
-  const initial=D.blocks.find(b=>b.id===location.hash.slice(1))?.id||D.initialBlock;
-  requestAnimationFrame(()=>focusBoth(initial));
+  readingPosition=window.ReadingPosition.mount({document,
+    panes:[$('original-pane'),$('proposed-pane')],focusBoth,initialBlock:D.initialBlock,
+    onRestore(pane){activePane=pane;updateProgress();}});
 })();

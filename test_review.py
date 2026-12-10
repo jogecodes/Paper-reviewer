@@ -346,12 +346,15 @@ flagged=['new'];onClick();assert.equal(button.disabled,false);assert.equal(jumps
 console.log('Supervisor navigation: count, order, wraparound, single item, changed flags and empty list passed');
 '''
 subprocess.run(['node','-e',js],cwd=HERE,check=True)
+subprocess.run(['node','test_reading_position.js'],cwd=HERE,check=True)
+assert (HERE/'reading-position.js').read_text() in (HERE/'comparador.html').read_text()
+assert '<script src="reading-position.js" defer></script>' in (HERE/'index.html').read_text()
 
 spec=importlib.util.spec_from_file_location('review_server',HERE/'server.py')
 server_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(server_module)
 with tempfile.TemporaryDirectory(prefix='autocusum_review_test_') as directory:
     directory=Path(directory)
-    for name in ('review-data.json','index.html','app.js','review-model.js','supervisor-nav.js','review-data.js','styles.css'):
+    for name in ('review-data.json','index.html','app.js','review-model.js','supervisor-nav.js','reading-position.js','review-data.js','styles.css'):
         shutil.copy2(HERE/name,directory/name)
     server=server_module.ThreadingHTTPServer(('127.0.0.1',0),server_module.make_handler(directory))
     thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

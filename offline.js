@@ -1,10 +1,11 @@
 (function () {
   'use strict';
   const $=id=>document.getElementById(id);
+  window.ReadingPosition.restorePreferences(document);
   const left=$('original-pane'),right=$('proposed-pane'),progress=$('scroll-progress');
   const progressBar=$('scroll-progress-bar');
   const blocks=new Map([left,right].map(pane=>[pane,[...pane.querySelectorAll('.paper-block')]]));
-  let updating=false,frame,activePane=left;
+  let updating=false,frame,activePane=left,readingPosition;
   function updateProgress(pane=activePane) {
     const maximum=Math.max(0,pane.scrollHeight-pane.clientHeight);
     const percent=maximum?Math.round(Math.max(0,Math.min(1,pane.scrollTop/maximum))*100):0;
@@ -62,7 +63,7 @@
   }
   for(const [source,target] of [[left,right],[right,left]]) {
     source.addEventListener('scroll',()=>{
-      if(updating)return;
+      if(updating||readingPosition?.restoring)return;
       activePane=source;
       updateProgress();
       if(!$('sync').checked)return;
@@ -83,9 +84,7 @@
   });
   window.addEventListener('resize',()=>updateProgress());
   document.addEventListener('load',()=>updateProgress(),true);
-  document.fonts.ready.then(()=>requestAnimationFrame(()=>{
-    const requested=location.hash.slice(1);
-    const id=$('original-'+requested)?requested:document.body.dataset.initialBlock;
-    focusBoth(id);
-  }));
+  readingPosition=window.ReadingPosition.mount({document,panes:[left,right],focusBoth,
+    initialBlock:document.body.dataset.initialBlock,
+    onRestore(pane){activePane=pane;updateProgress();}});
 })();
