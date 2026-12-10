@@ -759,6 +759,8 @@ def build(paper):
                               proposedLatex=text,proposedHtml=markup,
                               reason='Pasaje aprobado por Jorge en verde: comenzar el párrafo introductorio con The AutoCUSUM optimization procedure begins, después de un salto tras c_0(kappa)=0. Mantener el anuncio del espacio de búsqueda unido a la introducción del límite superior, sin duplicar ninguna oración. Definir kappa_max por el máximo de S y justificar directamente que es el menor reference value que anula toda la secuencia acumulada en calibración. Conservar ambas direcciones del argumento y excluir kappa >= kappa_max del espacio no degenerado. Restaurar por acuerdo con Jorge la interpretación informacional: usar explícitamente the Shannon entropy of the empirical distribution of accumulated values, concentrada en cero, y la ecuación breve H_emp[C(kappa_max)]=-1 log 1=0. Conservar la oración sobre larger values y distinguir este argumento discreto del proxy de entropía diferencial gaussiana que se revisará después. Interpretar el colapso sobre los datos de calibración, sin prometer detección futura ni denominarlo una cota universal de teoría de la información. Conservar la conclusión preferida This formally confirms… sobre la variabilidad de S. No modificar la fuente del manuscrito; mostrar el conjunto en verde en ambas columnas.',
                               status='accepted',comment='',updatedAt=0))
+        if number==3:
+            proposals[-1].update(status='pending',reason='Reabrir en amarillo tras la decisión de Jorge del 2026-12-10: las referencias lexicográficas requieren incluir el borde kappa_max y el punto (kappa_max,0). Excluir solo valores estrictamente mayores; conservar el argumento de colapso y su interpretación entrópica. El resto de Component 1 permanece aprobado y la fuente original intacta.')
     lower_bound_opening=renderer.blocks[search_space_position+9]
     if (lower_bound_opening['kind']!='paragraph'
             or not lower_bound_opening['latex'].startswith('The only information-destructive operation')):
@@ -918,25 +920,26 @@ def build(paper):
     pareto_draft.parse(pareto_source,(HERE/'methodology-pareto-search.tex').read_text())
     pareto_draft_blocks=pareto_draft.blocks
     if [block['kind'] for block in pareto_draft_blocks]!=[
-            'heading','paragraph','paragraph','equation','paragraph','paragraph',
+            'heading','paragraph','paragraph','equation','paragraph','paragraph','paragraph',
             'equation','paragraph','equation','paragraph']:
         raise ValueError('Expected equal-weight scalarization, payoff normalization and parameter selection')
     heading=renderer.blocks[pareto_position]
     proposals.append(dict(id='methodology-calibration-search-heading',blockId=heading['id'],
                           originalHash=heading['sourceHash'],proposedLatex=pareto_draft_blocks[0]['latex'],
                           proposedHtml=pareto_draft_blocks[0]['html'],
-                          reason='Jorge elige EDA para la implementación práctica: describir las cuatro búsquedas de referencia y la suma normalizada sin atribuirles la construcción explícita de un frente completo.',
+                          reason='Procedimiento final de Jorge del 2026-12-10: referencias lexicográficas deterministas y EDA solo para la suma final. No construir primero un frente ni atribuir las referencias a cuatro ejecuciones EDA.',
                           status='pending',comment='',updatedAt=0))
     for number,(block,replacement) in enumerate(zip(pareto_blocks,pareto_draft_blocks[1:3]),start=1):
         proposals.append(dict(id='methodology-pareto-search-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
-                              reason='Decisiones de Jorge: suma de pesos iguales con normalización por tabla de pagos; conservar la augmentación con epsilon=1e-6 respaldada por Miettinen y Mäkelä; EDA para la implementación práctica. Presentar primero la construcción de las referencias y recuperar su ecuación a petición de Jorge, usando J_i con tilde para el escalado preliminar. Justificar la magnitud mediante la cota 3 epsilon tras escalar a [0,1]; no afirmar estabilidad del resultado sin comprobarla. Mantener el mínimo global y el peor valor entre las referencias, no sustituirlos por normalización sobre un frente. Configuración de EDA y validación frente a rejilla pendientes del estudio. Todo Component 3 sigue amarillo, Component 2 aprobado y las fuentes del manuscrito intactas.',
+                              reason='Handover final de Jorge del 2026-12-10, POST HOC: referencias de dos niveles lexicográficos sin epsilon; restringir primero a minimizadores primarios exactos y minimizar después la suma de los otros objetivos escalados. Describir las dos búsquedas secundarias numéricas sin garantía global. Ideal cero; tabla de pagos sobre los valores preliminarmente escalados. EDAspy UMDAc solo para la suma final, 40 por 125 evaluaciones. Mantener los resultados reportados de rejilla hasta que Jorge decida regenerarlos. Todo Component 3 sigue amarillo y las fuentes del manuscrito intactas.',
                               status='pending',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
-            'methodology-pareto-search-augmentation',
-            'methodology-pareto-search-augmentation-rationale',
+            'methodology-pareto-search-reference-objective',
+            'methodology-pareto-search-reference-minimizers',
+            'methodology-pareto-search-reference-computation',
             'methodology-pareto-search-payoff-introduction',
             'methodology-pareto-search-normalization',
             'methodology-pareto-search-selection-introduction',
@@ -948,24 +951,31 @@ def build(paper):
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
     renderer.blocks[pareto_position]['reviewStatus']='pending'
-    # Remove superseded optimizer descriptions without inventing EDA settings or
-    # presenting the legacy result values as measurements of the new procedure.
+    # Jorge's final EDA settings and lex anchors remain pending paper proposals;
+    # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
             ('sections-4_experimental_setup-019','experimental-optimizer-eda-001'),
             ('sections-4_experimental_setup-020','experimental-optimizer-eda-002'),
             ('sections-5_results-005','results-legacy-optimizer-001')):
         block=next(item for item in renderer.blocks if item['id']==block_id)
         if proposal_id=='experimental-optimizer-eda-001':
-            replacement=(r'Practical calibration uses an estimation of distribution algorithm (EDA), implemented through EDAspy~\cite{edaspy_2024}. '
+            replacement=(r'Practical calibration constructs lexicographic reference pairs and then uses EDAspy 1.1.4 UMDAc~\cite{edaspy_2024} for the final normalized sum. '
+                         r'The two secondary searches over $\kappa$ use 33 initial points equally spaced on a logarithmic coordinate, followed by 10 refinement rounds around the best four points, halving the step each round. '
+                         r'The final EDA runs in $(u,r)\in[0,1]^2$, with $\kappa=\kappa_{\min}(\kappa_{\max}/\kappa_{\min})^u$ and $h=s\sinh(r\operatorname{asinh}(h_{\max}(\kappa)/s))$, where $s$ is the calibration-score mean. Samples outside the box are clipped to it, and the best point is tracked inside the cost function. '
                          r'The objective-component ablation uses an exhaustive reference grid with conditional decision-limit caps. '
-                         r'The practical optimizer is validated against grid solutions under the same objective vector, payoff normalization, and equally weighted sum. '
-                         r'\textbf{TODO:} finalize the EDA variant, evaluation budget, stopping rule, and random seeds before writing the final protocol.')
+                         r'Grid and deterministic one-dimensional searches provide numerical reference checks. The anchor and optimizer choices followed exploratory, post-hoc comparisons. '
+                         r'The 5,000 final-search evaluations exclude reference construction and four corner evaluations for preliminary scaling; the grid contains 5,041 slots and 4,971 distinct physical pairs. '
+                         r'\textbf{TODO:} reconcile final-search tie handling and regenerate reported tables only after Jorge approves replacing the grid results.')
         elif proposal_id=='experimental-optimizer-eda-002':
-            replacement=(r'\begin{table}[t]\centering\caption{Practical EDA configuration: pending final optimizer validation.}'
+            replacement=(r'\begin{table}[t]\centering\caption{Practical EDA configuration for the final compromise search. Reference construction is separate.}'
                          r'\label{tab:eda_params}\begin{tabular}{ll}\toprule '
-                         r'\textbf{Setting} & \textbf{Status} \\ \midrule '
-                         r'EDA variant & Pending \\ Evaluation budget & Pending \\ '
-                         r'Stopping rule & Pending \\ Random seeds & Pending \\ '
+                         r'\textbf{Setting} & \textbf{Value} \\ \midrule '
+                         r'Implementation & EDAspy 1.1.4 UMDAc \\ Population size & 40 \\ '
+                         r'Iterations & 125 \\ Final-search evaluations & 5,000 \\ '
+                         r'Standard-deviation floor & 0.5 \\ White-noise parameter & 0.5 \\ '
+                         r'Selected fraction & 0.5 \\ Inactivity limit & 125 iterations \\ '
+                         r'Boundary handling & Clip to $[0,1]^2$ \\ '
+                         r'Random seeds & $1000s+4$, $s=0,\ldots,4$ \\ '
                          r'\bottomrule\end{tabular}\end{table}')
         else:
             replacement=re.sub(r'\\caption\{.*?\}\s*\\label',
@@ -978,7 +988,7 @@ def build(paper):
         if len(replacement_renderer.blocks)!=1:raise ValueError('Expected one optimizer-transition block')
         proposals.append(dict(id=proposal_id,blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement,proposedHtml=replacement_renderer.blocks[0]['html'],
-                              reason='Retirada de referencias al optimizador anterior solicitada por Jorge el 2026-12-10. EDA seleccionado; configuración exacta aún abierta. Señalar TODO y resultados heredados sin atribuir las cifras antiguas a EDA. Cambio pendiente en amarillo; conservar el original.',
+                              reason='Handover final de Jorge del 2026-12-10: referencias lexicográficas sin coeficiente y una búsqueda final EDAspy 1.1.4 UMDAc con defaults, 40 por 125, semillas 1000s+4. Distinguir presupuestos y coste de referencias, declararlo post hoc y dejar la regeneración de cifras pendiente de Jorge. La auditoría detectó que el tracker EDA conserva el primer empate exacto frente al middle-distinct declarado; resolver antes de cifras finales. Mantener estos cambios en amarillo y conservar el original.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]

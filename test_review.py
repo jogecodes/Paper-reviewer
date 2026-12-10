@@ -28,6 +28,7 @@ pending_ids={
     'methodology-pareto-search-001',
     'methodology-pareto-search-002',
     'methodology-calibration-search-heading',
+    'methodology-search-space-upper-bound-003',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
     'results-legacy-optimizer-001',

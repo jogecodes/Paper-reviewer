@@ -1,21 +1,22 @@
 % Selector decision by Jorge, 2026-12-09: use the equal-weight sum of
 % payoff-normalized objectives, replacing payoff-normalized ideal distance.
-% Retain the anchors, normalization, conditional cap, recipe M and tie rule.
-% Only the aggregation changes from sum of squares to sum of normalized terms.
-% Jorge, 2026-12-10: use an EDA for practical calibration; its configuration
-% remains under evaluation. Retain the augmentation and its fixed coefficient.
-% The coefficient is a secondary reference-solution preference, not an alarm target.
-% Do not claim insensitivity to its size before an epsilon-sensitivity check.
-% Pending numerical check on normal data only: epsilon from 1e-4 to 1e-8;
-% compare reference pairs, payoff scales and final pairs, not detection labels.
-% A proposed finite-grid alternative is epsilon_i = delta_i / 6, where delta_i
-% is the gap from the primary minimum to its next distinct normalized value.
-% This preserves a strict primary minimum on that finite set; it is not the
-% evaluated method and supplies no global guarantee for a continuous EDA search.
+% Jorge's final procedure, 2026-12-10: coefficient-free two-level lexicographic
+% anchors, then one EDA final sum search. Supersedes the five EDA searches and
+% epsilon augmentation. This design decision is POST HOC.
+% Primary minimizer sets are known exactly; two secondary kappa scans use a
+% deterministic numerical approximation, not a proof of global optimality.
+% Final EDA: EDAspy 1.1.4 UMDAc defaults, 40 x 125 = 5000 search evaluations,
+% plus 4 corner evaluations for scaling; anchor construction is separate.
+% The intended final tie rule remains the middle distinct pair. AUDIT TODO:
+% events/optimizer_check.py eda.run currently updates only on v < best[0],
+% keeping the first exact tie. Align this with the declared rule before final
+% regeneration, or have Jorge explicitly approve and document that difference.
 % Study docs now live in /app/studies/wip/autocusum_v3/docs/.
-% Results and the objective ablation are being regenerated; do not insert the
-% supplied sum-selector numbers into the main tables before that set arrives.
-% Report the selector change as post hoc; earlier confirmation does not transfer.
+% Main tables still report the grid pick. Recipe M's grid picks do not change
+% under lex anchors; the new continuous procedure has different results.
+% Do not replace reported numbers without Jorge's decision to regenerate them.
+% The lex objective ablation was rerun separately; its current report is in v3.
+% Earlier confirmatory claims do not transfer to post-hoc method changes.
 % A positive weighted sum can reach only supported Pareto solutions; this is a
 % scalarization property, including on an exhaustively evaluated candidate grid.
 % Experimental-design agreement; planned protocol, not new results:
@@ -32,35 +33,35 @@
 % Freeze the method and protocol before any new confirmatory evaluation.
 \subsubsection*{\textbf{Component 3: Optimization and Selection}}
 
-Calibrating $(\kappa,h)$ requires reconciling four competing objectives. AutoCUSUM first obtains four reference parameter pairs, each prioritizing a different objective, to establish the normalization scales. It then minimizes an equally weighted sum of the normalized objectives to obtain a single parameter pair for deployment. An estimation of distribution algorithm (EDA)~\cite{eda_larranaga_lozano_2002} performs the four reference searches and the final compromise search.
+Calibrating $(\kappa,h)$ requires reconciling four competing objectives. AutoCUSUM first obtains four reference parameter pairs, each prioritizing a different objective, to establish the normalization scales. It then minimizes an equally weighted sum of the normalized objectives to obtain a single parameter pair for deployment. The reference pairs are constructed lexicographically, and an estimation of distribution algorithm (EDA)~\cite{eda_larranaga_lozano_2002} performs the final compromise search.
 
-Before the reference searches, the objectives are rescaled to $[0,1]$; we denote these rescaled values by $\widetilde{J}_i(\kappa,h)$. Each reference pair is obtained by approximately solving one of the following augmented problems over the search space defined in Component 1~\cite{miettinen_scalarizing_2002}:
+Before constructing the reference pairs, the objectives are rescaled to $[0,1]$ using their ranges over the search space defined in Component 1, denoted by $\mathcal{D}$. Write $\widetilde{J}_i$ for the rescaled value of objective $i$. For each objective, we first restrict the search to its exact minimizers and then minimize the sum of the remaining rescaled objectives within that set. This two-level lexicographic construction requires no augmentation coefficient~\cite{miettinen_scalarizing_2002}:
 
 \begin{equation}
-\label{eq:payoff_augmentation}
-\min_{\kappa,h}\left[\widetilde{J}_i(\kappa,h)+\varepsilon\sum_{j\neq i}\widetilde{J}_j(\kappa,h)\right],
-\qquad i=1,\ldots,4,\quad\varepsilon=10^{-6}.
+\label{eq:lexicographic_references}
+(\kappa_i,h_i)\in\underset{\substack{(\kappa,h)\in\mathcal{D}\\\widetilde{J}_i(\kappa,h)=0}}{\arg\min}
+\sum_{j\neq i}\widetilde{J}_j(\kappa,h),
+\qquad i=1,\ldots,4.
 \end{equation}
 
-The augmentation distinguishes equal or nearly equal minima using the remaining objectives. Since each rescaled objective lies in $[0,1]$, its total contribution is at most $3\varepsilon=3\times10^{-6}$. We keep this coefficient fixed across datasets. The augmentation is used only to construct the reference pairs; the final compromise search uses equal weights.
+The primary minimizer sets are known from the objective definitions. Minimizing $\kappa$ fixes $\kappa=\kappa_{\min}$; minimizing $J_{\max}$ gives $(\kappa_{\max},0)$; minimizing $h$ fixes $h=0$; and minimizing $J_{\mathrm{alarm}}$ fixes $h=h_{\max}(\kappa)$. Each rescaled objective therefore attains its minimum value of zero at its corresponding reference pair.
 
-The objective values at the four reference pairs form the payoff table used for final normalization. Let $\mathcal{G}$ denote the set of evaluated parameter pairs. For each objective, its best observed value across $\mathcal{G}$ and its worst value among the reference solutions define the normalization range:
+For $\kappa=\kappa_{\min}$, the secondary optimum over $h$ is found among zero and the observed CUSUM values, using one sort of the accumulated sequence. The two remaining secondary problems use deterministic one-dimensional scans over $\kappa$ with local refinement. These scans approximate the secondary minima without assuming unimodality or guaranteeing global optimality. Remaining ties between reference pairs are resolved by choosing the smallest $(\kappa,h)$ in lexicographic order.
+
+The objective values at the four reference pairs form the payoff table used for final normalization. Its componentwise best value is zero because every primary minimum is represented. For each objective, its worst value among the reference solutions defines the final scale:
 
 \begin{equation}
 \label{eq:payoff_normalization}
-\begin{aligned}
-a_i&=\min_{(\kappa,h)\in\mathcal{G}}J_i(\kappa,h),
-& b_i&=\max_{j=1,\ldots,4}J_i(\kappa_j,h_j),\\
-\widehat{J}_i(\kappa,h)&=\frac{J_i(\kappa,h)-a_i}{b_i-a_i},
-&&i=1,\ldots,4.
-\end{aligned}
+b_i=\max_{j=1,\ldots,4}\widetilde{J}_i(\kappa_j,h_j),
+\qquad\widehat{J}_i(\kappa,h)=\frac{\widetilde{J}_i(\kappa,h)}{b_i},
+\quad i=1,\ldots,4.
 \end{equation}
 
-Here $(\kappa_j,h_j)$ denotes reference solution $j$. If a payoff range is zero, the full observed range is used instead; a constant objective contributes zero. For a nonzero payoff range, the best observed value maps to 0 and the worst reference value to 1, although other candidates can exceed 1. The selected parameter pair minimizes the equally weighted sum~\cite{pareto_selection}:
+Here $(\kappa_j,h_j)$ denotes reference solution $j$. A zero range in the preliminary scaling or a zero $b_i$ is replaced by 1. For a nonzero payoff range, the best value maps to 0 and the worst reference value to 1, although other candidates can exceed 1. The final compromise search seeks a minimizer of the equally weighted sum~\cite{pareto_selection}:
 
 \begin{equation}
 \label{eq:equal_weight_selection}
-(\kappa^*,h^*)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\sum_{i=1}^{4}\widehat{J}_i(\kappa,h).
+(\kappa^*,h^*)\in\underset{(\kappa,h)\in\mathcal{D}}{\arg\min}\sum_{i=1}^{4}\widehat{J}_i(\kappa,h).
 \end{equation}
 
-The practical searches are implemented through EDAspy~\cite{edaspy_2024}. For exact ties among evaluated candidates in the final selection, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.
+We approximate this solution using an EDA implemented through EDAspy~\cite{edaspy_2024}; the reference pairs and normalization remain fixed throughout this final search. For exact ties among the best evaluated candidates, the final selection rule takes the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, choosing the upper middle when necessary.
