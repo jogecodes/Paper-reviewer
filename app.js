@@ -100,6 +100,7 @@
   }
   function blockTop(el,pane) {return el.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop;}
   function focusBoth(id) {
+    cancelAnimationFrame(frame);
     syncing=true;
     for(const side of ['original','proposed']) {
       const pane=$(side+'-pane'),el=$(side+'-'+id);
@@ -112,6 +113,7 @@
     updateProgress();
     requestAnimationFrame(()=>syncing=false);
   }
+  window.SupervisorNavigation.mount($('supervisor-next'),$('proposed-pane'),focusBoth);
   function align(source,target) {
     const y=source.scrollTop, blocks=[...source.querySelectorAll('.paper-block')];
     const reference=source.querySelector('[data-reference-heading]');

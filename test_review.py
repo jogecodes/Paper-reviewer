@@ -194,6 +194,8 @@ assert 'supervisor-review' in guard['class'].split()
 assert guard['data-review-label']=='Consultar: Pedro y Concha'
 assert 'preliminary min–max scaling is retained' in guard['text']
 assert '<span class="legend-supervisor">Consultar tutores</span>' in (HERE/'comparador.html').read_text()
+assert 'Pedro y Concha: 1</button>' in (HERE/'comparador.html').read_text()
+assert '<script src="supervisor-nav.js"' not in (HERE/'comparador.html').read_text()
 reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
 assert 'over 𝒟, so that the sums used to select the reference pairs combine comparable quantities.' in reference_text
 assert 'for each rescaled objective J\u0303_i' in reference_text
@@ -286,6 +288,20 @@ assert.throws(()=>model.validateImport(data,{...exp,proposals:[{...exp.proposals
 assert.throws(()=>model.validateImport(data,{...exp,notes:{missing:'comment'}}));
 assert(!model.editableHtml('<script>alert(1)</script>').includes('<script>'));
 console.log('JS model: diff, decisions, export/import, version guards and HTML escaping passed');
+const navigation=require('./supervisor-nav.js');
+let flagged=['first','second','third'],onClick;
+const jumps=[];
+const button={textContent:'',disabled:false,attrs:{},setAttribute(k,v){this.attrs[k]=v;},addEventListener(name,fn){assert.equal(name,'click');onClick=fn;}};
+const pane={querySelectorAll(selector){assert.equal(selector,'.paper-block.supervisor-review');return flagged.map(id=>({dataset:{block:id}}));}};
+navigation.mount(button,pane,id=>jumps.push(id));
+assert.equal(button.textContent,'Pedro y Concha: 3');assert.equal(button.disabled,false);
+for(let i=0;i<4;i++)onClick();
+assert.deepEqual(jumps,['first','second','third','first']);
+flagged=['third'];onClick();onClick();
+assert.deepEqual(jumps.slice(-2),['third','third']);assert.equal(button.textContent,'Pedro y Concha: 1');
+flagged=[];onClick();assert.equal(button.disabled,true);assert.equal(jumps.length,6);
+flagged=['new'];onClick();assert.equal(button.disabled,false);assert.equal(jumps.at(-1),'new');
+console.log('Supervisor navigation: count, order, wraparound, single item, changed flags and empty list passed');
 '''
 subprocess.run(['node','-e',js],cwd=HERE,check=True)
 
@@ -293,7 +309,7 @@ spec=importlib.util.spec_from_file_location('review_server',HERE/'server.py')
 server_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(server_module)
 with tempfile.TemporaryDirectory(prefix='autocusum_review_test_') as directory:
     directory=Path(directory)
-    for name in ('review-data.json','index.html','app.js','review-model.js','review-data.js','styles.css'):
+    for name in ('review-data.json','index.html','app.js','review-model.js','supervisor-nav.js','review-data.js','styles.css'):
         shutil.copy2(HERE/name,directory/name)
     server=server_module.ThreadingHTTPServer(('127.0.0.1',0),server_module.make_handler(directory))
     thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

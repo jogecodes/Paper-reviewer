@@ -138,14 +138,16 @@ def build():
     math_css=re.sub(r'src:([^;}]+)',embedded_font,math_css)
     page=page.replace('<link rel="stylesheet" href="vendor/katex/katex.min.css">','<style>\n'+math_css+'\n</style>')
     page=page.replace('<link rel="stylesheet" href="styles.css">','<style>\n'+css+'\n</style>')
-    page=re.sub(r'\s*<script src="(?:review-data|review-model|app)\.js" defer></script>','',page)
+    page=re.sub(r'\s*<script src="(?:review-data|review-model|supervisor-nav|app)\.js" defer></script>','',page)
+    supervisor_count=sum(block.get('reviewFlag')=='supervisor' for block in data['blocks'])
+    page=page.replace('Pedro y Concha: 0</button>','Pedro y Concha: '+str(supervisor_count)+'</button>')
     for side in ('original','proposed'):
         page=page.replace('<article id="'+side+'-paper" class="paper"></article>',
                           '<article id="'+side+'-paper" class="paper">'+paper_html(side)+'</article>')
     page=page.replace('<body','<body data-initial-block="'+html.escape(data['initialBlock'],quote=True)+'"',1)
     page=page.replace('<noscript>Activa JavaScript para ver los papers.</noscript>',
                       '<noscript><style>.controls{display:none}</style></noscript>')
-    script=(HERE/'offline.js').read_text()
+    script=(HERE/'supervisor-nav.js').read_text()+'\n'+(HERE/'offline.js').read_text()
     if '</script' in script.lower():raise ValueError('Unescaped script closing tag')
     page=page.replace('</body>','\n<script>\n'+script+'\n</script>\n</body>')
     revision=hashlib.sha256(page.encode()).hexdigest()[:8]

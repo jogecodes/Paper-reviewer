@@ -15,6 +15,21 @@
   function top(element,pane) {
     return element.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop;
   }
+  function focusBoth(id) {
+    cancelAnimationFrame(frame);
+    updating=true;
+    for(const [side,pane] of [['original',left],['proposed',right]]) {
+      const block=$(side+'-'+id);
+      if(block) {
+        const inset=Math.max(0,(pane.clientHeight-block.offsetHeight)/2);
+        const maximum=Math.max(0,pane.scrollHeight-pane.clientHeight);
+        pane.scrollTop=Math.max(0,Math.min(maximum,top(block,pane)-inset));
+      }
+    }
+    updateProgress();
+    requestAnimationFrame(()=>updating=false);
+  }
+  window.SupervisorNavigation.mount($('supervisor-next'),right,focusBoth);
   function align(source,target) {
     const list=blocks.get(source),y=source.scrollTop;
     // Each bibliography has its own order and length after citation cleanup.
@@ -71,16 +86,6 @@
   document.fonts.ready.then(()=>requestAnimationFrame(()=>{
     const requested=location.hash.slice(1);
     const id=$('original-'+requested)?requested:document.body.dataset.initialBlock;
-    updating=true;
-    for(const [side,pane] of [['original',left],['proposed',right]]) {
-      const block=$(side+'-'+id);
-      if(block) {
-        const inset=Math.max(0,(pane.clientHeight-block.offsetHeight)/2);
-        const maximum=Math.max(0,pane.scrollHeight-pane.clientHeight);
-        pane.scrollTop=Math.max(0,Math.min(maximum,top(block,pane)-inset));
-      }
-    }
-    updateProgress();
-    requestAnimationFrame(()=>updating=false);
+    focusBoth(id);
   }));
 })();

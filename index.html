@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="review-data.js" defer></script>
   <script src="review-model.js" defer></script>
+  <script src="supervisor-nav.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body data-server-no-reload>
@@ -21,6 +22,7 @@
       <progress id="scroll-progress-bar" class="scroll-progress-bar" value="0" max="100" aria-label="Progreso de lectura"></progress>
       <output id="scroll-progress" class="scroll-progress" aria-label="Porcentaje de desplazamiento">0%</output>
     </div>
+    <button type="button" id="supervisor-next" class="supervisor-next" disabled>Pedro y Concha: 0</button>
     <div class="review-legend" aria-label="Colores de revisión">
       <span class="legend-approved">Aprobado</span>
       <span class="legend-review">En revisión</span>
