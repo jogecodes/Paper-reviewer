@@ -58,12 +58,11 @@ The objective values at the four reference pairs form the payoff table used for 
 
 \begin{equation}
 \label{eq:payoff_normalization}
-b_i=\max_{j=1,\ldots,4}\widetilde{J}_i(\kappa_j,h_j),
-\qquad\widehat{J}_i(\kappa,h)=\frac{\widetilde{J}_i(\kappa,h)}{b_i},
+\widehat{J}_i(\kappa,h)=\frac{\widetilde{J}_i(\kappa,h)}{\displaystyle\max_{j=1,\ldots,4}\widetilde{J}_i(\kappa_j,h_j)},
 \quad i=1,\ldots,4.
 \end{equation}
 
-Here $(\kappa_j,h_j)$ denotes reference solution $j$. A zero range in the preliminary scaling or a zero $b_i$ is replaced by 1. For a nonzero payoff range, the best value maps to 0 and the worst reference value to 1, although other candidates can exceed 1. The final compromise search seeks a minimizer of the equally weighted sum~\cite{pareto_selection}:
+Here $(\kappa_j,h_j)$ denotes reference solution $j$. A zero denominator in either scaling step is replaced by 1. For a nonzero payoff range, the best value maps to 0 and the worst reference value to 1, although other candidates can exceed 1. The final compromise search seeks a minimizer of the equally weighted sum~\cite{pareto_selection}:
 
 \begin{equation}
 \label{eq:equal_weight_selection}
