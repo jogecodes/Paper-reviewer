@@ -949,8 +949,8 @@ def build(paper):
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
                               reason=('Redacción aprobada por Jorge del 2026-12-10: la apertura presenta los cuatro pares de referencia to establish the normalization scales y permanece verde. El término payoff table y su cita se introducen después, en la explicación de normalización final. La construcción lexicográfica y EDA se explican después. No aplicar al manuscrito.' if number==1 else
-                                      'Reorganización solicitada por Jorge del 2026-12-10: empezar The reference pairs are constructed lexicographically, explicar después el reescalado y la selección de referencias. Reabrir solo el párrafo modificado en amarillo; la ecuación no cambia y sigue verde. Fuentes del manuscrito intactas.'),
-                              status='accepted' if number==1 else 'pending',comment='',updatedAt=0))
+                                      'Aprobación explícita de Jorge del 2026-12-10: marcar en verde el párrafo de construcción lexicográfica, incluido el motivo del reescalado min–max preliminar para combinar cantidades comparables. Texto y fuentes del manuscrito intactos.'),
+                              status='accepted',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
             'methodology-pareto-search-reference-objective',
