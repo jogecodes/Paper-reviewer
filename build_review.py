@@ -967,7 +967,6 @@ def build(paper):
                                   'methodology-pareto-search-reference-objective',
                                   'methodology-pareto-search-reference-minimizers',
                                   'methodology-pareto-search-reference-cases',
-                                  'methodology-pareto-search-reference-procedures',
                                   'methodology-pareto-search-payoff-introduction',
                                   'methodology-pareto-search-normalization',
                                   'methodology-pareto-search-selection-introduction',
