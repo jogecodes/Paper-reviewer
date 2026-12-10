@@ -71,6 +71,9 @@ builder_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(bui
 assert builder_module.plain_math(r'\mathbf{x}_t\in\mathbb{R}^n')=='x_t∈ℝ^n'
 assert builder_module.plain_math(r's_t\in\mathbb{R}_+')=='s_t∈ℝ_+'
 assert builder_module.plain_math(r'\mathbb{I}')=='𝕀'
+assert builder_module.plain_math(r'\mathcal{D}')=='𝒟'
+assert builder_module.plain_math(r'\widetilde{J}_i')=='J\u0303_i'
+assert builder_module.plain_math(r'\widehat{J}_i')=='J\u0302_i'
 
 # A single newline before a display must not hide its introducing prose.
 # Cover bracket displays, equation environments, paragraph boundaries and offsets.
@@ -181,6 +184,10 @@ class PreviewBlocks(HTMLParser):
             record=self.current;record['text']=' '.join(''.join(record['text']).split())
             self.blocks[record['id']]=record;self.order.append(record['id']);self.current=None
 preview=PreviewBlocks((HERE/'comparador.html').read_text())
+reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
+assert 'denoted by 𝒟.' in reference_text
+assert 'Write J\u0303_i for the rescaled value' in reference_text
+assert 'widetilde' not in reference_text
 for block in data['blocks']:
     proposal=proposals_by_block.get(block['id'],{})
     expected=proposal.get('proposedHtml',block.get('proposedHtml',block['html']))

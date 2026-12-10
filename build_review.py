@@ -47,6 +47,9 @@ SYMBOLS = dict(kappa='κ', sigma='σ', mu='μ', delta='δ', alpha='α', lambda_=
                hfill='', mid='|', vert='|', lVert='‖', rVert='‖', underbrace='')
 SYMBOLS['lambda'] = SYMBOLS.pop('lambda_')
 SYMBOLS['in'] = SYMBOLS.pop('in_')
+SCRIPT_CAPITALS = str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                              '𝒜ℬ𝒞𝒟ℰℱ𝒢ℋℐ𝒥𝒦ℒℳ𝒩𝒪𝒫𝒬ℛ𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵')
+MATH_ACCENTS = {'tilde': '\u0303', 'hat': '\u0302', 'bar': '\u0304'}
 
 
 def plain_math(s):
@@ -56,7 +59,10 @@ def plain_math(s):
     for _ in range(5):
         s = re.sub(r'\\frac\{([^{}]*)\}\{([^{}]*)\}', r'(\1)/(\2)', s)
         s = re.sub(r'\\sqrt\{([^{}]*)\}', r'√(\1)', s)
-        s = re.sub(r'\\(?:text|mathrm|mathbf|mathcal|operatorname)\{([^{}]*)\}', r'\1', s)
+        s = re.sub(r'\\mathcal\{([^{}]*)\}', lambda m: m[1].translate(SCRIPT_CAPITALS), s)
+        s = re.sub(r'\\(?:wide)?(tilde|hat|bar)\{([^{}]*)\}',
+                   lambda m: plain_math(m[2]) + MATH_ACCENTS[m[1]], s)
+        s = re.sub(r'\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}', r'\1', s)
         s = re.sub(r'\\mathbb\{I\}', '𝕀', s)
         s = re.sub(r'\\mathbb\{R\}', 'ℝ', s)
     s = re.sub(r'\\([A-Za-z]+)', lambda m: SYMBOLS.get(m[1], m[1]), s)
