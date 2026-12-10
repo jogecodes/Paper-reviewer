@@ -187,7 +187,7 @@ class PreviewBlocks(HTMLParser):
             self.blocks[record['id']]=record;self.order.append(record['id']);self.current=None
 preview=PreviewBlocks((HERE/'comparador.html').read_text())
 reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
-assert 'over the search space 𝒟.' in reference_text
+assert 'over 𝒟, so that the sums used to select the reference pairs combine comparable quantities.' in reference_text
 assert 'for each rescaled objective J\u0303_i' in reference_text
 assert 'widetilde' not in reference_text
 for block in data['blocks']:
