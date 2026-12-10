@@ -766,7 +766,7 @@ def build(paper):
                               reason='Pasaje aprobado por Jorge en verde: comenzar el párrafo introductorio con The AutoCUSUM optimization procedure begins, después de un salto tras c_0(kappa)=0. Mantener el anuncio del espacio de búsqueda unido a la introducción del límite superior, sin duplicar ninguna oración. Definir kappa_max por el máximo de S y justificar directamente que es el menor reference value que anula toda la secuencia acumulada en calibración. Conservar ambas direcciones del argumento y excluir kappa >= kappa_max del espacio no degenerado. Restaurar por acuerdo con Jorge la interpretación informacional: usar explícitamente the Shannon entropy of the empirical distribution of accumulated values, concentrada en cero, y la ecuación breve H_emp[C(kappa_max)]=-1 log 1=0. Conservar la oración sobre larger values y distinguir este argumento discreto del proxy de entropía diferencial gaussiana que se revisará después. Interpretar el colapso sobre los datos de calibración, sin prometer detección futura ni denominarlo una cota universal de teoría de la información. Conservar la conclusión preferida This formally confirms… sobre la variabilidad de S. No modificar la fuente del manuscrito; mostrar el conjunto en verde en ambas columnas.',
                               status='accepted',comment='',updatedAt=0))
         if number==3:
-            proposals[-1].update(status='pending',reason='Reabrir en amarillo tras la decisión de Jorge del 2026-12-10: las referencias lexicográficas requieren incluir el borde kappa_max y el punto (kappa_max,0). Excluir solo valores estrictamente mayores; conservar el argumento de colapso y su interpretación entrópica. El resto de Component 1 permanece aprobado y la fuente original intacta.')
+            proposals[-1].update(status='accepted',reason='Aprobación explícita de Jorge del 2026-12-10 de los pasajes amarillos anteriores a Experimental Setup: conservar el borde kappa_max y el punto (kappa_max,0) para las referencias lexicográficas. Excluir solo valores estrictamente mayores; conservar el argumento de colapso y su interpretación entrópica. Manuscrito intacto.')
     lower_bound_opening=renderer.blocks[search_space_position+9]
     if (lower_bound_opening['kind']!='paragraph'
             or not lower_bound_opening['latex'].startswith('The only information-destructive operation')):
@@ -858,15 +858,15 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-decision-limit-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason=('Cambio solicitado por Jorge: introducir la notación D al final de Component 1, con We denote the resulting search space for (kappa,h) by D. Conservar el resto del cierre y la cota condicional; reabrir el párrafo modificado en amarillo para revisar la nueva definición. No modificar el manuscrito.' if number==3 else
+                              reason=('Aprobación explícita de Jorge del 2026-12-10 de los pasajes amarillos anteriores a Experimental Setup: conservar la notación D al final de Component 1, el cierre y la cota condicional. No modificar el manuscrito.' if number==3 else
                                       'Párrafo introductorio y ecuación aprobados explícitamente por Jorge en verde: conservar Each such choice of kappa, The logical lower bound is h_min=0 y definir h_max(kappa)=max_t c_t(kappa) sobre la calibración normal. Conservar la redacción y la cota condicional sin cambios; registrar la aprobación en ambas columnas, sin aplicar propuestas a las fuentes del manuscrito ni aprobar Component 2.'),
-                              status='pending' if number==3 else 'accepted',comment='',updatedAt=0))
+                              status='accepted',comment='',updatedAt=0))
     domain_equation=decision_limit_text[3]
     domain_source=(HERE/'methodology-search-space-decision-limit.tex').read_text()
     domain_line=domain_source[:domain_source.rfind(r'\begin{equation}')].count('\n')+1
     domain=renderer.add('equation',domain_equation,'../paper-review/methodology-search-space-decision-limit.tex',
                         domain_line,renderer.environment('equation',domain_equation),
-                        proposedOnly=True,reviewStatus='pending')
+                        proposedOnly=True,reviewStatus='accepted')
     domain['id']='methodology-search-space-domain'
     renderer.blocks.remove(domain)
     renderer.blocks.insert(renderer.blocks.index(decision_limit_blocks[-1])+1,domain)
@@ -963,14 +963,7 @@ def build(paper):
             'methodology-pareto-search-selection',
             'methodology-pareto-search-ties'))):
         addition=renderer.add(block['kind'],block['latex'],pareto_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus=('accepted' if block_id in (
-                                  'methodology-pareto-search-reference-objective',
-                                  'methodology-pareto-search-reference-minimizers',
-                                  'methodology-pareto-search-reference-cases',
-                                  'methodology-pareto-search-payoff-introduction',
-                                  'methodology-pareto-search-normalization',
-                                  'methodology-pareto-search-selection-introduction',
-                                  'methodology-pareto-search-selection') else 'pending'))
+                              proposedOnly=True,reviewStatus='accepted')
         addition['id']=block_id
         if block_id=='methodology-pareto-search-selection-introduction':
             addition['reviewFlag']='supervisor'
@@ -982,6 +975,23 @@ def build(paper):
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
     renderer.blocks[pareto_position]['reviewStatus']='accepted'
+    goals_source='../paper-review/experimental-goals.tex'
+    goals_draft=Renderer(paper)
+    goals_draft.citations=renderer.citations
+    goals_draft.refs=renderer.refs
+    goals_draft.parse(goals_source,(HERE/'experimental-goals.tex').read_text())
+    goals_blocks=[next(block for block in renderer.blocks
+                       if block['id']=='sections-4_experimental_setup-'+str(i).zfill(3))
+                  for i in range(2,6)]
+    if ([block['kind'] for block in goals_blocks]!=['heading','paragraph','list','paragraph']
+            or [block['kind'] for block in goals_draft.blocks]!=['heading','paragraph','list','paragraph']):
+        raise ValueError('Expected evaluation-goals heading, introduction, two analyses and closing paragraph')
+    for number,(block,replacement) in enumerate(zip(goals_blocks,goals_draft.blocks),start=1):
+        proposals.append(dict(id='experimental-goals-'+str(number).zfill(3),
+                              blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
+                              reason='Primera propuesta solicitada por Jorge: sustituir Q1–Q4 por dos análisis, calibration design y decision performance. Separar el valor de la acumulación temporal de la calidad de la calibración automática, incluir las ablaciones de objetivos y normalización, defaults y holdout, variación entre puntuadores y métricas operativas. Explicitar el carácter exploratorio post hoc. Ubicación del oráculo y roles finales de datasets siguen abiertos. Revisar párrafo a párrafo; no aplicar al manuscrito.',
+                              status='pending',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1128,6 +1138,9 @@ def build(paper):
                          if proposal['id']=='methodology-pareto-search-002')
     if reference_focus['status'] in ('pending','needs_changes'):
         initial_block=reference_focus['blockId']
+    goals_focus=next(proposal for proposal in proposals if proposal['id']=='experimental-goals-002')
+    if goals_focus['status'] in ('pending','needs_changes'):
+        initial_block=goals_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,

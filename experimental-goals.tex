@@ -1,0 +1,12 @@
+% First proposal for the revised evaluation narrative; pending Jorge's review.
+% Oracle inclusion/location and final dataset roles remain separate decisions.
+\subsection{Evaluation Goals}
+
+The evaluation examines both the operational value of temporal evidence accumulation and the quality of AutoCUSUM's automatic calibration. We organize the experiments into two complementary analyses:
+
+\begin{itemize}
+    \item \textbf{Calibration design.} Ablation studies assess the contribution of the objective terms and payoff normalization, comparing the proposed criterion with simpler and richer alternatives. These comparisons examine whether added complexity yields consistent improvements.
+    \item \textbf{Decision performance.} AutoCUSUM is compared with alternative decision rules under published defaults and label-informed holdout calibration. Within the CUSUM family, label-informed settings provide a reference for assessing how much detection performance is recovered through calibration from normal data alone.
+\end{itemize}
+
+Comparisons use the same score stream for each decision rule and cover multiple datasets and upstream scorers. We interpret incident detection and delay, coverage during the incident, and false-alarm burden together. The design ablations are exploratory and post hoc.
