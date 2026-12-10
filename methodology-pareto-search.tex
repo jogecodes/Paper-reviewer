@@ -23,9 +23,9 @@
 % Freeze the method and protocol before any new confirmatory evaluation.
 \subsubsection*{\textbf{Component 3: Pareto Search}}
 
-AutoCUSUM selects a single parameter pair $(\kappa,h)$ by minimizing the equally weighted sum of the four payoff-normalized calibration objectives.
+AutoCUSUM selects a single parameter pair $(\kappa,h)$ by minimizing an equally weighted sum of the four normalized calibration objectives. Because these objectives have different scales, we normalize them using a payoff table. Let $\mathcal{G}$ denote the set of evaluated candidate pairs $p=(\kappa,h)$, and let $J_d(p)$ denote the $d$-th component of the calibration objective vector. The payoff table records all four objective values at four reference solutions, each obtained by prioritizing a different objective.
 
-Let $\mathcal{G}$ denote the set of evaluated candidate parameter pairs. To compare objectives with different scales, we use payoff-table normalization. First, each component is shifted by its minimum over $\mathcal{G}$ and divided by its range over $\mathcal{G}$, yielding $F_d$ for $d=1,\ldots,4$. An anchor candidate $p_d$ for each objective is then selected by:
+To obtain the reference solutions, each component is first shifted by its minimum over $\mathcal{G}$ and divided by its range over $\mathcal{G}$, yielding $F_d$ for $d=1,\ldots,4$. An anchor candidate $p_d$ for each objective is then selected by:
 
 \begin{equation}
 \label{eq:payoff_anchors}
