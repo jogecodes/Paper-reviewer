@@ -940,7 +940,7 @@ def build(paper):
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
                               reason=('Aprobación explícita de Jorge del 2026-12-10: marcar en verde el párrafo Calibrating (kappa,h) requires reconciling four competing objectives, sin cambiar su redacción. La normalización y las referencias lexicográficas del siguiente párrafo siguen en amarillo; no aplicar al manuscrito.' if number==1 else
-                                      'Handover final de Jorge del 2026-12-10, POST HOC: referencias de dos niveles lexicográficos sin epsilon; restringir primero a minimizadores primarios exactos y minimizar después la suma de los otros objetivos escalados. Describir las dos búsquedas secundarias numéricas sin garantía global. Ideal cero; tabla de pagos sobre los valores preliminarmente escalados. EDAspy UMDAc solo para la suma final, 40 por 125 evaluaciones. Mantener los resultados reportados de rejilla hasta que Jorge decida regenerarlos. Este párrafo y los desarrollos siguientes siguen amarillos; el título y la apertura están aprobados. Fuentes del manuscrito intactas.'),
+                                      'Handover final de Jorge del 2026-12-10, POST HOC: referencias de dos niveles lexicográficos sin epsilon; restringir primero a minimizadores primarios exactos y minimizar después la suma de los otros objetivos escalados. Describir las dos búsquedas secundarias numéricas sin garantía global. Ideal cero; tabla de pagos sobre los valores preliminarmente escalados. EDAspy UMDAc solo para la suma final, 40 por 125 evaluaciones. Las tablas principales del estudio ya usan EDA; trasladar sus cifras al manuscrito solo tras la revisión correspondiente. Este párrafo y los desarrollos siguientes siguen amarillos; el título y la apertura están aprobados. Fuentes del manuscrito intactas.'),
                               status='accepted' if number==1 else 'pending',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
@@ -972,7 +972,7 @@ def build(paper):
                          r'The objective-component ablation uses an exhaustive reference grid with conditional decision-limit caps. '
                          r'Grid and deterministic one-dimensional searches provide numerical reference checks. The anchor and optimizer choices followed exploratory, post-hoc comparisons. '
                          r'The 5,000 final-search evaluations exclude reference construction and four corner evaluations for preliminary scaling; the grid contains 5,041 slots and 4,971 distinct physical pairs. '
-                         r'\textbf{TODO:} reconcile final-search tie handling and regenerate reported tables only after Jorge approves replacing the grid results.')
+                         r'\textbf{TODO:} synchronize manuscript tables with the regenerated EDA summaries through paragraph-level review, and identify diagnostic figures that still use grid picks.')
         elif proposal_id=='experimental-optimizer-eda-002':
             replacement=(r'\begin{table}[t]\centering\caption{Practical EDA configuration for the final compromise search. Reference construction is separate.}'
                          r'\label{tab:eda_params}\begin{tabular}{ll}\toprule '
@@ -995,7 +995,7 @@ def build(paper):
         if len(replacement_renderer.blocks)!=1:raise ValueError('Expected one optimizer-transition block')
         proposals.append(dict(id=proposal_id,blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement,proposedHtml=replacement_renderer.blocks[0]['html'],
-                              reason='Handover final de Jorge del 2026-12-10: referencias lexicográficas sin coeficiente y una búsqueda final EDAspy 1.1.4 UMDAc con defaults, 40 por 125, semillas 1000s+4. Distinguir presupuestos y coste de referencias, declararlo post hoc y dejar la regeneración de cifras pendiente de Jorge. La auditoría detectó que el tracker EDA conserva el primer empate exacto frente al middle-distinct declarado; resolver antes de cifras finales. Mantener estos cambios en amarillo y conservar el original.',
+                              reason='Handover final de Jorge del 2026-12-10: referencias lexicográficas sin coeficiente y una búsqueda final EDAspy 1.1.4 UMDAc con defaults, 40 por 125, semillas 1000s+4. Distinguir presupuestos y coste de referencias y declararlo post hoc. Las tablas principales del estudio ya se regeneraron; sincronizar el manuscrito mediante revisión, sin mezclar diagnósticos de rejilla. Auditoría final de empates cerrada: el EDA conserva el primero encontrado, sin empates exactos entre pares distintos en 5760 ejecuciones; middle-distinct solo corresponde a rejilla/pool. No cambian resultados. Mantener estos cambios en amarillo y conservar el original.',
                               status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
