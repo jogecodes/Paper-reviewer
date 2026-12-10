@@ -858,9 +858,9 @@ def build(paper):
         proposals.append(dict(id='methodology-search-space-decision-limit-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason=('Párrafo de cierre aprobado por Jorge en verde: usar We thus restrict the search y explicar que h=h_max(kappa) ya produce cero alarmas de calibración, mientras que límites mayores dejan las etiquetas de calibración sin cambios. Conservar la cota condicional por kappa y la regla estricta C>h. Esta aprobación afecta únicamente al párrafo de interpretación, sin aplicar la propuesta a las fuentes del manuscrito ni aprobar otros bloques.' if number==3 else
+                              reason=('Cambio solicitado por Jorge: introducir la notación D al final de Component 1, con We denote the resulting search space for (kappa,h) by D. Conservar el resto del cierre y la cota condicional; reabrir el párrafo modificado en amarillo para revisar la nueva definición. No modificar el manuscrito.' if number==3 else
                                       'Párrafo introductorio y ecuación aprobados explícitamente por Jorge en verde: conservar Each such choice of kappa, The logical lower bound is h_min=0 y definir h_max(kappa)=max_t c_t(kappa) sobre la calibración normal. Conservar la redacción y la cota condicional sin cambios; registrar la aprobación en ambas columnas, sin aplicar propuestas a las fuentes del manuscrito ni aprobar Component 2.'),
-                              status='accepted',comment='',updatedAt=0))
+                              status='pending' if number==3 else 'accepted',comment='',updatedAt=0))
     objective_position=next(i for i,block in enumerate(renderer.blocks)
                             if block['source']=='sections/3_methodology.tex'
                             and block['kind']=='heading' and 'Component 2:' in block['latex'])
@@ -1101,11 +1101,11 @@ def build(paper):
         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes'):
             initial_block=block['id']
             break
-    # Keep the payoff-table explanation centered while Jorge reviews its wording.
-    payoff_focus=next(block for block in renderer.blocks
-                      if block['id']=='methodology-pareto-search-payoff-introduction')
-    if payoff_focus.get('reviewStatus') in ('pending','needs_changes'):
-        initial_block=payoff_focus['id']
+    # Jorge has returned to the lexicographic-reference paragraph.
+    reference_focus=next(proposal for proposal in proposals
+                         if proposal['id']=='methodology-pareto-search-002')
+    if reference_focus['status'] in ('pending','needs_changes'):
+        initial_block=reference_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,

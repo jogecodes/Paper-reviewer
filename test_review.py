@@ -25,6 +25,7 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==104
 p=data['initialProposals'][0]
 pending_ids={
+    'methodology-search-space-decision-limit-003',
     'methodology-pareto-search-002',
     'methodology-search-space-upper-bound-003',
     'experimental-optimizer-eda-001',
@@ -42,8 +43,9 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['kind']=='paragraph' and next_block['id']=='methodology-pareto-search-payoff-introduction'
-assert next_block.get('proposedOnly') and next_block['reviewStatus']=='pending'
+assert next_block['id']=='sections-3_methodology-060'
+assert proposals_by_block[next_block['id']]['proposedHtml'].startswith('<p>')
+assert proposals_by_block[next_block['id']]['status']=='pending'
 assert blocks['methodology-pareto-search-reference-minimizers']['reviewStatus']=='pending'
 assert blocks['methodology-pareto-search-reference-objective']['reviewStatus']=='accepted'
 for b in blocks.values():
@@ -185,7 +187,7 @@ class PreviewBlocks(HTMLParser):
             self.blocks[record['id']]=record;self.order.append(record['id']);self.current=None
 preview=PreviewBlocks((HERE/'comparador.html').read_text())
 reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
-assert 'denoted by 𝒟.' in reference_text
+assert 'over the search space 𝒟.' in reference_text
 assert 'for each rescaled objective J\u0303_i' in reference_text
 assert 'widetilde' not in reference_text
 for block in data['blocks']:
