@@ -65,7 +65,8 @@ assert datasets_table['status']=='provisional'
 assert all(term in datasets_table['proposedLatex'] for term in (
     'UCR','WUSTL-IIoT-2021','ABB','Schneider','Siemens',
     'Main ablation analyses and comparative evaluation','intrusion-detection application',
-    '87 series','4 attack cases','53 attack cases',
+    ' & 87 & ',' & 4 & ',' & 53 & ',
+    'Counts refer to retained series or attack cases.',
     r'\cite{wu_keogh_ucr_2023}',r'\cite{zhou_ics_nad_2026}',r'\cite{wustl_dataset_2021}'))
 assert not any(term in datasets_table['proposedLatex'] for term in (
     'per-vendor analysis','Input variables','Normal calibration / evaluation cases','Pending verification','source citation pending'))
