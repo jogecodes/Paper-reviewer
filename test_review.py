@@ -25,7 +25,6 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==104
 p=data['initialProposals'][0]
 pending_ids={
-    'methodology-pareto-search-002',
     'methodology-search-space-upper-bound-003',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
@@ -45,6 +44,7 @@ next_block=blocks[data['initialBlock']]
 assert next_block['kind']=='paragraph' and next_block['id']=='methodology-pareto-search-reference-computation'
 assert next_block.get('proposedOnly') and next_block['reviewStatus']=='pending'
 assert blocks['methodology-pareto-search-reference-minimizers']['reviewStatus']=='accepted'
+assert blocks['methodology-pareto-search-reference-objective']['reviewStatus']=='accepted'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
     assert b['html'].strip()

@@ -939,9 +939,9 @@ def build(paper):
         proposals.append(dict(id='methodology-pareto-search-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
-                              reason=('Aprobación explícita de Jorge del 2026-12-10: marcar en verde el párrafo Calibrating (kappa,h) requires reconciling four competing objectives, sin cambiar su redacción. La normalización y las referencias lexicográficas del siguiente párrafo siguen en amarillo; no aplicar al manuscrito.' if number==1 else
-                                      'Handover final de Jorge del 2026-12-10, POST HOC: referencias de dos niveles lexicográficos sin epsilon; restringir primero a minimizadores primarios exactos y minimizar después la suma de los otros objetivos escalados. Describir las dos búsquedas secundarias numéricas sin garantía global. Ideal cero; tabla de pagos sobre los valores preliminarmente escalados. EDAspy UMDAc solo para la suma final, 40 por 125 evaluaciones. Las tablas principales del estudio ya usan EDA; trasladar sus cifras al manuscrito solo tras la revisión correspondiente. Este párrafo y los desarrollos siguientes siguen amarillos; el título y la apertura están aprobados. Fuentes del manuscrito intactas.'),
-                              status='accepted' if number==1 else 'pending',comment='',updatedAt=0))
+                              reason=('Aprobación explícita de Jorge del 2026-12-10: marcar en verde el párrafo Calibrating (kappa,h) requires reconciling four competing objectives, sin cambiar su redacción; no aplicar al manuscrito.' if number==1 else
+                                      'Aprobación explícita de Jorge del 2026-12-10: marcar en verde el párrafo Before constructing the reference pairs sobre el reescalado preliminar y las referencias lexicográficas, junto con su ecuación. Conservar la redacción y las fuentes del manuscrito intactas. El procedimiento numérico posterior sigue en revisión.'),
+                              status='accepted',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
             'methodology-pareto-search-reference-objective',
@@ -953,7 +953,9 @@ def build(paper):
             'methodology-pareto-search-selection',
             'methodology-pareto-search-ties'))):
         addition=renderer.add(block['kind'],block['latex'],pareto_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus=('accepted' if block_id=='methodology-pareto-search-reference-minimizers' else 'pending'))
+                              proposedOnly=True,reviewStatus=('accepted' if block_id in (
+                                  'methodology-pareto-search-reference-objective',
+                                  'methodology-pareto-search-reference-minimizers') else 'pending'))
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
