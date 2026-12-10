@@ -62,8 +62,11 @@ datasets_table=proposals_by_block['sections-4_experimental_setup-008']
 assert datasets_table['status']=='provisional'
 assert all(term in datasets_table['proposedLatex'] for term in (
     'UCR','WUSTL-IIoT-2021','ABB','Schneider','Siemens',
-    'Main ablation analyses and comparative evaluation','per-vendor analysis',
-    'Pending verification',r'\cite{wustlarticle}'))
+    'Main ablation analyses and comparative evaluation','intrusion-detection application',
+    '87 series','4 attack cases','53 attack cases',
+    r'\cite{wu_keogh_ucr_2023}',r'\cite{zhou_ics_nad_2026}',r'\cite{wustl_dataset_2021}'))
+assert not any(term in datasets_table['proposedLatex'] for term in (
+    'per-vendor analysis','Input variables','Normal calibration / evaluation cases','Pending verification','source citation pending'))
 assert 'MSL' not in datasets_table['proposedLatex']
 assert 'MSL' in blocks[datasets_table['blockId']]['latex']
 assert not any(term in goals_text for term in ('Q1','Q2','Q3','Q4','CATS','reset'))
@@ -85,7 +88,7 @@ for b in blocks.values():
 assert sum(b['kind']=='table' for b in blocks.values())==10
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
-assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==8
+assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==11
 
 # The proposed optimizer is an EDA; retain superseded descriptions only in the
 # original column and identify old numerical results as legacy data.
@@ -169,7 +172,7 @@ assert standalone_module.TextContent(left).text==standalone_module.TextContent(r
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
-assert len(numbers)==54 and len(data['bibliography']['removed'])==31
+assert len(numbers)==57 and len(data['bibliography']['removed'])==31
 assert list(numbers.values())==list(range(1,len(numbers)+1))
 first_appearance=[]
 for block in data['blocks']:

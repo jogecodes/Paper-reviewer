@@ -1024,7 +1024,7 @@ def build(paper):
     proposals.append(dict(id='experimental-datasets-table-001',blockId=datasets_table['id'],
                           originalHash=datasets_table['sourceHash'],
                           proposedLatex=table_replacement['latex'],proposedHtml=table_replacement['html'],
-                          reason='Jorge solicita ver en el visor la propuesta de reutilizar la Tabla III con UCR/WUSTL/ICS, características, referencias y funciones experimentales. Propuesta provisional: UCR para ablaciones principales y comparación, WUSTL/ICS para comparación y aplicación; ICS con desglose por fabricante. No afirmar separación retrospectiva de desarrollo y confirmación intacta. Mantener cifras, dimensiones y citas no verificadas como pendientes. Original conservado sin aprobar; lavanda solo en la propuesta. No aplicar al manuscrito.',
+                          reason='Jorge solicita completar fuentes de UCR e ICS y simplificar la tabla. Referencias verificadas: Wu/Keogh TKDE 2023 para UCR; Zhou et al. Scientific Data 2026 para ICS-NAD, cuyo identificador ScienceDB coincide con el origen local; página oficial de WUSTL-IIoT-2021 para la cita del release, distinta del artículo del testbed de 2019. Casos retenidos verificados en ci_all.csv y splits: 87 series UCR, 4 casos WUSTL, 53 casos ICS (15+19+19), sin multiplicar por inicios. Retirar columna de variables; reservar longitudes de calibración para preparación/splits. Retirar per-vendor analysis de la función ICS y usar Comparative evaluation; intrusion-detection application. Provisional lavanda solo en propuesta, original sin aprobar. No afirmar holdouts retrospectivamente intactos ni aplicar al manuscrito.',
                           status='provisional',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
@@ -1105,6 +1105,19 @@ def build(paper):
                  '<a href="https://doi.org/10.1109/JPROC.2021.3052449">doi: 10.1109/JPROC.2021.3052449</a>.</p>',
                  proposedOnly=True,referenceKey='ruff_review_2021')
     for key,description in (
+        ('wu_keogh_ucr_2023',
+         'R. Wu and E. Keogh, “Current Time Series Anomaly Detection Benchmarks are Flawed and are Creating the Illusion of Progress,” '
+         '<em>IEEE Transactions on Knowledge and Data Engineering</em>, vol. 35, no. 3, pp. 2421–2429, 2023. '
+         '<a href="https://doi.org/10.1109/TKDE.2021.3112126">doi: 10.1109/TKDE.2021.3112126</a>.'),
+        ('wustl_dataset_2021',
+         'M. Zolanvari, M. A. Teixeira, L. Gupta, K. M. Khan, and R. Jain, '
+         '“WUSTL-IIoT-2021 Dataset for IIoT Cybersecurity Research,” Washington University in St. Louis, October 2021. '
+         '<a href="https://www.cse.wustl.edu/~jain/iiot2/">Official dataset release</a>.'),
+        ('zhou_ics_nad_2026',
+         'X. Zhou et al., “A dataset collected in real-world industrial control systems for network attack detection,” '
+         '<em>Scientific Data</em>, vol. 13, Art. no. 399, 2026. '
+         '<a href="https://doi.org/10.1038/s41597-026-06738-x">doi: 10.1038/s41597-026-06738-x</a>. '
+         '<a href="https://doi.org/10.57760/sciencedb.25938">Dataset release</a>.'),
         ('deb_payoff_2008',
          'K. Deb, K. Miettinen, and S. Chaudhuri, '
          '“Estimating Nadir Objective Vector: Hybrid of Evolutionary and Local Search,” '
@@ -1125,7 +1138,7 @@ def build(paper):
          '<em>Neurocomputing</em>, vol. 598, Art. no. 128043, 2024. '
          '<a href="https://doi.org/10.1016/j.neucom.2024.128043">doi: 10.1016/j.neucom.2024.128043</a>.')):
         entry=re.search(r'(?ms)^@\w+\{'+re.escape(key)+r',.*?^\}',general_references)
-        if not entry:raise ValueError('Missing optimization bibliography entry: '+key)
+        if not entry:raise ValueError('Missing proposed bibliography entry: '+key)
         number=renderer.citations[key]
         renderer.add('reference',entry[0],'../paper-review/proposed-references.bib',
                      general_references[:entry.start()].count('\n')+1,

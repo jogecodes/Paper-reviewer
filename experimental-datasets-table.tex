@@ -1,17 +1,18 @@
-% Provisional presentation proposal. Verify retained samples, input dimensions,
-% calibration sizes and UCR/ICS source references before filling numerical cells.
+% Provisional presentation proposal. Sources verified against original releases.
+% Retained case counts: autocusum_v3/results/ci_all.csv (87 / 4 / 53),
+% cross-checked against built split.json files for WUSTL and ICS (15+19+19).
 % Roles describe the proposed presentation, not an untouched holdout split.
 \begin{table*}[!t]
 \centering
-\caption{Datasets and proposed experimental roles. Sample sizes, input dimensions, and missing source references remain to be verified.}
+\caption{Datasets, evaluated cases, and proposed experimental roles. Counts refer to retained series or attack cases, before repetition from multiple starting points.}
 \label{tab:datasets}
-\begin{tabularx}{\textwidth}{l X X X X}
+\begin{tabularx}{\textwidth}{l X l X}
 \toprule
-\textbf{Dataset / reference} & \textbf{Domain / signal} & \textbf{Input variables} & \textbf{Normal calibration / evaluation cases} & \textbf{Experimental role} \\
+\textbf{Dataset / reference} & \textbf{Domain / signal} & \textbf{Evaluated cases} & \textbf{Experimental role} \\
 \midrule
-UCR (source citation pending) & General time-series anomaly detection & Pending verification & Pending verification & Main ablation analyses and comparative evaluation \\
-WUSTL-IIoT-2021~\cite{wustlarticle} & IIoT network flows (intrusions) & Pending verification & Pending verification & Comparative evaluation; intrusion-detection application \\
-Multivendor ICS (source citation pending) & Industrial control systems: ABB, Schneider, and Siemens & Pending verification & Pending verification & Comparative evaluation and per-vendor analysis \\
+UCR~\cite{wu_keogh_ucr_2023} & Univariate time series from multiple domains & 87 series & Main ablation analyses and comparative evaluation \\
+WUSTL-IIoT-2021~\cite{wustl_dataset_2021} & IIoT network flows (intrusions) & 4 attack cases & Comparative evaluation; intrusion-detection application \\
+ICS-NAD~\cite{zhou_ics_nad_2026} & ICS network packets: ABB, Schneider, and Siemens & 53 attack cases & Comparative evaluation; intrusion-detection application \\
 \bottomrule
 \end{tabularx}
 \end{table*}
