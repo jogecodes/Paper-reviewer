@@ -963,8 +963,12 @@ def build(paper):
             'methodology-pareto-search-selection',
             'methodology-pareto-search-ties'))):
         addition=renderer.add(block['kind'],block['latex'],pareto_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus=('accepted' if block_id==
-                                  'methodology-pareto-search-reference-objective' else 'pending'))
+                              proposedOnly=True,reviewStatus=('accepted' if block_id in (
+                                  'methodology-pareto-search-reference-objective',
+                                  'methodology-pareto-search-reference-minimizers',
+                                  'methodology-pareto-search-reference-cases',
+                                  'methodology-pareto-search-reference-procedures',
+                                  'methodology-pareto-search-payoff-introduction') else 'pending'))
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)

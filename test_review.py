@@ -46,7 +46,7 @@ next_block=blocks[data['initialBlock']]
 assert next_block['id']=='sections-3_methodology-060'
 assert proposals_by_block[next_block['id']]['proposedHtml'].startswith('<p>')
 assert proposals_by_block[next_block['id']]['status']=='pending'
-assert blocks['methodology-pareto-search-reference-minimizers']['reviewStatus']=='pending'
+assert blocks['methodology-pareto-search-reference-minimizers']['reviewStatus']=='accepted'
 assert blocks['methodology-pareto-search-reference-objective']['reviewStatus']=='accepted'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
