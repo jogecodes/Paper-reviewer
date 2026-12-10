@@ -7,11 +7,29 @@ import html
 from html.parser import HTMLParser
 import json
 import mimetypes
+import os
 from pathlib import Path
 import re
+import tempfile
 from itertools import zip_longest
 
 HERE=Path(__file__).resolve().parent
+
+
+def publish_html(destination, page):
+    """Publish a complete file in one rename, so refreshes never read a partial write."""
+    temporary=None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=destination.parent,
+                                         prefix='.comparador-',suffix='.tmp',delete=False) as handle:
+            temporary=Path(handle.name)
+            handle.write(page)
+            handle.flush()
+            os.fsync(handle.fileno())
+        temporary.chmod(destination.stat().st_mode & 0o777 if destination.exists() else 0o644)
+        temporary.replace(destination)
+    finally:
+        if temporary is not None:temporary.unlink(missing_ok=True)
 
 
 class TextContent(HTMLParser):
@@ -157,7 +175,7 @@ def build():
     page=page.replace('</title>',' · '+revision+'</title>',1)
     destination=HERE/'comparador.html'
     # Update one standalone file rather than accumulating revision snapshots.
-    destination.write_text(page)
+    publish_html(destination,page)
     print('Standalone HTML:',destination,'('+str(destination.stat().st_size)+' bytes)')
 
 

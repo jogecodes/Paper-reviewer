@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Optional local server: saves review decisions, never edits LaTeX files."""
 import argparse
+import gzip
 import hashlib
 from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -28,9 +29,24 @@ def make_preview_handler(directory):
             except OSError:
                 self.send_error(404,'Build comparador.html before opening the preview');return
             self.send_response(200)
+            digest=hashlib.sha256(body).hexdigest()
+            # Keep the standalone HTML self-contained, but send fewer bytes
+            # through remote-editor tunnels when the browser accepts gzip.
+            accepts_gzip=False
+            for item in self.headers.get('Accept-Encoding','').lower().split(','):
+                encoding,*params=item.strip().split(';')
+                if encoding!='gzip':continue
+                try:
+                    quality=next((float(p.strip()[2:]) for p in params if p.strip().startswith('q=')),1.0)
+                except ValueError:quality=0
+                accepts_gzip=quality>0
+            if accepts_gzip:
+                body=gzip.compress(body,compresslevel=5,mtime=0)
+                self.send_header('Content-Encoding','gzip')
+            self.send_header('Vary','Accept-Encoding')
             self.send_header('Content-Type','text/html; charset=utf-8')
             self.send_header('Content-Length',str(len(body)))
-            self.send_header('X-Paper-Review-SHA256',hashlib.sha256(body).hexdigest())
+            self.send_header('X-Paper-Review-SHA256',digest)
             self.end_headers()
             if not head:self.wfile.write(body)
 

@@ -1,0 +1,75 @@
+// Optional real-browser regression: PLAYWRIGHT_MODULE may point to a local
+// Playwright installation. Set its browser/runtime paths in the environment.
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const data=JSON.parse(fs.readFileSync(__dirname+'/review-data.json','utf8'));
+const url=process.env.PREVIEW_URL||'http://127.0.0.1:3000/papers/paper-review/comparador.html?vscode-livepreview=true';
+(async()=>{
+  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  try {
+    const page=await browser.newPage({viewport:{width:1440,height:1000}});
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    async function settled() {
+      await page.evaluate(async()=>{
+        await document.fonts.ready;
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      });
+    }
+    async function complete(response) {
+      assert.equal(response.status(),200);
+      assert.equal(response.headers()['content-encoding'],'gzip');
+      await settled();
+      const state=await page.evaluate(()=>['original','proposed'].map(side=>{
+        const pane=document.getElementById(side+'-pane');
+        return {count:pane.querySelectorAll('.paper-block').length,
+          setup:!!pane.querySelector('[data-block="sections-4_experimental_setup-001"]'),
+          results:!!pane.querySelector('[data-block="sections-5_results-001"]'),
+          references:!!pane.querySelector('[data-reference-heading]'),
+          top:pane.scrollTop};
+      }));
+      for(const pane of state) {
+        assert.equal(pane.count,data.blocks.length);
+        assert(pane.setup&&pane.results&&pane.references,'both documents must continue beyond Methodology');
+      }
+      assert.deepEqual(errors,[]);
+      return state;
+    }
+    await complete(await page.goto(url,{waitUntil:'load'}));
+    await page.locator('#sync').uncheck();
+    await page.evaluate(()=>{
+      document.getElementById('original-sections-2_related_work-001').scrollIntoView();
+      document.getElementById('proposed-sections-4_experimental_setup-008').scrollIntoView();
+    });
+    await settled();
+    let positions=await page.evaluate(()=>['original-pane','proposed-pane'].map(id=>document.getElementById(id).scrollTop));
+    for(let i=0;i<8;i++) {
+      const state=await complete(await page.reload({waitUntil:'load'}));
+      for(let side=0;side<2;side++)assert(Math.abs(state[side].top-positions[side])<2,'refresh must preserve each reading position');
+      assert.equal(await page.locator('#sync').isChecked(),false);
+    }
+    // Exercise a slower tunnel and verify that the end of the proposed paper
+    // is reachable, not merely present in a partially rendered DOM.
+    const session=await page.context().newCDPSession(page);
+    await session.send('Network.enable');
+    await session.send('Network.emulateNetworkConditions',{
+      offline:false,latency:80,downloadThroughput:1024*1024,uploadThroughput:1024*1024
+    });
+    await complete(await page.reload({waitUntil:'load'}));
+    await page.evaluate(()=>{
+      const pane=document.getElementById('proposed-pane');pane.scrollTop=pane.scrollHeight;
+    });
+    await settled();
+    const end=await page.evaluate(()=>{
+      const pane=document.getElementById('proposed-pane');
+      const blocks=[...pane.querySelectorAll('.paper-block')].filter(block=>block.offsetHeight>0);
+      const last=blocks.at(-1),box=last.getBoundingClientRect(),viewport=pane.getBoundingClientRect();
+      return {atBottom:pane.scrollHeight-pane.clientHeight-pane.scrollTop<2,
+        lastVisible:box.top<viewport.bottom&&box.bottom>viewport.top};
+    });
+    assert(end.atBottom&&end.lastVisible);
+    assert.deepEqual(errors,[]);
+    console.log('Chromium: complete columns on 10 loads, independent scroll restoration, gzip, slow transfer and document end passed');
+  } finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

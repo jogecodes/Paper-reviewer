@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Behavior checks for the review model and local persistence, without paper edits."""
 import hashlib
+import gzip
+from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import json
 import re
@@ -405,9 +407,40 @@ with tempfile.TemporaryDirectory(prefix='autocusum_preview_test_') as directory:
             assert response.headers['X-Paper-Review-SHA256']==hashlib.sha256(standalone.read_bytes()).hexdigest()
         with urllib.request.urlopen(urllib.request.Request(base+preview,method='HEAD')) as response:
             assert response.read()==b'' and int(response.headers['Content-Length'])==standalone.stat().st_size
+        with urllib.request.urlopen(urllib.request.Request(base+preview,headers={'Accept-Encoding':'br, gzip'})) as response:
+            encoded=response.read()
+            assert response.headers['Content-Encoding']=='gzip'
+            assert response.headers['Vary']=='Accept-Encoding'
+            assert int(response.headers['Content-Length'])==len(encoded)
+            assert gzip.decompress(encoded)==standalone.read_bytes()
+        with urllib.request.urlopen(urllib.request.Request(base+preview,headers={'Accept-Encoding':'gzip;q=0'})) as response:
+            assert 'Content-Encoding' not in response.headers
+            assert response.read()==standalone.read_bytes()
+        # A reader refreshing during publication must receive either complete
+        # revision, never an empty file or a cut-off proposed column.
+        versions=['<html><body>'+letter*1_000_000+'</body></html>' for letter in ('A','B')]
+        allowed={version.encode() for version in versions}
+        standalone_module.publish_html(standalone,versions[0])
+        start=threading.Event()
+        def publish_versions():
+            start.wait()
+            for number in range(12):standalone_module.publish_html(standalone,versions[number%2])
+        def refresh_during_publish(_):
+            start.wait()
+            for number in range(8):
+                with urllib.request.urlopen(base+preview) as response:
+                    body=response.read()
+                    assert body in allowed
+                    assert len(body)==int(response.headers['Content-Length'])
+                    assert hashlib.sha256(body).hexdigest()==response.headers['X-Paper-Review-SHA256']
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            jobs=[pool.submit(publish_versions)]+[pool.submit(refresh_during_publish,i) for i in range(3)]
+            start.set()
+            for job in jobs:job.result()
+        assert not list(directory.glob('.comparador-*.tmp'))
         assert request('/private.txt')[0]==404
         assert request('/api/review',{'proposals':[]})[0]==501
         assert not (directory/'review-state.json').exists()
     finally:
         server.shutdown();server.server_close();thread.join()
-print('Standalone preview: canonical URL, uncached current file, HEAD and read-only scope passed')
+print('Standalone preview: complete concurrent updates, gzip, canonical URL, uncached file, HEAD and read-only scope passed')
