@@ -103,6 +103,19 @@ assert left.count('<p>')==1 and right.count('<p>')==2
 assert 'word-removed' in left and 'word-added' in right
 assert standalone_module.TextContent(right).text.endswith('Another study.')
 
+# Replacing a list with prose must keep the new paragraphs visible while word
+# highlighting remains enabled, preserving the original list for comparison.
+original_list='<ol><li><strong>Ideal point:</strong> Old selection.</li><li>Knee selection.</li></ol>'
+replacement_prose='<p>Because the objectives have different scales, normalize them.</p><p>Define the reference solutions.</p>'
+left,right=standalone_module.marked_lists(original_list,replacement_prose)
+assert left.startswith('<ol>') and left.count('<li>')==2
+assert right.count('<p>')==2 and 'word-added' in right
+assert standalone_module.TextContent(right).text==standalone_module.TextContent(replacement_prose).text
+left,right=standalone_module.marked_lists(replacement_prose,original_list)
+assert left.count('<p>')==2 and 'word-removed' in left
+assert right.startswith('<ol>') and right.count('<li>')==2
+assert standalone_module.TextContent(left).text==standalone_module.TextContent(replacement_prose).text
+
 # The proposed bibliography must contain exactly the cited works, numbered in
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
@@ -154,6 +167,11 @@ class PreviewBlocks(HTMLParser):
             record=self.current;record['text']=' '.join(''.join(record['text']).split())
             self.blocks[record['id']]=record;self.order.append(record['id']);self.current=None
 preview=PreviewBlocks((HERE/'comparador.html').read_text())
+for block in data['blocks']:
+    proposal=proposals_by_block.get(block['id'],{})
+    expected=proposal.get('proposedHtml',block.get('proposedHtml',block['html']))
+    visible=preview.blocks['proposed-'+block['id']]['text']
+    assert visible==standalone_module.TextContent(expected).text, 'Visible proposal differs from its source: '+block['id']
 for key in data['bibliography']['removed']:
     block=references[key]
     left=preview.blocks['original-'+block['id']];right=preview.blocks['proposed-'+block['id']]

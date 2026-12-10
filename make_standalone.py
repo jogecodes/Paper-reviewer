@@ -49,6 +49,12 @@ def marked_paragraphs(left, right, tag='p'):
 def marked_lists(left, right):
     """Compare flat list items individually, keeping their bold labels and list layout."""
     lists=[re.findall(r'<li>(.*?)</li>',markup,re.S) for markup in (left,right)]
+    # A proposal can change a list into paragraphs (or the reverse). Highlight
+    # each side in its own structure rather than discarding the non-list side.
+    if lists[0] and not lists[1] and right.strip():
+        return marked_lists(left,'')[0],marked_paragraphs('',right)[1]
+    if lists[1] and not lists[0] and left.strip():
+        return marked_paragraphs(left,'')[0],marked_lists('',right)[1]
     output=[[],[]]
     for pair in zip_longest(*lists,fillvalue=''):
         labels,bodies=[],[]

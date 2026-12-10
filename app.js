@@ -29,6 +29,12 @@
     });
     const items=lists.map(list=>[...(list?.children||[])]);
     const selected=side==='original'?0:1;
+    if(!lists[selected]) {
+      const t=document.createElement('template');t.innerHTML=[original,proposed][selected];
+      const paragraphs=[...t.content.querySelectorAll('p')];
+      const parts=paragraphs.length?paragraphs.map(p=>p.outerHTML):[[original,proposed][selected]];
+      return parts.map(markup=>wordHtml([{text:plain(markup),type:selected===0?'removed':'added'}],side)).join('');
+    }
     const highlight=(a,b)=>{
       const diff=M.diffWords(plain(a),plain(b));
       return wordHtml(selected===0?diff.left:diff.right,side,'');
