@@ -184,7 +184,7 @@ class PreviewBlocks(HTMLParser):
 preview=PreviewBlocks((HERE/'comparador.html').read_text())
 reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
 assert 'denoted by 𝒟.' in reference_text
-assert 'Write J\u0303_i for the rescaled value' in reference_text
+assert 'For each normalized objective J\u0303_i' in reference_text
 assert 'widetilde' not in reference_text
 for block in data['blocks']:
     proposal=proposals_by_block.get(block['id'],{})
