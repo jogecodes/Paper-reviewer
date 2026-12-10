@@ -851,9 +851,9 @@ def build(paper):
             or r'\label{eq:hmax}' not in decision_limit_blocks[1]['latex']):
         raise ValueError('Missing decision-limit bounds passage')
     decision_limit_text=(HERE/'methodology-search-space-decision-limit.tex').read_text().strip().split('\n\n')
-    if len(decision_limit_text)!=3:
-        raise ValueError('Expected decision-limit introduction, upper bound and interpretation')
-    for number,(block,text) in enumerate(zip(decision_limit_blocks,decision_limit_text),start=1):
+    if len(decision_limit_text)!=4:
+        raise ValueError('Expected decision-limit introduction, upper bound, interpretation and domain')
+    for number,(block,text) in enumerate(zip(decision_limit_blocks,decision_limit_text[:3]),start=1):
         markup=renderer.environment('equation',text) if block['kind']=='equation' else '<p>'+renderer.inline(text)+'</p>'
         proposals.append(dict(id='methodology-search-space-decision-limit-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
@@ -861,6 +861,15 @@ def build(paper):
                               reason=('Cambio solicitado por Jorge: introducir la notación D al final de Component 1, con We denote the resulting search space for (kappa,h) by D. Conservar el resto del cierre y la cota condicional; reabrir el párrafo modificado en amarillo para revisar la nueva definición. No modificar el manuscrito.' if number==3 else
                                       'Párrafo introductorio y ecuación aprobados explícitamente por Jorge en verde: conservar Each such choice of kappa, The logical lower bound is h_min=0 y definir h_max(kappa)=max_t c_t(kappa) sobre la calibración normal. Conservar la redacción y la cota condicional sin cambios; registrar la aprobación en ambas columnas, sin aplicar propuestas a las fuentes del manuscrito ni aprobar Component 2.'),
                               status='pending' if number==3 else 'accepted',comment='',updatedAt=0))
+    domain_equation=decision_limit_text[3]
+    domain_source=(HERE/'methodology-search-space-decision-limit.tex').read_text()
+    domain_line=domain_source[:domain_source.rfind(r'\begin{equation}')].count('\n')+1
+    domain=renderer.add('equation',domain_equation,'../paper-review/methodology-search-space-decision-limit.tex',
+                        domain_line,renderer.environment('equation',domain_equation),
+                        proposedOnly=True,reviewStatus='pending')
+    domain['id']='methodology-search-space-domain'
+    renderer.blocks.remove(domain)
+    renderer.blocks.insert(renderer.blocks.index(decision_limit_blocks[-1])+1,domain)
     objective_position=next(i for i,block in enumerate(renderer.blocks)
                             if block['source']=='sections/3_methodology.tex'
                             and block['kind']=='heading' and 'Component 2:' in block['latex'])
