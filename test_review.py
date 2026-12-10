@@ -22,7 +22,7 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==109
+assert len(data['initialProposals'])==110
 p=data['initialProposals'][0]
 pending_ids={
     'experimental-optimizer-eda-001',
@@ -30,7 +30,7 @@ pending_ids={
     'results-legacy-optimizer-001',
 }
 for proposal in data['initialProposals']:
-    expected_status=('provisional' if proposal['id']=='experimental-datasets-001' else
+    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001') else
                      'pending' if proposal['id'] in pending_ids else 'accepted')
     assert proposal['status']==expected_status
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
@@ -42,7 +42,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='sections-4_experimental_setup-007'
+assert next_block['id']=='sections-4_experimental_setup-008'
 assert proposals_by_block[next_block['id']]['status']=='provisional'
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
@@ -58,6 +58,14 @@ datasets=proposals_by_block['sections-4_experimental_setup-007']
 assert datasets['status']=='provisional'
 assert all(name in datasets['proposedLatex'] for name in ('UCR','WUSTL-IIoT-2021','ABB','Schneider','Siemens'))
 assert 'intrusion detection' in datasets['proposedLatex']
+datasets_table=proposals_by_block['sections-4_experimental_setup-008']
+assert datasets_table['status']=='provisional'
+assert all(term in datasets_table['proposedLatex'] for term in (
+    'UCR','WUSTL-IIoT-2021','ABB','Schneider','Siemens',
+    'Main ablation analyses and comparative evaluation','per-vendor analysis',
+    'Pending verification',r'\cite{wustlarticle}'))
+assert 'MSL' not in datasets_table['proposedLatex']
+assert 'MSL' in blocks[datasets_table['blockId']]['latex']
 assert not any(term in goals_text for term in ('Q1','Q2','Q3','Q4','CATS','reset'))
 flagged=blocks['methodology-pareto-search-selection-introduction']
 assert flagged['reviewFlag']=='supervisor' and flagged['reviewScope']=='inline'
@@ -213,6 +221,11 @@ dataset_right=preview.blocks['proposed-sections-4_experimental_setup-007']
 assert 'approved' in dataset_left['class'].split() and 'provisional' not in dataset_left['class'].split()
 assert 'provisional' in dataset_right['class'].split() and 'approved' not in dataset_right['class'].split()
 assert blocks['sections-4_experimental_setup-007']['originalReviewStatus']=='accepted'
+table_left=preview.blocks['original-sections-4_experimental_setup-008']
+table_right=preview.blocks['proposed-sections-4_experimental_setup-008']
+assert not {'approved','provisional'} & set(table_left['class'].split())
+assert 'provisional' in table_right['class'].split()
+assert 'Main ablation analyses and comparative evaluation' in table_right['text']
 guard=preview.blocks['proposed-methodology-pareto-search-selection-introduction']
 assert 'supervisor-review' in guard['class'].split()
 assert {'approved','supervisor-inline'} <= set(guard['class'].split())
