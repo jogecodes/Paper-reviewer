@@ -6,7 +6,7 @@ To validate our proposed methodology, we organize the evaluation into two comple
 
 \begin{itemize}
     \item \textbf{Calibration design.} Ablation studies assess the contribution of the objective terms and payoff normalization, comparing the proposed criterion against both simpler and richer alternatives, the latter including additional terms. These comparisons examine whether added complexity yields consistent improvements.
-    \item \textbf{Decision performance.} AutoCUSUM is compared with alternative decision rules across datasets and upstream scoring models, with intrusion detection as an application domain. Comparisons cover published defaults and label-informed holdout calibration. We also compare AutoCUSUM against CUSUM with label-informed settings to assess how much detection performance it retains despite calibrating exclusively from normal data.
+    \item \textbf{Decision performance.} AutoCUSUM is compared with alternative decision rules across datasets and upstream scoring models. Comparisons cover published defaults and label-informed holdout calibration. Comparison with CUSUM calibrated using labeled anomalies assesses how closely AutoCUSUM approaches that reference performance while calibrating exclusively from normal data.
 \end{itemize}
 
 Comparisons use the same score stream for each decision rule. We interpret incident detection and delay, coverage during the incident, and false-alarm burden together. The design ablations are exploratory and post hoc.

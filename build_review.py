@@ -990,8 +990,9 @@ def build(paper):
         proposals.append(dict(id='experimental-goals-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
-                              reason='Primera propuesta solicitada por Jorge: sustituir Q1–Q4 por dos análisis, calibration design y decision performance. Separar el valor de la acumulación temporal de la calidad de la calibración automática, incluir las ablaciones de objetivos y normalización, defaults y holdout, variación entre puntuadores y métricas operativas. Explicitar el carácter exploratorio post hoc. Ubicación del oráculo y roles finales de datasets siguen abiertos. Revisar párrafo a párrafo; no aplicar al manuscrito.',
-                              status='pending',comment='',updatedAt=0))
+                              reason=('Aprobación explícita de Jorge: marcar en verde el título Evaluation Goals, la introducción concisa y los dos análisis. Conservar simpler and richer alternatives, the latter including additional terms y la comparación con CUSUM calibrado con etiquetas como referencia empírica, no cota teórica. Introducir intrusion detection después, en datasets. No aplicar al manuscrito.' if number<=3 else
+                                      'Párrafo de cierre en revisión: Jorge observa repetición y prefiere presentar las métricas en Baselines and Evaluation Protocol. Propuesta en chat: retirar este cierre y conservar el control de scores fijos y las métricas en el protocolo, y la declaración post hoc en el diseño de ablación. Retirada todavía no aprobada.'),
+                              status='accepted' if number<=3 else 'pending',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1138,8 +1139,10 @@ def build(paper):
                          if proposal['id']=='methodology-pareto-search-002')
     if reference_focus['status'] in ('pending','needs_changes'):
         initial_block=reference_focus['blockId']
-    goals_focus=next(proposal for proposal in proposals if proposal['id']=='experimental-goals-002')
-    if goals_focus['status'] in ('pending','needs_changes'):
+    goals_focus=next((proposal for proposal in proposals
+                      if proposal['id'].startswith('experimental-goals-')
+                      and proposal['status'] in ('pending','needs_changes')),None)
+    if goals_focus:
         initial_block=goals_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',

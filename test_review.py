@@ -25,9 +25,6 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==108
 p=data['initialProposals'][0]
 pending_ids={
-    'experimental-goals-001',
-    'experimental-goals-002',
-    'experimental-goals-003',
     'experimental-goals-004',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
@@ -44,13 +41,14 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='sections-4_experimental_setup-003'
+assert next_block['id']=='sections-4_experimental_setup-005'
 assert proposals_by_block[next_block['id']]['status']=='pending'
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-001':break
     assert proposals_by_block.get(block['id'],{}).get('status',block.get('reviewStatus')) not in ('pending','needs_changes')
 goals=[proposal for proposal in data['initialProposals'] if proposal['id'].startswith('experimental-goals-')]
-assert len(goals)==4 and all(proposal['status']=='pending' for proposal in goals)
+assert len(goals)==4
+assert [proposal['status'] for proposal in goals]==['accepted','accepted','accepted','pending']
 goals_text='\n'.join(proposal['proposedLatex'] for proposal in goals)
 assert 'Evaluation Goals' in goals_text and 'Calibration design.' in goals_text and 'Decision performance.' in goals_text
 assert 'post hoc' in goals_text and 'payoff normalization' in goals_text
