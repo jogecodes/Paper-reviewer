@@ -35,7 +35,7 @@
 
 Calibrating $(\kappa,h)$ requires reconciling four competing objectives. AutoCUSUM first obtains four reference parameter pairs, each prioritizing a different objective, to establish the normalization scales. It then minimizes an equally weighted sum of the normalized objectives to obtain a single parameter pair for deployment.
 
-The reference pairs are constructed lexicographically. The objectives are first rescaled to $[0,1]$ using their ranges over the search space defined in Component 1, denoted by $\mathcal{D}$. Then, for each normalized objective $\widetilde{J}_i$, we identify the parameter pairs that achieve its minimum value. Among these, the pair with the smallest sum of the other three normalized objectives becomes the reference pair $(\kappa_i,h_i)$ for objective $i$~\cite{miettinen_scalarizing_2002}:
+The reference pairs are constructed lexicographically. As a preliminary step, the objectives are min--max scaled to $[0,1]$ using their ranges over the search space defined in Component 1, denoted by $\mathcal{D}$. Then, for each rescaled objective $\widetilde{J}_i$, we identify the parameter pairs that achieve its minimum value. Among these, the pair with the smallest sum of the other three rescaled objectives becomes the reference pair $(\kappa_i,h_i)$ for objective $i$~\cite{miettinen_scalarizing_2002}:
 
 \begin{equation}
 \label{eq:lexicographic_references}
