@@ -933,14 +933,15 @@ def build(paper):
     proposals.append(dict(id='methodology-calibration-search-heading',blockId=heading['id'],
                           originalHash=heading['sourceHash'],proposedLatex=pareto_draft_blocks[0]['latex'],
                           proposedHtml=pareto_draft_blocks[0]['html'],
-                          reason='Procedimiento final de Jorge del 2026-12-10: referencias lexicográficas deterministas y EDA solo para la suma final. No construir primero un frente ni atribuir las referencias a cuatro ejecuciones EDA.',
-                          status='pending',comment='',updatedAt=0))
+                          reason='Aprobación explícita de Jorge del 2026-12-10: marcar en verde el título Component 3: Optimization and Selection junto con el párrafo introductorio. El resto del componente sigue en revisión y las fuentes del manuscrito permanecen intactas.',
+                          status='accepted',comment='',updatedAt=0))
     for number,(block,replacement) in enumerate(zip(pareto_blocks,pareto_draft_blocks[1:3]),start=1):
         proposals.append(dict(id='methodology-pareto-search-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
-                              reason='Handover final de Jorge del 2026-12-10, POST HOC: referencias de dos niveles lexicográficos sin epsilon; restringir primero a minimizadores primarios exactos y minimizar después la suma de los otros objetivos escalados. Describir las dos búsquedas secundarias numéricas sin garantía global. Ideal cero; tabla de pagos sobre los valores preliminarmente escalados. EDAspy UMDAc solo para la suma final, 40 por 125 evaluaciones. Mantener los resultados reportados de rejilla hasta que Jorge decida regenerarlos. Todo Component 3 sigue amarillo y las fuentes del manuscrito intactas.',
-                              status='pending',comment='',updatedAt=0))
+                              reason=('Aprobación explícita de Jorge del 2026-12-10: marcar en verde el párrafo Calibrating (kappa,h) requires reconciling four competing objectives, sin cambiar su redacción. La normalización y las referencias lexicográficas del siguiente párrafo siguen en amarillo; no aplicar al manuscrito.' if number==1 else
+                                      'Handover final de Jorge del 2026-12-10, POST HOC: referencias de dos niveles lexicográficos sin epsilon; restringir primero a minimizadores primarios exactos y minimizar después la suma de los otros objetivos escalados. Describir las dos búsquedas secundarias numéricas sin garantía global. Ideal cero; tabla de pagos sobre los valores preliminarmente escalados. EDAspy UMDAc solo para la suma final, 40 por 125 evaluaciones. Mantener los resultados reportados de rejilla hasta que Jorge decida regenerarlos. Este párrafo y los desarrollos siguientes siguen amarillos; el título y la apertura están aprobados. Fuentes del manuscrito intactas.'),
+                              status='accepted' if number==1 else 'pending',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
             'methodology-pareto-search-reference-objective',
@@ -956,7 +957,7 @@ def build(paper):
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
-    renderer.blocks[pareto_position]['reviewStatus']='pending'
+    renderer.blocks[pareto_position]['reviewStatus']='accepted'
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1086,10 +1087,13 @@ def build(paper):
                         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes')
                         and review_content.get(block['id'],block['html']).strip()),
                        search_space_blocks[0]['id'])
-    # Jorge is now reviewing Component 3; retain earlier pending decisions without
-    # moving the reading position away from the newly requested subsection.
-    if review_statuses.get(pareto_blocks[0]['id'])=='pending':
-        initial_block=pareto_blocks[0]['id']
+    # Continue at the next pending Component 3 block after approved paragraphs,
+    # retaining earlier pending decisions without moving the reading position.
+    for block in renderer.blocks[renderer.blocks.index(heading)+1:]:
+        if block['kind']=='heading':break
+        if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes'):
+            initial_block=block['id']
+            break
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
