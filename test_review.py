@@ -25,6 +25,8 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==104
 p=data['initialProposals'][0]
 pending_ids={
+    'methodology-pareto-search-001',
+    'methodology-pareto-search-002',
     'methodology-search-space-upper-bound-003',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
@@ -41,9 +43,9 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['kind']=='paragraph' and next_block['id']=='methodology-pareto-search-reference-computation'
-assert next_block.get('proposedOnly') and next_block['reviewStatus']=='pending'
-assert blocks['methodology-pareto-search-reference-minimizers']['reviewStatus']=='accepted'
+assert next_block['kind']=='paragraph' and next_block['id']=='sections-3_methodology-059'
+assert proposals_by_block[next_block['id']]['status']=='pending'
+assert blocks['methodology-pareto-search-reference-minimizers']['reviewStatus']=='pending'
 assert blocks['methodology-pareto-search-reference-objective']['reviewStatus']=='accepted'
 for b in blocks.values():
     assert b['sourceHash']==hashlib.sha256(b['latex'].encode()).hexdigest()
@@ -185,7 +187,7 @@ class PreviewBlocks(HTMLParser):
 preview=PreviewBlocks((HERE/'comparador.html').read_text())
 reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
 assert 'denoted by 𝒟.' in reference_text
-assert 'For each normalized objective J\u0303_i' in reference_text
+assert 'for each normalized objective J\u0303_i' in reference_text
 assert 'widetilde' not in reference_text
 for block in data['blocks']:
     proposal=proposals_by_block.get(block['id'],{})

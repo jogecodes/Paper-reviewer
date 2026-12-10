@@ -926,7 +926,7 @@ def build(paper):
     pareto_draft.parse(pareto_source,(HERE/'methodology-pareto-search.tex').read_text())
     pareto_draft_blocks=pareto_draft.blocks
     if [block['kind'] for block in pareto_draft_blocks]!=[
-            'heading','paragraph','paragraph','equation','paragraph','paragraph','paragraph',
+            'heading','paragraph','paragraph','equation','paragraph','paragraph',
             'equation','paragraph','equation','paragraph']:
         raise ValueError('Expected equal-weight scalarization, payoff normalization and parameter selection')
     heading=renderer.blocks[pareto_position]
@@ -939,23 +939,21 @@ def build(paper):
         proposals.append(dict(id='methodology-pareto-search-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
-                              reason=('Aprobación explícita de Jorge del 2026-12-10: marcar en verde el párrafo Calibrating (kappa,h) requires reconciling four competing objectives, sin cambiar su redacción; no aplicar al manuscrito.' if number==1 else
-                                      'Aprobación explícita de Jorge del 2026-12-10: marcar en verde el párrafo Before constructing the reference pairs sobre el reescalado preliminar y las referencias lexicográficas, junto con su ecuación. Conservar la redacción y las fuentes del manuscrito intactas. El procedimiento numérico posterior sigue en revisión.'),
-                              status='accepted',comment='',updatedAt=0))
+                              reason=('Reorganización solicitada por Jorge del 2026-12-10: trasladar la construcción lexicográfica al siguiente párrafo y la mención/cita de EDA al párrafo de implementación al final del componente. Reabrir en amarillo el texto modificado, sin aplicar al manuscrito.' if number==1 else
+                                      'Reorganización solicitada por Jorge del 2026-12-10: empezar The reference pairs are constructed lexicographically, explicar después el reescalado y la selección de referencias. Reabrir solo el párrafo modificado en amarillo; la ecuación no cambia y sigue verde. Fuentes del manuscrito intactas.'),
+                              status='pending',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
             'methodology-pareto-search-reference-objective',
             'methodology-pareto-search-reference-minimizers',
-            'methodology-pareto-search-reference-computation',
             'methodology-pareto-search-payoff-introduction',
             'methodology-pareto-search-normalization',
             'methodology-pareto-search-selection-introduction',
             'methodology-pareto-search-selection',
             'methodology-pareto-search-ties'))):
         addition=renderer.add(block['kind'],block['latex'],pareto_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus=('accepted' if block_id in (
-                                  'methodology-pareto-search-reference-objective',
-                                  'methodology-pareto-search-reference-minimizers') else 'pending'))
+                              proposedOnly=True,reviewStatus=('accepted' if block_id==
+                                  'methodology-pareto-search-reference-objective' else 'pending'))
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
@@ -1096,12 +1094,6 @@ def build(paper):
         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes'):
             initial_block=block['id']
             break
-    # Reference construction is approved; retain earlier yellow blocks while
-    # centering the next search-procedure paragraph on manual refresh.
-    reference_focus=next(block for block in renderer.blocks
-                         if block['id']=='methodology-pareto-search-reference-computation')
-    if reference_focus.get('reviewStatus') in ('pending','needs_changes'):
-        initial_block=reference_focus['id']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
