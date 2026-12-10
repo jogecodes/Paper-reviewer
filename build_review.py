@@ -918,7 +918,7 @@ def build(paper):
     pareto_draft.parse(pareto_source,(HERE/'methodology-pareto-search.tex').read_text())
     pareto_draft_blocks=pareto_draft.blocks
     if [block['kind'] for block in pareto_draft_blocks]!=[
-            'heading','paragraph','paragraph','paragraph','equation','paragraph','equation',
+            'heading','paragraph','paragraph','equation','paragraph','equation',
             'paragraph','equation','paragraph']:
         raise ValueError('Expected equal-weight scalarization, payoff normalization and parameter selection')
     for number,(block,replacement) in enumerate(zip(pareto_blocks,pareto_draft_blocks[1:3]),start=1):
@@ -929,7 +929,6 @@ def build(paper):
                               status='pending',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
-            'methodology-pareto-search-reference-solutions',
             'methodology-pareto-search-anchors',
             'methodology-pareto-search-payoff-table',
             'methodology-pareto-search-normalization',
