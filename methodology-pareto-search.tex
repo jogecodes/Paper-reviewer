@@ -62,7 +62,9 @@ The objective values at the four reference pairs $(\kappa_j,h_j)$ form a payoff 
 \quad i=1,\ldots,4.
 \end{equation}
 
-A zero denominator in either scaling step is replaced by 1. For a nonzero payoff range, the best value maps to 0 and the worst reference value to 1, although other candidates can exceed 1. The final compromise search seeks a minimizer of the equally weighted sum~\cite{pareto_selection}:
+If an objective has zero payoff range, its preliminary min--max scaling is retained.
+
+For a nonzero payoff range, the best value maps to 0 and the worst reference value to 1, although other candidates can exceed 1. The final compromise search seeks a minimizer of the equally weighted sum~\cite{pareto_selection}:
 
 \begin{equation}
 \label{eq:equal_weight_selection}

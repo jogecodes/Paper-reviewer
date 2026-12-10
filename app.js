@@ -60,7 +60,7 @@
     if(b.proposedOnly) {
       if(side==='original')return '';
       const markup=p?proposalHtml(p):(b.proposedHtml??b.html);
-      if(b.kind==='paragraph'&&(p?.status??b.reviewStatus)!=='accepted'&&$('word-diff').checked)
+      if(b.kind==='paragraph'&&(p?.status??b.reviewStatus)!=='accepted'&&b.reviewFlag!=='supervisor'&&$('word-diff').checked)
         return '<p><mark class="word-added">'+M.escapeHtml(plain(markup))+'</mark></p>';
       return markup;
     }
@@ -82,6 +82,10 @@
     const status=proposals.get(b.id)?.status||b.reviewStatus;
     const p=proposals.get(b.id),removed=side==='original'&&p&&!proposalHtml(p).trim();
     el.className='paper-block '+side+(removed?' removed':status==='accepted'?' approved':status==='provisional'?' provisional':['pending','needs_changes'].includes(status)?' changed':'');el.innerHTML=content(b,side);
+    if(b.reviewFlag==='supervisor') {
+      el.classList.add('supervisor-review');
+      el.dataset.reviewLabel='Consultar: Pedro y Concha';el.title=b.reviewQuestion||'';
+    }
     if(b.id===D.bibliography.heading)el.dataset.referenceHeading='true';
     return el;
   }

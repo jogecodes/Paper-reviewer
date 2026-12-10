@@ -42,8 +42,10 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='methodology-pareto-search-selection-introduction'
+assert next_block['id']=='methodology-pareto-search-scaling-safeguard'
 assert next_block['reviewStatus']=='pending'
+assert next_block['reviewFlag']=='supervisor'
+assert 'Pedro y Concha' in next_block['reviewQuestion']
 assert blocks['methodology-pareto-search-payoff-introduction']['reviewStatus']=='accepted'
 assert blocks['methodology-pareto-search-normalization']['reviewStatus']=='accepted'
 assert proposals_by_block['sections-3_methodology-060']['status']=='accepted'
@@ -187,6 +189,11 @@ class PreviewBlocks(HTMLParser):
             record=self.current;record['text']=' '.join(''.join(record['text']).split())
             self.blocks[record['id']]=record;self.order.append(record['id']);self.current=None
 preview=PreviewBlocks((HERE/'comparador.html').read_text())
+guard=preview.blocks['proposed-methodology-pareto-search-scaling-safeguard']
+assert 'supervisor-review' in guard['class'].split()
+assert guard['data-review-label']=='Consultar: Pedro y Concha'
+assert 'preliminary min–max scaling is retained' in guard['text']
+assert '<span class="legend-supervisor">Consultar tutores</span>' in (HERE/'comparador.html').read_text()
 reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
 assert 'over 𝒟, so that the sums used to select the reference pairs combine comparable quantities.' in reference_text
 assert 'for each rescaled objective J\u0303_i' in reference_text

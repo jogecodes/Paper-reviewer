@@ -107,7 +107,7 @@ def build():
             review_status=proposal.get('status') if proposal else block.get('reviewStatus')
             content=block.get('proposedHtml',block['html']) if side=='proposed' else block['html']
             if block.get('proposedOnly') and side=='original':content=''
-            elif block.get('proposedOnly') and block['kind']=='paragraph' and review_status!='accepted':
+            elif block.get('proposedOnly') and block['kind']=='paragraph' and review_status!='accepted' and block.get('reviewFlag')!='supervisor':
                 content='<p><mark class="word-added">'+html.escape(TextContent(content).text)+'</mark></p>'
             if block['id'] in differences:
                 content=differences[block['id']][0 if side=='original' else 1]
@@ -120,9 +120,11 @@ def build():
                 content='<'+tag+'>'+content+'</'+tag+'>'
             removed=side=='original' and proposal is not None and not proposal['proposedHtml'].strip()
             classes='paper-block '+side+(' removed' if removed else ' approved' if review_status=='accepted' else ' provisional' if review_status=='provisional' else ' changed' if review_status in ('pending','needs_changes') else '')
+            if block.get('reviewFlag')=='supervisor':classes+=' supervisor-review'
             block_id=html.escape(block['id'],quote=True)
             reference_heading=' data-reference-heading="true"' if block['id']==data['bibliography']['heading'] else ''
-            parts.append('<div id="'+side+'-'+block_id+'" data-block="'+block_id+'"'+reference_heading+' class="'+classes+'">'+content+'</div>')
+            review_note=(' data-review-label="Consultar: Pedro y Concha" title="'+html.escape(block.get('reviewQuestion',''),quote=True)+'"') if block.get('reviewFlag')=='supervisor' else ''
+            parts.append('<div id="'+side+'-'+block_id+'" data-block="'+block_id+'"'+reference_heading+review_note+' class="'+classes+'">'+content+'</div>')
         return ''.join(parts)
 
     page=(HERE/'index.html').read_text()
