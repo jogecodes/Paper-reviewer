@@ -44,7 +44,7 @@ Before constructing the reference pairs, the objectives are rescaled to $[0,1]$ 
 \qquad i=1,\ldots,4.
 \end{equation}
 
-Here, $\arg\min$ denotes a single selected pair, with ties resolved by the smallest $\kappa$ and then the smallest $h$. The primary minimizer sets are known from the objective definitions. Minimizing $\kappa$ fixes $\kappa=\kappa_{\min}$; minimizing $J_{\max}$ gives $(\kappa_{\max},0)$; minimizing $h$ fixes $h=0$; and minimizing $J_{\mathrm{alarm}}$ fixes $h=h_{\max}(\kappa)$. Each rescaled objective therefore attains its minimum value of zero at its corresponding reference pair.
+In case of a tie, we select the pair with the smallest $\kappa$ and then the smallest $h$. The primary minimizer sets are known from the objective definitions. Minimizing $\kappa$ fixes $\kappa=\kappa_{\min}$; minimizing $J_{\max}$ gives $(\kappa_{\max},0)$; minimizing $h$ fixes $h=0$; and minimizing $J_{\mathrm{alarm}}$ fixes $h=h_{\max}(\kappa)$. Each rescaled objective therefore attains its minimum value of zero at its corresponding reference pair.
 
 For $\kappa=\kappa_{\min}$, the secondary optimum over $h$ is found among zero and the observed CUSUM values, using one sort of the accumulated sequence. The two remaining secondary problems use deterministic one-dimensional scans over $\kappa$ with local refinement. These scans approximate the secondary minima without assuming unimodality or guaranteeing global optimality.
 
