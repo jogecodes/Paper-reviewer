@@ -2,7 +2,10 @@
 % payoff-normalized objectives, replacing payoff-normalized ideal distance.
 % Retain the anchors, normalization, conditional cap, recipe M and tie rule.
 % Only the aggregation changes from sum of squares to sum of normalized terms.
-% Practical optimizer choice (EDA or NSGA-II) remains open.
+% Jorge, 2026-12-10: use an EDA for practical calibration; its configuration
+% remains under evaluation. Retain the augmentation and its fixed coefficient.
+% The coefficient is a secondary reference-solution preference, not an alarm target.
+% Do not claim insensitivity to its size before an epsilon-sensitivity check.
 % Study docs now live in /app/studies/wip/autocusum_v3/docs/.
 % Results and the objective ablation are being regenerated; do not insert the
 % supplied sum-selector numbers into the main tables before that set arrives.
@@ -18,34 +21,30 @@
 % and selector; compare calibration quality, optimizer seeds and wall time.
 % Intended final comparisons use the practical implementation against published
 % defaults, labeled holdout calibration, and the oracle if included.
-% The current 71x71 grid is provisional; existing grid results are not NSGA-II results.
+% The current 71x71 grid is provisional; distinguish grid and practical EDA results.
 % Final datasets, oracle placement, ablation variants and figures remain open.
 % Freeze the method and protocol before any new confirmatory evaluation.
-\subsubsection*{\textbf{Component 3: Pareto Search}}
+\subsubsection*{\textbf{Component 3: Optimization and Selection}}
 
-Calibrating $(\kappa,h)$ requires reconciling four competing objectives. Evolutionary algorithms such as NSGA-II~\cite{nsga2_paper} can approximate the Pareto front by searching for nondominated solutions. Once this front has been obtained, a specific trade-off must still be chosen for deployment. AutoCUSUM makes this selection by minimizing an equally weighted sum of the normalized calibration objectives.
+Calibrating $(\kappa,h)$ requires reconciling four competing objectives. Pareto-optimal parameter pairs offer alternative trade-offs among these objectives, but a specific trade-off, in the form of a single parameter pair, must still be chosen for deployment. AutoCUSUM makes this selection by minimizing an equally weighted sum of the normalized calibration objectives.
 
-Because these objectives have different scales, we normalize them using a payoff table built from four reference solutions, each prioritizing a different objective. For each objective, its best observed value and its worst value among the reference solutions define the normalization range. Let $\mathcal{G}$ denote the set of evaluated parameter pairs, whose nondominated subset approximates the Pareto front. To choose the reference solutions, we first rescale each objective to $[0,1]$ across the evaluated candidates, yielding $F_i(\kappa,h)$ for $i=1,\ldots,4$. An anchor candidate $(\kappa_i,h_i)$ for each objective is then selected by:
-
-\begin{equation}
-\label{eq:payoff_anchors}
-(\kappa_i,h_i)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\left[F_i(\kappa,h)+\varepsilon\sum_{j\neq i}F_j(\kappa,h)\right],
-\qquad \varepsilon=10^{-6}.
-\end{equation}
-
-The four anchor objective vectors form the payoff table. For each component, its largest value across the anchors defines the final scale:
+Because these objectives have different scales, we normalize them using a payoff table built from four reference solutions, each prioritizing a different objective. Let $\mathcal{G}$ denote the set of evaluated parameter pairs. To choose the reference solutions, we first rescale each objective to $[0,1]$ across the evaluated candidates. Equal or nearly equal minima are distinguished by a small positive augmentation involving the remaining objectives~\cite{miettinen_scalarizing_2002}, with its coefficient fixed at $\varepsilon=10^{-6}$. This augmentation is used only to construct the reference solutions; the final selection uses equal weights. For each objective, its best value across $\mathcal{G}$ and its worst value among the reference solutions define the normalization range:
 
 \begin{equation}
 \label{eq:payoff_normalization}
-r_i=\max_{j=1,\ldots,4}F_i(\kappa_j,h_j),
-\qquad \widehat{J}_i(\kappa,h)=\frac{F_i(\kappa,h)}{r_i}.
+\begin{aligned}
+a_i&=\min_{(\kappa,h)\in\mathcal{G}}J_i(\kappa,h),
+& b_i&=\max_{j=1,\ldots,4}J_i(\kappa_j,h_j),\\
+\widehat{J}_i(\kappa,h)&=\frac{J_i(\kappa,h)-a_i}{b_i-a_i},
+&&i=1,\ldots,4.
+\end{aligned}
 \end{equation}
 
-A zero range in either normalization stage is replaced by 1. Each payoff-normalized component is 0 at its best value and 1 at its worst anchor value, although other candidates can exceed 1. We select the parameter pair that minimizes their equally weighted sum~\cite{pareto_selection}:
+Here $(\kappa_j,h_j)$ denotes reference solution $j$. If a payoff range is zero, the full observed range is used instead; a constant objective contributes zero. For a nonzero payoff range, the best observed value maps to 0 and the worst reference value to 1, although other candidates can exceed 1. The selected parameter pair minimizes the equally weighted sum~\cite{pareto_selection}:
 
 \begin{equation}
 \label{eq:equal_weight_selection}
 (\kappa^*,h^*)=\underset{(\kappa,h)\in\mathcal{G}}{\arg\min}\sum_{i=1}^{4}\widehat{J}_i(\kappa,h).
 \end{equation}
 
-Minimizing this sum over $\mathcal{G}$ yields a nondominated candidate, so explicit Pareto filtering is unnecessary. For exact ties, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.
+The reference solutions and the final parameter pair are obtained using an estimation of distribution algorithm (EDA), implemented through EDAspy~\cite{edaspy_2024}. This solves the four augmented reference objectives followed by the normalized sum, without requiring an explicit approximation of the entire Pareto front. For exact ties among evaluated candidates in the final selection, we choose the middle distinct parameter pair in lexicographic $(\kappa,h)$ order, taking the upper middle when necessary.

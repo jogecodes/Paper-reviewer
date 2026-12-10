@@ -918,19 +918,22 @@ def build(paper):
     pareto_draft.parse(pareto_source,(HERE/'methodology-pareto-search.tex').read_text())
     pareto_draft_blocks=pareto_draft.blocks
     if [block['kind'] for block in pareto_draft_blocks]!=[
-            'heading','paragraph','paragraph','equation','paragraph','equation',
-            'paragraph','equation','paragraph']:
+            'heading','paragraph','paragraph','equation','paragraph','equation','paragraph']:
         raise ValueError('Expected equal-weight scalarization, payoff normalization and parameter selection')
+    heading=renderer.blocks[pareto_position]
+    proposals.append(dict(id='methodology-calibration-search-heading',blockId=heading['id'],
+                          originalHash=heading['sourceHash'],proposedLatex=pareto_draft_blocks[0]['latex'],
+                          proposedHtml=pareto_draft_blocks[0]['html'],
+                          reason='Jorge elige EDA para la implementación práctica: describir las cuatro búsquedas de referencia y la suma normalizada sin atribuirles la construcción explícita de un frente completo.',
+                          status='pending',comment='',updatedAt=0))
     for number,(block,replacement) in enumerate(zip(pareto_blocks,pareto_draft_blocks[1:3]),start=1):
         proposals.append(dict(id='methodology-pareto-search-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
-                              reason='Decisión de Jorge del 2026-12-09: abrir Component 3 con la suma de pesos iguales de los cuatro objetivos normalizados mediante tabla de pagos y sustituir la selección por distancia al ideal. Mantener anclas con epsilon=1e-6, escalas, rangos nulos y desempate entre pares distintos; solo cambia la agregación de cuadrados a suma. La elección entre EDA y NSGA-II sigue abierta y la implementación práctica deberá alinearse y validarse. Guardar la rejilla y la validación para Diseño Experimental. La comparación del selector es post hoc; no insertar nuevas cifras en las tablas hasta recibir los resultados regenerados. Todo Component 3 sigue amarillo, Component 2 aprobado y las fuentes del manuscrito intactas.',
+                              reason='Decisiones de Jorge: suma de pesos iguales con normalización por tabla de pagos; conservar la pequeña augmentación de las referencias con epsilon=1e-6, ahora respaldada por Miettinen y Mäkelä; EDA para la implementación práctica. Explicar el escalado preliminar en prosa sin F_i ni una ecuación adicional de anclas. Mantener el mínimo global y el peor valor entre las referencias, no sustituirlos por normalización sobre un frente. Configuración de EDA y validación frente a rejilla pendientes del estudio. Todo Component 3 sigue amarillo, Component 2 aprobado y las fuentes del manuscrito intactas.',
                               status='pending',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
-            'methodology-pareto-search-anchors',
-            'methodology-pareto-search-payoff-table',
             'methodology-pareto-search-normalization',
             'methodology-pareto-search-selection-introduction',
             'methodology-pareto-search-selection',
@@ -941,6 +944,38 @@ def build(paper):
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
     renderer.blocks[pareto_position]['reviewStatus']='pending'
+    # Remove superseded optimizer descriptions without inventing EDA settings or
+    # presenting the legacy result values as measurements of the new procedure.
+    for block_id,proposal_id in (
+            ('sections-4_experimental_setup-019','experimental-optimizer-eda-001'),
+            ('sections-4_experimental_setup-020','experimental-optimizer-eda-002'),
+            ('sections-5_results-005','results-legacy-optimizer-001')):
+        block=next(item for item in renderer.blocks if item['id']==block_id)
+        if proposal_id=='experimental-optimizer-eda-001':
+            replacement=(r'Practical calibration uses an estimation of distribution algorithm (EDA), implemented through EDAspy~\cite{edaspy_2024}. '
+                         r'The objective-component ablation uses an exhaustive reference grid with conditional decision-limit caps. '
+                         r'The practical optimizer is validated against grid solutions under the same objective vector, payoff normalization, and equally weighted sum. '
+                         r'\textbf{TODO:} finalize the EDA variant, evaluation budget, stopping rule, and random seeds before writing the final protocol.')
+        elif proposal_id=='experimental-optimizer-eda-002':
+            replacement=(r'\begin{table}[t]\centering\caption{Practical EDA configuration: pending final optimizer validation.}'
+                         r'\label{tab:eda_params}\begin{tabular}{ll}\toprule '
+                         r'\textbf{Setting} & \textbf{Status} \\ \midrule '
+                         r'EDA variant & Pending \\ Evaluation budget & Pending \\ '
+                         r'Stopping rule & Pending \\ Random seeds & Pending \\ '
+                         r'\bottomrule\end{tabular}\end{table}')
+        else:
+            replacement=re.sub(r'\\caption\{.*?\}\s*\\label',
+                               lambda match:r'\caption{Legacy objective-comparison results, pending replacement by the final EDA evaluation. These values belong to the earlier experimental protocol.}\label',
+                               block['latex'],count=1,flags=re.S)
+        replacement_renderer=Renderer(paper)
+        replacement_renderer.citations=renderer.citations
+        replacement_renderer.refs=renderer.refs
+        replacement_renderer.parse('../paper-review/optimizer-transition',replacement)
+        if len(replacement_renderer.blocks)!=1:raise ValueError('Expected one optimizer-transition block')
+        proposals.append(dict(id=proposal_id,blockId=block['id'],originalHash=block['sourceHash'],
+                              proposedLatex=replacement,proposedHtml=replacement_renderer.blocks[0]['html'],
+                              reason='Retirada de referencias al optimizador anterior solicitada por Jorge el 2026-12-10. EDA seleccionado; configuración exacta aún abierta. Señalar TODO y resultados heredados sin atribuir las cifras antiguas a EDA. Cambio pendiente en amarillo; conservar el original.',
+                              status='pending',comment='',updatedAt=0))
     for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
         number=renderer.citations[key]
         reference=next(block for block in renderer.blocks if block['kind']=='reference'
@@ -971,7 +1006,8 @@ def build(paper):
                  '<em>Machine Learning</em>, vol. 115, Art. no. 247, 2026. '
                  '<a href="https://doi.org/10.1007/s10994-026-07183-y">doi: 10.1007/s10994-026-07183-y</a>.</p>',
                  proposedOnly=True,referenceKey='xu_bostrom_2026')
-    general_reference=(HERE/'proposed-references.bib').read_text().strip()
+    general_references=(HERE/'proposed-references.bib').read_text()
+    general_reference=re.search(r'(?ms)^@article\{ruff_review_2021,.*?^\}',general_references)[0]
     number=renderer.citations['ruff_review_2021']
     renderer.add('reference',general_reference,'../paper-review/proposed-references.bib',1,
                  '<p class="reference"><span>['+str(number)+']</span> L. Ruff et al., '
@@ -979,6 +1015,23 @@ def build(paper):
                  '<em>Proceedings of the IEEE</em>, 2021. '
                  '<a href="https://doi.org/10.1109/JPROC.2021.3052449">doi: 10.1109/JPROC.2021.3052449</a>.</p>',
                  proposedOnly=True,referenceKey='ruff_review_2021')
+    for key,description in (
+        ('miettinen_scalarizing_2002',
+         'K. Miettinen and M. M. Mäkelä, “On Scalarizing Functions in Multiobjective Optimization,” '
+         '<em>OR Spectrum</em>, vol. 24, no. 2, pp. 193–213, 2002. '
+         '<a href="https://doi.org/10.1007/s00291-001-0092-9">doi: 10.1007/s00291-001-0092-9</a>.'),
+        ('edaspy_2024',
+         'V. P. Soloviev, P. Larrañaga, and C. Bielza, '
+         '“EDAspy: An Extensible Python Package for Estimation of Distribution Algorithms,” '
+         '<em>Neurocomputing</em>, vol. 598, Art. no. 128043, 2024. '
+         '<a href="https://doi.org/10.1016/j.neucom.2024.128043">doi: 10.1016/j.neucom.2024.128043</a>.')):
+        entry=re.search(r'(?ms)^@article\{'+re.escape(key)+r',.*?^\}',general_references)
+        if not entry:raise ValueError('Missing optimization bibliography entry: '+key)
+        number=renderer.citations[key]
+        renderer.add('reference',entry[0],'../paper-review/proposed-references.bib',
+                     general_references[:entry.start()].count('\n')+1,
+                     '<p class="reference"><span>['+str(number)+']</span> '+description+'</p>',
+                     proposedOnly=True,referenceKey=key)
     cusum_references=(HERE/'cusum-related-references.bib').read_text()
     for key,description in (
         ('gong_nn_cusum_2024',

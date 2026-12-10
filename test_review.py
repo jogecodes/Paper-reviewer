@@ -22,11 +22,15 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==98
+assert len(data['initialProposals'])==104
 p=data['initialProposals'][0]
 pending_ids={
     'methodology-pareto-search-001',
     'methodology-pareto-search-002',
+    'methodology-calibration-search-heading',
+    'experimental-optimizer-eda-001',
+    'experimental-optimizer-eda-002',
+    'results-legacy-optimizer-001',
 }
 for proposal in data['initialProposals']:
     assert proposal['status']==('pending' if proposal['id'] in pending_ids else 'accepted')
@@ -48,7 +52,16 @@ for b in blocks.values():
 assert sum(b['kind']=='table' for b in blocks.values())==10
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
-assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==4
+assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==6
+
+# The proposed optimizer is an EDA; retain superseded descriptions only in the
+# original column and identify old numerical results as legacy data.
+proposed_body='\n'.join(proposals_by_block.get(b['id'],{}).get('proposedLatex',b['latex'])
+                        for b in data['blocks'] if b['kind']!='reference')
+assert 'NSGA' not in proposed_body and 'pymoo' not in proposed_body
+assert {'nsga2_paper','pymoo_citation'} <= set(data['bibliography']['removed'])
+assert {'miettinen_scalarizing_2002','edaspy_2024'} <= set(data['bibliography']['numbers'])
+assert 'Legacy objective-comparison results' in proposals_by_block['sections-5_results-005']['proposedLatex']
 
 # Real-number sets must render as R with double strokes, not as the indicator
 # symbol followed by R; preserve the separate indicator notation.
@@ -120,7 +133,7 @@ assert standalone_module.TextContent(left).text==standalone_module.TextContent(r
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
-assert len(numbers)==52 and len(data['bibliography']['removed'])==29
+assert len(numbers)==52 and len(data['bibliography']['removed'])==31
 assert list(numbers.values())==list(range(1,53))
 first_appearance=[]
 for block in data['blocks']:
