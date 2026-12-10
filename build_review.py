@@ -984,15 +984,29 @@ def build(paper):
                        if block['id']=='sections-4_experimental_setup-'+str(i).zfill(3))
                   for i in range(2,6)]
     if ([block['kind'] for block in goals_blocks]!=['heading','paragraph','list','paragraph']
-            or [block['kind'] for block in goals_draft.blocks]!=['heading','paragraph','list','paragraph']):
-        raise ValueError('Expected evaluation-goals heading, introduction, two analyses and closing paragraph')
+            or [block['kind'] for block in goals_draft.blocks]!=['heading','paragraph','list']):
+        raise ValueError('Expected approved evaluation goals without the removed closing paragraph')
     for number,(block,replacement) in enumerate(zip(goals_blocks,goals_draft.blocks),start=1):
         proposals.append(dict(id='experimental-goals-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
-                              reason=('Aprobación explícita de Jorge: marcar en verde el título Evaluation Goals, la introducción concisa y los dos análisis. Conservar simpler and richer alternatives, the latter including additional terms y la comparación con CUSUM calibrado con etiquetas como referencia empírica, no cota teórica. Introducir intrusion detection después, en datasets. No aplicar al manuscrito.' if number<=3 else
-                                      'Párrafo de cierre en revisión: Jorge observa repetición y prefiere presentar las métricas en Baselines and Evaluation Protocol. Propuesta en chat: retirar este cierre y conservar el control de scores fijos y las métricas en el protocolo, y la declaración post hoc en el diseño de ablación. Retirada todavía no aprobada.'),
-                              status='accepted' if number<=3 else 'pending',comment='',updatedAt=0))
+                              reason='Aprobación explícita de Jorge: marcar en verde el título Evaluation Goals, la introducción concisa y los dos análisis. Conservar simpler and richer alternatives, the latter including additional terms y la comparación con CUSUM calibrado con etiquetas como referencia empírica, no cota teórica. Introducir intrusion detection después, en datasets. No aplicar al manuscrito.',
+                              status='accepted',comment='',updatedAt=0))
+    goals_closing=goals_blocks[-1]
+    proposals.append(dict(id='experimental-goals-004',blockId=goals_closing['id'],
+                          originalHash=goals_closing['sourceHash'],proposedLatex='',proposedHtml='',
+                          reason='Retirada explícitamente aprobada por Jorge: eliminar todo el párrafo de cierre de Evaluation Goals. Conservar la discusión de métricas y scores fijos para el protocolo y la declaración exploratoria/post hoc para el diseño de ablación. Mostrar el original retirado en rojo; no modificar la fuente del manuscrito.',
+                          status='accepted',comment='',updatedAt=0))
+    datasets_opening=next(block for block in renderer.blocks
+                          if block['id']=='sections-4_experimental_setup-007')
+    datasets_text=(HERE/'experimental-datasets-overview.tex').read_text()
+    datasets_text='\n'.join(line for line in datasets_text.splitlines()
+                            if not line.lstrip().startswith('%')).strip()
+    proposals.append(dict(id='experimental-datasets-001',blockId=datasets_opening['id'],
+                          originalHash=datasets_opening['sourceHash'],proposedLatex=datasets_text,
+                          proposedHtml='<p>'+renderer.inline(datasets_text)+'</p>',
+                          reason='Primera propuesta de apertura de Datasets and Preprocessing: UCR, WUSTL y el conjunto ICS multivendor acordados, combinando anomalías generales e intrusion detection. Sustituir los seis datasets y Q1–Q4 heredados. La tabla, las cifras, las fuentes específicas y los detalles de preparación se revisarán después, sin inventar una partición de desarrollo/confirmación retrospectiva ni fijar nuevos datasets. No aplicar al manuscrito.',
+                          status='pending',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1144,6 +1158,9 @@ def build(paper):
                       and proposal['status'] in ('pending','needs_changes')),None)
     if goals_focus:
         initial_block=goals_focus['blockId']
+    datasets_focus=next(proposal for proposal in proposals if proposal['id']=='experimental-datasets-001')
+    if not goals_focus and datasets_focus['status'] in ('pending','needs_changes'):
+        initial_block=datasets_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,

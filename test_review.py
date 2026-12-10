@@ -22,10 +22,10 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==108
+assert len(data['initialProposals'])==109
 p=data['initialProposals'][0]
 pending_ids={
-    'experimental-goals-004',
+    'experimental-datasets-001',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
     'results-legacy-optimizer-001',
@@ -41,17 +41,22 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='sections-4_experimental_setup-005'
+assert next_block['id']=='sections-4_experimental_setup-007'
 assert proposals_by_block[next_block['id']]['status']=='pending'
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-001':break
     assert proposals_by_block.get(block['id'],{}).get('status',block.get('reviewStatus')) not in ('pending','needs_changes')
 goals=[proposal for proposal in data['initialProposals'] if proposal['id'].startswith('experimental-goals-')]
 assert len(goals)==4
-assert [proposal['status'] for proposal in goals]==['accepted','accepted','accepted','pending']
+assert all(proposal['status']=='accepted' for proposal in goals)
+assert goals[-1]['proposedHtml']=='' and goals[-1]['proposedLatex']==''
 goals_text='\n'.join(proposal['proposedLatex'] for proposal in goals)
 assert 'Evaluation Goals' in goals_text and 'Calibration design.' in goals_text and 'Decision performance.' in goals_text
-assert 'post hoc' in goals_text and 'payoff normalization' in goals_text
+assert 'payoff normalization' in goals_text
+datasets=proposals_by_block['sections-4_experimental_setup-007']
+assert datasets['status']=='pending'
+assert all(name in datasets['proposedLatex'] for name in ('UCR','WUSTL-IIoT-2021','ABB','Schneider','Siemens'))
+assert 'intrusion detection' in datasets['proposedLatex']
 assert not any(term in goals_text for term in ('Q1','Q2','Q3','Q4','CATS','reset'))
 flagged=blocks['methodology-pareto-search-selection-introduction']
 assert flagged['reviewFlag']=='supervisor' and flagged['reviewScope']=='inline'
