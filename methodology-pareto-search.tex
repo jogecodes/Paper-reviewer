@@ -6,6 +6,12 @@
 % remains under evaluation. Retain the augmentation and its fixed coefficient.
 % The coefficient is a secondary reference-solution preference, not an alarm target.
 % Do not claim insensitivity to its size before an epsilon-sensitivity check.
+% Pending numerical check on normal data only: epsilon from 1e-4 to 1e-8;
+% compare reference pairs, payoff scales and final pairs, not detection labels.
+% A proposed finite-grid alternative is epsilon_i = delta_i / 6, where delta_i
+% is the gap from the primary minimum to its next distinct normalized value.
+% This preserves a strict primary minimum on that finite set; it is not the
+% evaluated method and supplies no global guarantee for a continuous EDA search.
 % Study docs now live in /app/studies/wip/autocusum_v3/docs/.
 % Results and the objective ablation are being regenerated; do not insert the
 % supplied sum-selector numbers into the main tables before that set arrives.
@@ -28,7 +34,17 @@
 
 Calibrating $(\kappa,h)$ requires reconciling four competing objectives. AutoCUSUM first obtains four reference parameter pairs, each prioritizing a different objective, to establish the normalization scales. It then minimizes an equally weighted sum of the normalized objectives to obtain a single parameter pair for deployment. An estimation of distribution algorithm (EDA)~\cite{eda_larranaga_lozano_2002} performs the four reference searches and the final compromise search.
 
-Because these objectives have different scales, we normalize them using a payoff table built from four reference solutions, each prioritizing a different objective. Let $\mathcal{G}$ denote the set of evaluated parameter pairs. To choose the reference solutions, we first rescale each objective to $[0,1]$ across the evaluated candidates. Equal or nearly equal minima are distinguished by a small positive augmentation involving the remaining objectives~\cite{miettinen_scalarizing_2002}, with its coefficient fixed at $\varepsilon=10^{-6}$. This augmentation is used only to construct the reference solutions; the final selection uses equal weights. For each objective, its best value across $\mathcal{G}$ and its worst value among the reference solutions define the normalization range:
+Before the reference searches, the objectives are rescaled to $[0,1]$; we denote these rescaled values by $\widetilde{J}_i(\kappa,h)$. Each reference pair is obtained by approximately solving one of the following augmented problems over the search space defined in Component 1~\cite{miettinen_scalarizing_2002}:
+
+\begin{equation}
+\label{eq:payoff_augmentation}
+\min_{\kappa,h}\left[\widetilde{J}_i(\kappa,h)+\varepsilon\sum_{j\neq i}\widetilde{J}_j(\kappa,h)\right],
+\qquad i=1,\ldots,4,\quad\varepsilon=10^{-6}.
+\end{equation}
+
+The augmentation distinguishes equal or nearly equal minima using the remaining objectives. Since each rescaled objective lies in $[0,1]$, its total contribution is at most $3\varepsilon=3\times10^{-6}$. We keep this coefficient fixed across datasets. The augmentation is used only to construct the reference pairs; the final compromise search uses equal weights.
+
+The objective values at the four reference pairs form the payoff table used for final normalization. Let $\mathcal{G}$ denote the set of evaluated parameter pairs. For each objective, its best observed value across $\mathcal{G}$ and its worst value among the reference solutions define the normalization range:
 
 \begin{equation}
 \label{eq:payoff_normalization}

@@ -918,7 +918,8 @@ def build(paper):
     pareto_draft.parse(pareto_source,(HERE/'methodology-pareto-search.tex').read_text())
     pareto_draft_blocks=pareto_draft.blocks
     if [block['kind'] for block in pareto_draft_blocks]!=[
-            'heading','paragraph','paragraph','equation','paragraph','equation','paragraph']:
+            'heading','paragraph','paragraph','equation','paragraph','paragraph',
+            'equation','paragraph','equation','paragraph']:
         raise ValueError('Expected equal-weight scalarization, payoff normalization and parameter selection')
     heading=renderer.blocks[pareto_position]
     proposals.append(dict(id='methodology-calibration-search-heading',blockId=heading['id'],
@@ -930,10 +931,13 @@ def build(paper):
         proposals.append(dict(id='methodology-pareto-search-'+str(number).zfill(3),
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'],proposedHtml=replacement['html'],
-                              reason='Decisiones de Jorge: suma de pesos iguales con normalización por tabla de pagos; conservar la pequeña augmentación de las referencias con epsilon=1e-6, ahora respaldada por Miettinen y Mäkelä; EDA para la implementación práctica. Explicar el escalado preliminar en prosa sin F_i ni una ecuación adicional de anclas. Mantener el mínimo global y el peor valor entre las referencias, no sustituirlos por normalización sobre un frente. Configuración de EDA y validación frente a rejilla pendientes del estudio. Todo Component 3 sigue amarillo, Component 2 aprobado y las fuentes del manuscrito intactas.',
+                              reason='Decisiones de Jorge: suma de pesos iguales con normalización por tabla de pagos; conservar la augmentación con epsilon=1e-6 respaldada por Miettinen y Mäkelä; EDA para la implementación práctica. Presentar primero la construcción de las referencias y recuperar su ecuación a petición de Jorge, usando J_i con tilde para el escalado preliminar. Justificar la magnitud mediante la cota 3 epsilon tras escalar a [0,1]; no afirmar estabilidad del resultado sin comprobarla. Mantener el mínimo global y el peor valor entre las referencias, no sustituirlos por normalización sobre un frente. Configuración de EDA y validación frente a rejilla pendientes del estudio. Todo Component 3 sigue amarillo, Component 2 aprobado y las fuentes del manuscrito intactas.',
                               status='pending',comment='',updatedAt=0))
     pareto_insertion=renderer.blocks.index(pareto_blocks[-1])+1
     for offset,(block,block_id) in enumerate(zip(pareto_draft_blocks[3:],(
+            'methodology-pareto-search-augmentation',
+            'methodology-pareto-search-augmentation-rationale',
+            'methodology-pareto-search-payoff-introduction',
             'methodology-pareto-search-normalization',
             'methodology-pareto-search-selection-introduction',
             'methodology-pareto-search-selection',
