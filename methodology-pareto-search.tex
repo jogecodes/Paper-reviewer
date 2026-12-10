@@ -44,7 +44,7 @@ Before constructing the reference pairs, the objectives are rescaled to $[0,1]$ 
 \qquad i=1,\ldots,4.
 \end{equation}
 
-In case of a tie, we select the pair with the smallest $\kappa$ and then the smallest $h$. We use the previously computed search space limits to simplify reference-pair construction: $\kappa=\kappa_{\min}$ for minimizing $\kappa$, $h=h_{\min}$ for minimizing $h$, and $h=h_{\max}(\kappa)$ for minimizing $J_{\mathrm{alarm}}$. The reference pair for $J_{\max}$ is directly $(\kappa_{\max},h_{\min})$.
+In case of a tie, we select the pair with the smallest $\kappa$ and then the smallest $h$. We use the previously computed search space limits to simplify the search for each reference pair. For the $\kappa$ objective, we fix $\kappa=\kappa_{\min}$ and select $h$ using the remaining objectives. For the $h$ objective, we fix $h=h_{\min}$ and select $\kappa$. For $J_{\mathrm{alarm}}$, setting $h=h_{\max}(\kappa)$ gives zero calibration alarms, leaving a search over $\kappa$. The $J_{\max}$ reference is obtained directly as $(\kappa_{\max},h_{\min})$.
 
 For $\kappa=\kappa_{\min}$, the secondary optimum over $h$ is found among $h_{\min}$ and the observed CUSUM values, using one sort of the accumulated sequence. The two remaining secondary problems use deterministic one-dimensional scans over $\kappa$ with local refinement. These scans approximate the secondary minima without assuming unimodality or guaranteeing global optimality.
 

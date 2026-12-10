@@ -1094,6 +1094,12 @@ def build(paper):
         if review_statuses.get(block['id'],block.get('reviewStatus')) in ('pending','needs_changes'):
             initial_block=block['id']
             break
+    # Jorge is discussing reference construction; retain earlier yellow blocks
+    # while centering the current paragraph on manual refresh.
+    reference_focus=next(block for block in renderer.blocks
+                         if block['id']=='methodology-pareto-search-reference-minimizers')
+    if reference_focus.get('reviewStatus') in ('pending','needs_changes'):
+        initial_block=reference_focus['id']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
