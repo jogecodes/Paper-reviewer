@@ -1103,7 +1103,7 @@ def build(paper):
                               status='accepted',comment='',updatedAt=0))
     for block_id,proposal_id,filename in (
         ('sections-4_experimental_setup-012','experimental-intrusion-heading-001','experimental-intrusion-heading.tex'),
-        ('sections-4_experimental_setup-013','experimental-intrusion-motivation-drop-001',None),
+        ('sections-4_experimental_setup-013','experimental-intrusion-motivation-001','experimental-intrusion-motivation.tex'),
         ('sections-4_experimental_setup-014','experimental-wustl-description-001','experimental-wustl-description.tex')):
         block=next(item for item in renderer.blocks if item['id']==block_id)
         if filename:
@@ -1113,10 +1113,17 @@ def build(paper):
                     if block['kind']=='heading' else '<p>'+renderer.inline(text)+'</p>')
         else:
             text=markup=''
+        if proposal_id=='experimental-intrusion-motivation-001':
+            block['reviewFlag']='supervisor'
+            block['reviewScope']='inline'
+            block['reviewQuestion']='Mismo tema PC single-incident: encuadre detection-to-intervention y exclusión de recuperación/rearme. No duplicar el tema en PC_DISCUSSION.md.'
+            excerpt=renderer.inline(text[text.index('Our evaluation focuses on this detection-to-intervention stage'):])
+            if markup.count(excerpt)!=1:raise ValueError('Expected one intrusion evaluation-scope sentence')
+            markup=markup.replace(excerpt,'<span class="supervisor-excerpt" title="Consultar: PC — mismo tema single-incident">'+excerpt+'</span>',1)
         block['originalReviewStatus']='removed'
         proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Siguiente propuesta tras UCR: encabezado Intrusion Detection Datasets, retirar la motivación genérica Industry 4.0/transformer ya tratada en la introducción y sustituir el split WUSTL obsoleto por la receta actual: fuente oficial, orden por fin de flujo con empates, cuatro bloques con normalidad intercalada, elección de periodos normales y pool train/calib con 20% final. Mantener amarillo para revisión; originales sustituidos en rojo. ICS-NAD se describirá después, sin inventar sus cortes ni afirmar cronología train-before-test. Verificado en datasets/recipes/wustl_iiot.py; no aplicar al manuscrito.',
+                              reason='Propuesta tras UCR: Intrusion Detection Datasets, motivación operativa streaming con normalidad aprendible, ataques imprevistos y episodios compactos como unidades de análisis, y receta WUSTL actual. Jorge solicita verla con la frase Grouping detections into compact alarm episodes. NIST SP 800-82r3 respalda regularidad OT y gestión de alertas; Ruff respalda la motivación de anomalías desconocidas. La utilidad downstream se presenta como motivación, no como resultado medido. Alcance detection-to-intervention cyan: mismo tema PC, no nueva cuestión. Mantener amarillo, originales sustituidos en rojo. Receta verificada en datasets/recipes/wustl_iiot.py; no afirmar cronología train-before-test ni aplicar al manuscrito.',
                               status='pending',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
@@ -1210,6 +1217,10 @@ def build(paper):
          '<em>Scientific Data</em>, vol. 13, Art. no. 399, 2026. '
          '<a href="https://doi.org/10.1038/s41597-026-06738-x">doi: 10.1038/s41597-026-06738-x</a>. '
          '<a href="https://doi.org/10.57760/sciencedb.25938">Dataset release</a>.'),
+        ('nist_ot_security_2023',
+         'K. Stouffer et al., <em>Guide to Operational Technology (OT) Security</em>, '
+         'National Institute of Standards and Technology, NIST SP 800-82 Rev. 3, September 2023. '
+         '<a href="https://doi.org/10.6028/NIST.SP.800-82r3">doi: 10.6028/NIST.SP.800-82r3</a>.'),
         ('deb_payoff_2008',
          'K. Deb, K. Miettinen, and S. Chaudhuri, '
          '“Estimating Nadir Objective Vector: Hybrid of Evolutionary and Local Search,” '
@@ -1282,7 +1293,7 @@ def build(paper):
                       and proposal['status'] in ('pending','needs_changes')),None)
     if goals_focus:
         initial_block=goals_focus['blockId']
-    datasets_focus=next((proposal for proposal in proposals if proposal['id'] in ('experimental-datasets-preprocessing-001','experimental-ucr-description-001','experimental-wustl-description-001') and proposal['status'] in ('pending','needs_changes')),None)
+    datasets_focus=next((proposal for proposal in proposals if proposal['id'] in ('experimental-datasets-preprocessing-001','experimental-ucr-description-001','experimental-intrusion-motivation-001','experimental-wustl-description-001') and proposal['status'] in ('pending','needs_changes')),None)
     if not goals_focus and datasets_focus:
         initial_block=datasets_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,

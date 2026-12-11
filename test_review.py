@@ -29,7 +29,7 @@ p=data['initialProposals'][0]
 pending_ids={
     'experimental-scorer-eligibility-001',
     'experimental-intrusion-heading-001',
-    'experimental-intrusion-motivation-drop-001',
+    'experimental-intrusion-motivation-001',
     'experimental-wustl-description-001',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
@@ -48,7 +48,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='sections-4_experimental_setup-014'
+assert next_block['id']=='sections-4_experimental_setup-013'
 assert proposals_by_block[next_block['id']]['status']=='pending'
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
@@ -103,7 +103,7 @@ for b in blocks.values():
 assert sum(b['kind']=='table' for b in blocks.values())==10
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
-assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==11
+assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==12
 
 # The proposed optimizer is an EDA; retain superseded descriptions only in the
 # original column and identify old numerical results as legacy data.
@@ -187,7 +187,7 @@ assert standalone_module.TextContent(left).text==standalone_module.TextContent(r
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
-assert len(numbers)==50 and len(data['bibliography']['removed'])==38
+assert len(numbers)==51 and len(data['bibliography']['removed'])==38
 assert list(numbers.values())==list(range(1,len(numbers)+1))
 first_appearance=[]
 for block in data['blocks']:
@@ -263,7 +263,7 @@ excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',flagged[
 assert excerpt=='If an objective has zero payoff range, its preliminary min–max scaling is retained.'
 assert 'For a nonzero payoff range' not in excerpt
 assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
-assert 'PC: 5</button>' in (HERE/'comparador.html').read_text()
+assert 'PC: 6</button>' in (HERE/'comparador.html').read_text()
 contributions=next(p for p in data['initialProposals'] if p['id']=='intro-opening-009')
 contributions_block=blocks[contributions['blockId']]
 assert contributions_block['reviewFlag']=='supervisor' and contributions_block['reviewScope']=='inline'
@@ -275,7 +275,7 @@ assert 'This paper introduces' not in scope_excerpt
 scope_block=preview.blocks['proposed-'+contributions['blockId']]
 assert {'approved','supervisor-review','supervisor-inline'} <= set(scope_block['class'].split())
 assert sum('supervisor-review' in preview.blocks[id]['class'].split()
-           for id in preview.order if id.startswith('proposed-'))==5
+           for id in preview.order if id.startswith('proposed-'))==6
 
 ucr=proposals_by_block['sections-4_experimental_setup-011']
 assert ucr['status']=='accepted' and ucr['proposedHtml'].count('<p>')==1
