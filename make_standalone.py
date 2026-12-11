@@ -128,7 +128,7 @@ def build():
             if block.get('proposedOnly') and side=='original':content=''
             elif block.get('proposedOnly') and block['kind']=='paragraph' and review_status!='accepted' and block.get('reviewFlag')!='supervisor':
                 content='<p><mark class="word-added">'+html.escape(TextContent(content).text)+'</mark></p>'
-            if block['id'] in differences and not (side=='original' and review_status=='accepted'):
+            if block['id'] in differences and not (side=='original' and review_status in ('accepted','removed')):
                 content=differences[block['id']][0 if side=='original' else 1]
             elif proposal and side=='proposed':
                 content=proposal['proposedHtml']
@@ -137,7 +137,7 @@ def build():
                 if proposal and side=='proposed':
                     content=html.escape(TextContent(content).text)
                 content='<'+tag+'>'+content+'</'+tag+'>'
-            removed=side=='original' and proposal is not None and not proposal['proposedHtml'].strip()
+            removed=side=='original' and (review_status=='removed' or (proposal is not None and not proposal['proposedHtml'].strip()))
             classes='paper-block '+side+(' removed' if removed else ' approved' if review_status=='accepted' else ' provisional' if review_status=='provisional' else ' changed' if review_status in ('pending','needs_changes') else '')
             if block.get('reviewFlag')=='supervisor':
                 classes+=' supervisor-review'

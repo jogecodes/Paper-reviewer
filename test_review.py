@@ -240,6 +240,13 @@ assert 'approved' in table_right['class'].split()
 assert blocks['sections-4_experimental_setup-008']['originalReviewStatus']=='accepted'
 assert {'approved','supervisor-review','supervisor-inline'} <= set(preview.blocks['proposed-sections-4_experimental_setup-009']['class'].split())
 assert 'Main ablation analyses and comparative evaluation' in table_right['text']
+for block_id in ('sections-4_experimental_setup-010','sections-4_experimental_setup-011'):
+    assert blocks[block_id]['originalReviewStatus']=='removed'
+    left=preview.blocks['original-'+block_id];right=preview.blocks['proposed-'+block_id]
+    assert 'removed' in left['class'].split() and 'changed' not in left['class'].split()
+    assert left['text']==standalone_module.TextContent(blocks[block_id]['html']).text
+    assert 'changed' in right['class'].split() and 'removed' not in right['class'].split()
+
 guard=preview.blocks['proposed-methodology-pareto-search-selection-introduction']
 assert 'supervisor-review' in guard['class'].split()
 assert {'approved','supervisor-inline'} <= set(guard['class'].split())

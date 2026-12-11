@@ -1057,6 +1057,7 @@ def build(paper):
         ('sections-4_experimental_setup-010','experimental-ucr-heading-001','experimental-ucr-heading.tex'),
         ('sections-4_experimental_setup-011','experimental-ucr-description-001','experimental-ucr-description.tex')):
         block=next(item for item in renderer.blocks if item['id']==block_id)
+        block['originalReviewStatus']='removed'
         text='\n'.join(line for line in (HERE/filename).read_text().splitlines()
                        if not line.lstrip().startswith('%')).strip()
         markup='<h3>'+renderer.inline(re.fullmatch(r'\\subsubsection\{(.*)\}',text)[1])+'</h3>' if block['kind']=='heading' else '<p>'+renderer.inline(text)+'</p>'
