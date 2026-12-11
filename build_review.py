@@ -1123,8 +1123,8 @@ def build(paper):
         block['originalReviewStatus']='removed'
         proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Propuesta tras UCR: Intrusion Detection Datasets, motivación operativa streaming con normalidad aprendible, ataques imprevistos y episodios compactos como unidades de análisis, y receta WUSTL actual. Jorge solicita verla con la frase Grouping detections into compact alarm episodes. NIST SP 800-82r3 respalda regularidad OT y gestión de alertas; Ruff respalda la motivación de anomalías desconocidas. La utilidad downstream se presenta como motivación, no como resultado medido. Alcance detection-to-intervention cyan: mismo tema PC, no nueva cuestión. Mantener amarillo, originales sustituidos en rojo. Receta verificada en datasets/recipes/wustl_iiot.py; no afirmar cronología train-before-test ni aplicar al manuscrito.',
-                              status='pending',comment='',updatedAt=0))
+                              reason='Jorge aprueba el encabezado y la motivación operativa de Intrusion Detection Datasets: verde salvo el alcance detection-to-intervention cyan, mismo tema PC sin resolver. Episodios compactos como unidades de análisis; utilidad downstream como motivación, no resultado medido. NIST SP 800-82r3 respalda regularidad OT y gestión de alertas; Ruff, anomalías desconocidas. Siguiente propuesta WUSTL amarilla, receta verificada en datasets/recipes/wustl_iiot.py. Originales sustituidos en rojo. No afirmar cronología train-before-test ni aplicar al manuscrito.',
+                              status=('pending' if proposal_id=='experimental-wustl-description-001' else 'accepted'),comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (

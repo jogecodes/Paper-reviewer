@@ -28,8 +28,6 @@ assert len(data['initialProposals'])==124
 p=data['initialProposals'][0]
 pending_ids={
     'experimental-scorer-eligibility-001',
-    'experimental-intrusion-heading-001',
-    'experimental-intrusion-motivation-001',
     'experimental-wustl-description-001',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
@@ -48,7 +46,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='sections-4_experimental_setup-013'
+assert next_block['id']=='sections-4_experimental_setup-014'
 assert proposals_by_block[next_block['id']]['status']=='pending'
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
