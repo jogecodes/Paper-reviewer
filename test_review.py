@@ -35,7 +35,7 @@ pending_ids={
     'results-legacy-optimizer-001',
 }
 for proposal in data['initialProposals']:
-    expected_status=('provisional' if proposal['id']=='experimental-datasets-001' else
+    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001') else
                      'pending' if proposal['id'] in pending_ids else 'accepted')
     assert proposal['status']==expected_status
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
@@ -68,7 +68,7 @@ assert blocks[datasets['blockId']]['reviewScope']=='inline'
 retention_excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',datasets['proposedHtml'],re.S)[1]
 assert retention_excerpt=='we retain only test cases for which at least one upstream scorer passes the score-level discrimination screening. Eligibility is assessed using test labels'
 datasets_table=proposals_by_block['sections-4_experimental_setup-008']
-assert datasets_table['status']=='accepted'
+assert datasets_table['status']=='provisional'
 preprocessing=proposals_by_block['sections-4_experimental_setup-009']
 assert preprocessing['status']=='accepted'
 assert all(term in preprocessing['proposedLatex'] for term in ('normal data','training set','calibration set','a period of normal operation','within that initial normal period','last anomalous observation'))
@@ -241,7 +241,7 @@ assert blocks['sections-4_experimental_setup-007']['originalReviewStatus']=='acc
 table_left=preview.blocks['original-sections-4_experimental_setup-008']
 table_right=preview.blocks['proposed-sections-4_experimental_setup-008']
 assert 'approved' in table_left['class'].split()
-assert 'approved' in table_right['class'].split()
+assert 'provisional' in table_right['class'].split() and 'approved' not in table_right['class'].split()
 assert blocks['sections-4_experimental_setup-008']['originalReviewStatus']=='accepted'
 assert {'approved','supervisor-review','supervisor-inline'} <= set(preview.blocks['proposed-sections-4_experimental_setup-009']['class'].split())
 assert 'Main ablation analyses and comparative evaluation' in table_right['text']

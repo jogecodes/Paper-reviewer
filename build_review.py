@@ -1057,8 +1057,8 @@ def build(paper):
     proposals.append(dict(id='experimental-datasets-table-001',blockId=datasets_table['id'],
                           originalHash=datasets_table['sourceHash'],
                           proposedLatex=table_replacement['latex'],proposedHtml=table_replacement['html'],
-                          reason='Aprobación explícita de Jorge: marcar la tabla verde en ambas columnas, conservar cifras 87/4/53 sin unidades repetidas en celdas y mantener la explicación de los recuentos en la leyenda. Fuentes verificadas: Wu/Keogh TKDE 2023, release WUSTL 2021, Zhou et al. Scientific Data 2026 / ICS-NAD. Función ICS: Comparative evaluation; intrusion-detection application. Ventanas, preparación e inicios se explicarán aparte. Conservar original íntegro. No afirmar holdouts retrospectivamente intactos ni aplicar al manuscrito.',
-                          status='accepted',comment='',updatedAt=0))
+                          reason='Jorge solicita ahora lavanda provisional para la tabla propuesta, manteniendo el original verde ya revisado; conservar cifras 87/4/53 sin unidades repetidas en celdas y mantener la explicación de los recuentos en la leyenda. Fuentes verificadas: Wu/Keogh TKDE 2023, release WUSTL 2021, Zhou et al. Scientific Data 2026 / ICS-NAD. Función ICS: Comparative evaluation; intrusion-detection application. Ventanas, preparación e inicios se explicarán aparte. Conservar original íntegro. No afirmar holdouts retrospectivamente intactos ni aplicar al manuscrito.',
+                          status='provisional',comment='',updatedAt=0))
     preprocessing=next(block for block in renderer.blocks
                        if block['id']=='sections-4_experimental_setup-009')
     preprocessing_text='\n'.join(line for line in (HERE/'experimental-datasets-preprocessing.tex').read_text().splitlines()
