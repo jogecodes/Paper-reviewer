@@ -24,10 +24,9 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==118
+assert len(data['initialProposals'])==117
 p=data['initialProposals'][0]
 pending_ids={
-    'experimental-datasets-screening-001',
     'experimental-scorer-eligibility-001',
     'experimental-ucr-heading-001',
     'experimental-ucr-description-001',
@@ -48,7 +47,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='experimental-datasets-screening-introduction'
+assert next_block['id']=='sections-4_experimental_setup-011'
 assert proposals_by_block[next_block['id']]['status']=='pending'
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
@@ -276,12 +275,14 @@ assert sum('supervisor-review' in preview.blocks[id]['class'].split()
 ucr=proposals_by_block['sections-4_experimental_setup-011']
 assert ucr['status']=='pending' and ucr['proposedHtml'].count('<p>')==1
 assert '87 series' not in ucr['proposedLatex'] and 'ROC-AUC' not in ucr['proposedLatex']
-shared_screening=proposals_by_block['experimental-datasets-screening-introduction']
+shared_screening=proposals_by_block['sections-4_experimental_setup-007']
 eligibility=proposals_by_block['experimental-scorer-eligibility']
-assert all(term in shared_screening['proposedLatex'] for term in ('Across datasets','at least one eligible scorer','test labels',r'\ref{subsec:baselines}'))
+assert all(term in shared_screening['proposedLatex'] for term in ('To focus the comparison on the decision stage','test labels','retained evaluation cases',r'\ref{subsec:baselines}'))
 assert all(term in eligibility['proposedLatex'] for term in ('test labels','1,500','three training seeds','0.70',r'25\%','0.60','same retained score streams'))
 block_order=list(blocks)
-assert block_order.index('experimental-datasets-screening-introduction') < block_order.index('sections-4_experimental_setup-008')
+assert 'experimental-datasets-screening-introduction' not in blocks
+assert block_order.index(shared_screening['blockId']) < block_order.index('sections-4_experimental_setup-008')
+assert shared_screening['proposedHtml'].count('<p>')==1
 assert block_order.index('sections-4_experimental_setup-021') < block_order.index('experimental-scorer-eligibility') < block_order.index('sections-4_experimental_setup-022')
 ucr_markup=ucr['proposedHtml']
 representation=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',ucr_markup,re.S)[1]

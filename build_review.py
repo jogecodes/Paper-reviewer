@@ -1014,15 +1014,13 @@ def build(paper):
     proposals.append(dict(id='experimental-datasets-001',blockId=datasets_opening['id'],
                           originalHash=datasets_opening['sourceHash'],proposedLatex=datasets_text,
                           proposedHtml='<p>'+renderer.inline(datasets_text)+'</p>',
-                          reason='Jorge solicita lavanda provisional solo en la columna propuesta, porque podrían añadirse datasets. El original ya está revisado y permanece verde. Conservar UCR/WUSTL/ICS como inventario provisional, no lista definitiva. Todo lo amarillo anterior está aprobado; conservar cyan PC, rojo de eliminaciones y otros pasajes provisionales. Tabla, cifras, fuentes y preparación se revisarán después. No aplicar al manuscrito.',
+                          reason='Jorge solicita lavanda provisional solo en la columna propuesta, porque podrían añadirse datasets. El original ya está revisado y permanece verde. Conservar UCR/WUSTL/ICS como inventario provisional, no lista definitiva. Todo lo amarillo anterior está aprobado; conservar cyan PC, rojo de eliminaciones y otros pasajes provisionales. Jorge aprueba unir al final la motivación del screening, su uso de etiquetas y la referencia al protocolo y a la tabla. El párrafo conjunto conserva lavanda provisional por el inventario de datasets; original verde y tabla aprobada intactos. No aplicar al manuscrito.',
                           status='provisional',comment='',updatedAt=0))
-    # Keep case-count interpretation near the dataset table, and the complete
-    # screening rule after models/seeds in the evaluation protocol.
+    # The short screening rationale is joined to the dataset opening; complete
+    # criteria remain after models/seeds in the evaluation protocol.
     for block_id,proposal_id,filename,target_id in (
-        ('experimental-datasets-screening-introduction','experimental-datasets-screening-001',
-         'experimental-datasets-screening-introduction.tex','sections-4_experimental_setup-008'),
         ('experimental-scorer-eligibility','experimental-scorer-eligibility-001',
-         'experimental-scorer-eligibility.tex','sections-4_experimental_setup-022')):
+         'experimental-scorer-eligibility.tex','sections-4_experimental_setup-022'),):
         text='\n'.join(line for line in (HERE/filename).read_text().splitlines()
                        if not line.lstrip().startswith('%')).strip()
         addition=renderer.add('paragraph',text,'../paper-review/'+filename,1,
@@ -1258,7 +1256,7 @@ def build(paper):
                       and proposal['status'] in ('pending','needs_changes')),None)
     if goals_focus:
         initial_block=goals_focus['blockId']
-    datasets_focus=next((proposal for proposal in proposals if proposal['id'] in ('experimental-datasets-screening-001','experimental-datasets-preprocessing-001','experimental-ucr-description-001') and proposal['status'] in ('pending','needs_changes')),None)
+    datasets_focus=next((proposal for proposal in proposals if proposal['id'] in ('experimental-datasets-preprocessing-001','experimental-ucr-description-001') and proposal['status'] in ('pending','needs_changes')),None)
     if not goals_focus and datasets_focus:
         initial_block=datasets_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
