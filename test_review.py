@@ -63,6 +63,10 @@ datasets=proposals_by_block['sections-4_experimental_setup-007']
 assert datasets['status']=='provisional'
 assert all(name in datasets['proposedLatex'] for name in ('UCR','WUSTL-IIoT-2021','ABB','Schneider','Siemens'))
 assert 'intrusion detection' in datasets['proposedLatex']
+assert blocks[datasets['blockId']]['reviewFlag']=='supervisor'
+assert blocks[datasets['blockId']]['reviewScope']=='inline'
+retention_excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',datasets['proposedHtml'],re.S)[1]
+assert retention_excerpt=='we retain only test cases for which at least one upstream scorer passes the score-level discrimination screening'
 datasets_table=proposals_by_block['sections-4_experimental_setup-008']
 assert datasets_table['status']=='accepted'
 preprocessing=proposals_by_block['sections-4_experimental_setup-009']
@@ -258,7 +262,7 @@ excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',flagged[
 assert excerpt=='If an objective has zero payoff range, its preliminary min–max scaling is retained.'
 assert 'For a nonzero payoff range' not in excerpt
 assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
-assert 'PC: 4</button>' in (HERE/'comparador.html').read_text()
+assert 'PC: 5</button>' in (HERE/'comparador.html').read_text()
 contributions=next(p for p in data['initialProposals'] if p['id']=='intro-opening-009')
 contributions_block=blocks[contributions['blockId']]
 assert contributions_block['reviewFlag']=='supervisor' and contributions_block['reviewScope']=='inline'
@@ -270,7 +274,7 @@ assert 'This paper introduces' not in scope_excerpt
 scope_block=preview.blocks['proposed-'+contributions['blockId']]
 assert {'approved','supervisor-review','supervisor-inline'} <= set(scope_block['class'].split())
 assert sum('supervisor-review' in preview.blocks[id]['class'].split()
-           for id in preview.order if id.startswith('proposed-'))==4
+           for id in preview.order if id.startswith('proposed-'))==5
 
 ucr=proposals_by_block['sections-4_experimental_setup-011']
 assert ucr['status']=='pending' and ucr['proposedHtml'].count('<p>')==1

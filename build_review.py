@@ -1011,10 +1011,19 @@ def build(paper):
     datasets_text=(HERE/'experimental-datasets-overview.tex').read_text()
     datasets_text='\n'.join(line for line in datasets_text.splitlines()
                             if not line.lstrip().startswith('%')).strip()
+    datasets_opening['reviewFlag']='supervisor'
+    datasets_opening['reviewScope']='inline'
+    datasets_opening['reviewQuestion']='Consultar con PC: ¿es aceptable seleccionar los casos evaluados mediante screening de scorers con etiquetas de test? Precisar el alcance condicionado a scorers discriminativos, la selección post hoc y la comparación sobre los mismos casos; no confundirlo con calibrar AutoCUSUM con etiquetas.'
+    datasets_markup='<p>'+renderer.inline(datasets_text)+'</p>'
+    retention='we retain only test cases for which at least one upstream scorer passes the score-level discrimination screening'
+    retention_excerpt=renderer.inline(retention)
+    if datasets_markup.count(retention_excerpt)!=1:raise ValueError('Expected one retained-case screening clause')
+    datasets_markup=datasets_markup.replace(retention_excerpt,
+        '<span class="supervisor-excerpt" title="Consultar: PC — aceptabilidad del screening de casos">'+retention_excerpt+'</span>',1)
     proposals.append(dict(id='experimental-datasets-001',blockId=datasets_opening['id'],
                           originalHash=datasets_opening['sourceHash'],proposedLatex=datasets_text,
-                          proposedHtml='<p>'+renderer.inline(datasets_text)+'</p>',
-                          reason='Jorge solicita lavanda provisional solo en la columna propuesta, porque podrían añadirse datasets. El original ya está revisado y permanece verde. Conservar UCR/WUSTL/ICS como inventario provisional, no lista definitiva. Todo lo amarillo anterior está aprobado; conservar cyan PC, rojo de eliminaciones y otros pasajes provisionales. Jorge aprueba unir al final la motivación del screening, su uso de etiquetas y la referencia al protocolo y a la tabla. El párrafo conjunto conserva lavanda provisional por el inventario de datasets; original verde y tabla aprobada intactos. No aplicar al manuscrito.',
+                          proposedHtml=datasets_markup,
+                          reason='Jorge solicita lavanda provisional solo en la columna propuesta, porque podrían añadirse datasets. El original ya está revisado y permanece verde. Conservar UCR/WUSTL/ICS como inventario provisional, no lista definitiva. Todo lo amarillo anterior está aprobado; conservar cyan PC, rojo de eliminaciones y otros pasajes provisionales. Jorge aprueba unir al final la motivación del screening, su uso de etiquetas y la referencia al protocolo y a la tabla. Jorge solicita cyan únicamente para la cláusula de retener casos con al menos un scorer que supera el screening, y un nuevo tema PC sobre su aceptabilidad. El resto del párrafo conserva lavanda provisional por el inventario; original verde y tabla aprobada intactos. No aplicar al manuscrito.',
                           status='provisional',comment='',updatedAt=0))
     # The short screening rationale is joined to the dataset opening; complete
     # criteria remain after models/seeds in the evaluation protocol.
