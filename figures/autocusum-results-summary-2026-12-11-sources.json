@@ -1,0 +1,42 @@
+{
+  "created_utc": "2026-12-11T12:03:05.015990+00:00",
+  "source_directory": "/app/studies/wip/autocusum_v3/results",
+  "datasets": [
+    "UCR",
+    "WUSTL",
+    "ICS"
+  ],
+  "metric": "S3",
+  "sources": {
+    "ablation_hcond_lex_scores.csv": "ce480dcbffdc34203c506e07c1e91cd33d69c4f052e921f61173c20793315a9f",
+    "summary_scores.csv": "dc8f17cb17f3ebc205ae2db28a776ce23bb8bc8367823e53c5a552a8554f8c3f",
+    "ci_all.csv": "83034810da07b3e998829488e566db12088825d5a5d9729d26e07c41024a5cd1",
+    "payoff_check_summary.csv": "7ce47e4020ef575c075907510128d1b881aac629421f6ad8371ff759d6875887"
+  },
+  "recipe_M_rank": 16,
+  "comparison_differences": {
+    "UCR": {
+      "best_default": "EWMA .2,2.962",
+      "difference": 0.05485166569590305,
+      "lo": -0.01797336082804673,
+      "hi": 0.12289934552012188
+    },
+    "WUSTL": {
+      "best_default": "SPOT 1e-3,.98",
+      "difference": 0.4525027175356323,
+      "lo": 0.1612807561953864,
+      "hi": 0.7437246788758786
+    },
+    "ICS": {
+      "best_default": "Page-Hinkley river",
+      "difference": 0.37075939490859267,
+      "lo": 0.33858143045117195,
+      "hi": 0.40639049793423165
+    }
+  },
+  "notes": [
+    "Objective ablation uses lexicographic grid-specific references, exact smallest-pair ties.",
+    "Normalization and comparative AutoCUSUM values use practical EDA seed means.",
+    "No CATS or reset ablation. No manuscript/viewer prose or experiment output modified."
+  ]
+}
