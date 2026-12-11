@@ -1099,7 +1099,24 @@ def build(paper):
             markup=markup.replace(excerpt,'<span class="supervisor-excerpt" title="Consultar: PC — representación temporal de 64 valores">'+excerpt+'</span>',1)
         proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Primera propuesta amarilla de preparación UCR: sustituir benchmarks obsoletos por UCR, partición normal suministrada, 20% de filas para calibración, representación de 64 valores y etiquetas alineadas con su contenido. Representación de 64 valores cyan para PC. El screening compartido se introduce antes de la tabla y los criterios completos van al protocolo; no repetir aquí los 87 casos ya en la tabla. No afirmar evaluación sin selección informada por etiquetas. Verificado en recipes/ucr21/README.md y builders/ucr21_lead_attack/build.py. No aplicar al manuscrito.',
+                              reason='Jorge aprueba avanzar tras retirar el cierre repetido sobre el corte del test: UCR verde salvo la frase de 64 valores cyan. Preparación UCR: sustituir benchmarks obsoletos por UCR, partición normal suministrada, 20% de filas para calibración, representación de 64 valores y etiquetas alineadas con su contenido. Representación de 64 valores cyan para PC. El screening compartido se introduce antes de la tabla y los criterios completos van al protocolo; no repetir aquí los 87 casos ya en la tabla. No afirmar evaluación sin selección informada por etiquetas. Verificado en recipes/ucr21/README.md y builders/ucr21_lead_attack/build.py. No aplicar al manuscrito.',
+                              status='accepted',comment='',updatedAt=0))
+    for block_id,proposal_id,filename in (
+        ('sections-4_experimental_setup-012','experimental-intrusion-heading-001','experimental-intrusion-heading.tex'),
+        ('sections-4_experimental_setup-013','experimental-intrusion-motivation-drop-001',None),
+        ('sections-4_experimental_setup-014','experimental-wustl-description-001','experimental-wustl-description.tex')):
+        block=next(item for item in renderer.blocks if item['id']==block_id)
+        if filename:
+            text='\n'.join(line for line in (HERE/filename).read_text().splitlines()
+                           if not line.lstrip().startswith('%')).strip()
+            markup=('<h3>'+renderer.inline(re.fullmatch(r'\\subsubsection\{(.*)\}',text)[1])+'</h3>'
+                    if block['kind']=='heading' else '<p>'+renderer.inline(text)+'</p>')
+        else:
+            text=markup=''
+        block['originalReviewStatus']='removed'
+        proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Siguiente propuesta tras UCR: encabezado Intrusion Detection Datasets, retirar la motivación genérica Industry 4.0/transformer ya tratada en la introducción y sustituir el split WUSTL obsoleto por la receta actual: fuente oficial, orden por fin de flujo con empates, cuatro bloques con normalidad intercalada, elección de periodos normales y pool train/calib con 20% final. Mantener amarillo para revisión; originales sustituidos en rojo. ICS-NAD se describirá después, sin inventar sus cortes ni afirmar cronología train-before-test. Verificado en datasets/recipes/wustl_iiot.py; no aplicar al manuscrito.',
                               status='pending',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
@@ -1265,7 +1282,7 @@ def build(paper):
                       and proposal['status'] in ('pending','needs_changes')),None)
     if goals_focus:
         initial_block=goals_focus['blockId']
-    datasets_focus=next((proposal for proposal in proposals if proposal['id'] in ('experimental-datasets-preprocessing-001','experimental-ucr-description-001') and proposal['status'] in ('pending','needs_changes')),None)
+    datasets_focus=next((proposal for proposal in proposals if proposal['id'] in ('experimental-datasets-preprocessing-001','experimental-ucr-description-001','experimental-wustl-description-001') and proposal['status'] in ('pending','needs_changes')),None)
     if not goals_focus and datasets_focus:
         initial_block=datasets_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,

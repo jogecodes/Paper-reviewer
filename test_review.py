@@ -24,12 +24,13 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==117
+assert len(data['initialProposals'])==124
 p=data['initialProposals'][0]
 pending_ids={
     'experimental-scorer-eligibility-001',
-    'experimental-ucr-heading-001',
-    'experimental-ucr-description-001',
+    'experimental-intrusion-heading-001',
+    'experimental-intrusion-motivation-drop-001',
+    'experimental-wustl-description-001',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
     'results-legacy-optimizer-001',
@@ -47,7 +48,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='sections-4_experimental_setup-011'
+assert next_block['id']=='sections-4_experimental_setup-014'
 assert proposals_by_block[next_block['id']]['status']=='pending'
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
@@ -186,7 +187,7 @@ assert standalone_module.TextContent(left).text==standalone_module.TextContent(r
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
-assert len(numbers)==54 and len(data['bibliography']['removed'])==34
+assert len(numbers)==50 and len(data['bibliography']['removed'])==38
 assert list(numbers.values())==list(range(1,len(numbers)+1))
 first_appearance=[]
 for block in data['blocks']:
@@ -250,7 +251,7 @@ for block_id in ('sections-4_experimental_setup-010','sections-4_experimental_se
     left=preview.blocks['original-'+block_id];right=preview.blocks['proposed-'+block_id]
     assert 'removed' in left['class'].split() and 'changed' not in left['class'].split()
     assert left['text']==standalone_module.TextContent(blocks[block_id]['html']).text
-    assert 'changed' in right['class'].split() and 'removed' not in right['class'].split()
+    assert 'approved' in right['class'].split() and 'removed' not in right['class'].split()
 
 guard=preview.blocks['proposed-methodology-pareto-search-selection-introduction']
 assert 'supervisor-review' in guard['class'].split()
@@ -277,7 +278,7 @@ assert sum('supervisor-review' in preview.blocks[id]['class'].split()
            for id in preview.order if id.startswith('proposed-'))==5
 
 ucr=proposals_by_block['sections-4_experimental_setup-011']
-assert ucr['status']=='pending' and ucr['proposedHtml'].count('<p>')==1
+assert ucr['status']=='accepted' and ucr['proposedHtml'].count('<p>')==1
 assert '87 series' not in ucr['proposedLatex'] and 'ROC-AUC' not in ucr['proposedLatex']
 shared_screening=proposals_by_block['sections-4_experimental_setup-007']
 eligibility=proposals_by_block['experimental-scorer-eligibility']
@@ -291,7 +292,7 @@ assert block_order.index('sections-4_experimental_setup-021') < block_order.inde
 ucr_markup=ucr['proposedHtml']
 representation=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',ucr_markup,re.S)[1]
 assert representation=='We represent each observation by its 64 most recent values to make local temporal structure explicit to the upstream scorers.'
-assert {'changed','supervisor-review','supervisor-inline'} <= set(preview.blocks['proposed-sections-4_experimental_setup-011']['class'].split())
+assert {'approved','supervisor-review','supervisor-inline'} <= set(preview.blocks['proposed-sections-4_experimental_setup-011']['class'].split())
 assert ('<span class="supervisor-excerpt"' in (HERE/'comparador.html').read_text())
 
 assert '<script src="supervisor-nav.js"' not in (HERE/'comparador.html').read_text()
