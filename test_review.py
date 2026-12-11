@@ -65,7 +65,7 @@ datasets_table=proposals_by_block['sections-4_experimental_setup-008']
 assert datasets_table['status']=='accepted'
 preprocessing=proposals_by_block['sections-4_experimental_setup-009']
 assert preprocessing['status']=='pending'
-assert all(term in preprocessing['proposedLatex'] for term in ('normal data','training set','calibration set','normal prefix','last anomalous observation'))
+assert all(term in preprocessing['proposedLatex'] for term in ('normal data','training set','calibration set','a period of normal operation','within that initial normal period','last anomalous observation'))
 assert 'window' not in preprocessing['proposedLatex'].lower()
 assert all(term in datasets_table['proposedLatex'] for term in (
     'UCR','WUSTL-IIoT-2021','ABB','Schneider','Siemens',
