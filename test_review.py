@@ -257,7 +257,7 @@ excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',flagged[
 assert excerpt=='If an objective has zero payoff range, its preliminary min–max scaling is retained.'
 assert 'For a nonzero payoff range' not in excerpt
 assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
-assert 'PC: 3</button>' in (HERE/'comparador.html').read_text()
+assert 'PC: 4</button>' in (HERE/'comparador.html').read_text()
 contributions=next(p for p in data['initialProposals'] if p['id']=='intro-opening-009')
 contributions_block=blocks[contributions['blockId']]
 assert contributions_block['reviewFlag']=='supervisor' and contributions_block['reviewScope']=='inline'
@@ -269,7 +269,17 @@ assert 'This paper introduces' not in scope_excerpt
 scope_block=preview.blocks['proposed-'+contributions['blockId']]
 assert {'approved','supervisor-review','supervisor-inline'} <= set(scope_block['class'].split())
 assert sum('supervisor-review' in preview.blocks[id]['class'].split()
-           for id in preview.order if id.startswith('proposed-'))==3
+           for id in preview.order if id.startswith('proposed-'))==4
+
+ucr=proposals_by_block['sections-4_experimental_setup-011']
+assert ucr['status']=='pending' and ucr['proposedHtml'].count('<p>')==2
+assert all(term in ucr['proposedLatex'] for term in ('test labels','1,500','three seeds','0.70','25\%','0.60','87 series'))
+ucr_markup=ucr['proposedHtml']
+representation=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',ucr_markup,re.S)[1]
+assert representation=='We represent each observation by its 64 most recent values to make local temporal structure explicit to the upstream scorers.'
+assert {'changed','supervisor-review','supervisor-inline'} <= set(preview.blocks['proposed-sections-4_experimental_setup-011']['class'].split())
+assert ('<span class="supervisor-excerpt"' in (HERE/'comparador.html').read_text())
+
 assert '<script src="supervisor-nav.js"' not in (HERE/'comparador.html').read_text()
 reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
 assert 'over 𝒟, so that the sums used to select the reference pairs combine comparable quantities.' in reference_text

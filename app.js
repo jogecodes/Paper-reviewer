@@ -70,6 +70,7 @@
       return heading?'<h'+b.level+'>'+heading+'</h'+b.level+'>':'';
     }
     if(side==='original'&&['accepted','removed'].includes(b.originalReviewStatus))return b.html;
+    if(side==='proposed'&&b.reviewFlag==='supervisor'&&b.reviewScope==='inline')return p?proposalHtml(p):(b.proposedHtml??b.html);
     if(p&&p.status!=='accepted'&&$('word-diff').checked) {
       if(b.kind==='list')return listWordHtml(b.html,proposalHtml(p),side);
       if(b.kind==='paragraph') {

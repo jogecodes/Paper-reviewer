@@ -1,5 +1,8 @@
 % Preliminary dataset-specific proposal; not approved or applied.
-% Verified against datasets/recipes/ucr21/README.md and builders/ucr21_lead_attack/build.py.
+% Verified: recipes/ucr21/README.md, builders/ucr21_lead_attack/build.py,
+% autocusum_v2/optimization/optlib/{gate,landscape,datasets}.py and v3/cells.py.
 % The 64-value row representation differs from a sequence model's own context length.
-% Eligibility is label-informed; the protocol must disclose the exact AUC gate.
-The UCR archive contains 250 univariate time series, each with a predefined normal training segment and a single annotated anomalous interval~\cite{wu_keogh_ucr_2023}. We represent each observation by its 64 most recent values and reserve the final 20\% of the resulting normal training rows for calibration. A test row is labeled anomalous whenever its 64-value window contains at least one annotated anomalous value, and each test ends at the final such row. The evaluation retains 87 series after scorer-eligibility screening; its label-informed criteria are detailed in the evaluation protocol.
+% Its sentence is cyan for PC. No verified claim of saturation beyond 64 is made.
+The UCR archive contains 250 univariate time series, each with a predefined normal training segment and a single annotated anomalous interval~\cite{wu_keogh_ucr_2023}. We represent each observation by its 64 most recent values to make local temporal structure explicit to the upstream scorers. We reserve the final 20\% of the resulting normal training rows for calibration. A test row is labeled anomalous whenever its 64-value window contains at least one annotated anomalous value, and each test ends at the final such row.
+
+To focus the comparison of decision rules on informative score streams, we screen scorer--series combinations using raw-score ROC-AUC computed from test labels. Each retained scorer must provide at least 1,500 normal calibration scores. For each of its three seeds, the median ROC-AUC across the five starting points must be at least 0.70, with at most 25\% of these variants below 0.60. All three seeds must qualify; individual seeds are not selected according to their performance. This leaves 87 series with at least one eligible scorer. This label-informed screening defines the evaluation pool; AutoCUSUM's decision parameters are calibrated exclusively from normal data.

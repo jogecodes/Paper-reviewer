@@ -128,7 +128,9 @@ def build():
             if block.get('proposedOnly') and side=='original':content=''
             elif block.get('proposedOnly') and block['kind']=='paragraph' and review_status!='accepted' and block.get('reviewFlag')!='supervisor':
                 content='<p><mark class="word-added">'+html.escape(TextContent(content).text)+'</mark></p>'
-            if block['id'] in differences and not (side=='original' and review_status in ('accepted','removed')):
+            if (block['id'] in differences
+                    and not (side=='original' and review_status in ('accepted','removed'))
+                    and not (side=='proposed' and block.get('reviewScope')=='inline' and block.get('reviewFlag')=='supervisor')):
                 content=differences[block['id']][0 if side=='original' else 1]
             elif proposal and side=='proposed':
                 content=proposal['proposedHtml']

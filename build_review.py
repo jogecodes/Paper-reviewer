@@ -1060,10 +1060,20 @@ def build(paper):
         block['originalReviewStatus']='removed'
         text='\n'.join(line for line in (HERE/filename).read_text().splitlines()
                        if not line.lstrip().startswith('%')).strip()
-        markup='<h3>'+renderer.inline(re.fullmatch(r'\\subsubsection\{(.*)\}',text)[1])+'</h3>' if block['kind']=='heading' else '<p>'+renderer.inline(text)+'</p>'
+        markup=('<h3>'+renderer.inline(re.fullmatch(r'\\subsubsection\{(.*)\}',text)[1])+'</h3>'
+                if block['kind']=='heading' else
+                ''.join('<p>'+renderer.inline(part)+'</p>' for part in re.split(r'\n\s*\n',text)))
+        if proposal_id=='experimental-ucr-description-001':
+            block['reviewFlag']='supervisor'
+            block['reviewScope']='inline'
+            block['reviewQuestion']='Consultar con PC: ¿cómo justificar la representación temporal de 64 valores? Distinguir acceso a patrones temporales de crear nuevas variables independientes. Comprobar la evidencia antes de afirmar que ventanas mayores no aportan mejoras.'
+            representation='We represent each observation by its 64 most recent values to make local temporal structure explicit to the upstream scorers.'
+            excerpt=renderer.inline(representation)
+            if markup.count(excerpt)!=1:raise ValueError('Expected one UCR representation sentence')
+            markup=markup.replace(excerpt,'<span class="supervisor-excerpt" title="Consultar: PC — representación temporal de 64 valores">'+excerpt+'</span>',1)
         proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Primera propuesta amarilla de preparación UCR: sustituir benchmarks obsoletos por UCR, partición normal suministrada, 20% de filas para calibración, representación de 64 valores y etiquetas alineadas con su contenido. 87 series tras filtro de scorers; sus criterios informados por etiquetas se explicarán en el protocolo, sin afirmar evaluación libre de selección supervisada. Verificado en recipes/ucr21/README.md y builders/ucr21_lead_attack/build.py. No aplicar al manuscrito.',
+                              reason='Primera propuesta amarilla de preparación UCR: sustituir benchmarks obsoletos por UCR, partición normal suministrada, 20% de filas para calibración, representación de 64 valores y etiquetas alineadas con su contenido. Representación de 64 valores cyan para PC. Filtro detallado aquí: al menos 1500 scores normales de calibración; cada una de tres semillas debe cumplir mediana ROC-AUC >= .70 y <=25% de inicios bajo .60, usando etiquetas de test. Quedan 87 series con al menos un scorer elegible. No afirmar evaluación sin selección informada por etiquetas. Verificado en recipes/ucr21/README.md y builders/ucr21_lead_attack/build.py. No aplicar al manuscrito.',
                               status='pending',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
