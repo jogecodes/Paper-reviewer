@@ -66,7 +66,7 @@ assert 'intrusion detection' in datasets['proposedLatex']
 assert blocks[datasets['blockId']]['reviewFlag']=='supervisor'
 assert blocks[datasets['blockId']]['reviewScope']=='inline'
 retention_excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',datasets['proposedHtml'],re.S)[1]
-assert retention_excerpt=='we retain only test cases for which at least one upstream scorer passes the score-level discrimination screening'
+assert retention_excerpt=='we retain only test cases for which at least one upstream scorer passes the score-level discrimination screening. Eligibility is assessed using test labels'
 datasets_table=proposals_by_block['sections-4_experimental_setup-008']
 assert datasets_table['status']=='accepted'
 preprocessing=proposals_by_block['sections-4_experimental_setup-009']

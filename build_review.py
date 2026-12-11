@@ -1015,7 +1015,7 @@ def build(paper):
     datasets_opening['reviewScope']='inline'
     datasets_opening['reviewQuestion']='Consultar con PC: ¿es aceptable seleccionar los casos evaluados mediante screening de scorers con etiquetas de test? Precisar el alcance condicionado a scorers discriminativos, la selección post hoc y la comparación sobre los mismos casos; no confundirlo con calibrar AutoCUSUM con etiquetas.'
     datasets_markup='<p>'+renderer.inline(datasets_text)+'</p>'
-    retention='we retain only test cases for which at least one upstream scorer passes the score-level discrimination screening'
+    retention='we retain only test cases for which at least one upstream scorer passes the score-level discrimination screening. Eligibility is assessed using test labels'
     retention_excerpt=renderer.inline(retention)
     if datasets_markup.count(retention_excerpt)!=1:raise ValueError('Expected one retained-case screening clause')
     datasets_markup=datasets_markup.replace(retention_excerpt,
