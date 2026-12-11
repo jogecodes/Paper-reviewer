@@ -468,13 +468,21 @@ def build(paper):
     if len(contribution_blocks)!=2:raise ValueError('Expected two paragraphs in Contributions and Paper Structure')
     for number,block,filename,reason in (
         (9,contribution_blocks[0],'contributions.tex',
-         'Párrafo de contribución aprobado por Jorge: AutoCUSUM como segunda etapa, consistente en un gráfico CUSUM equipado con calibración automática. Se mantienen los proxies de sensibilidad, las penalizaciones por falsas alarmas, la muestra finita normal y la evaluación como validación de una única contribución metodológica.'),
+         'Jorge solicita sustituir la frase de evaluación por el encuadre single-incident y marcar solo esa frase cyan para consultar con Pedro y Concha: decidir si mantener este encuadre temprano, si es defendible o si conviene presentar normalidad→ataque→fin únicamente como elección experimental. Resto del párrafo aprobado verde. Cyan no implica aprobación final; no aplicar al manuscrito.'),
         (10,contribution_blocks[1],'paper-structure.tex',
          'Itinerario del artículo aprobado por Jorge: versión concisa, con mención del procedimiento de calibración y todas las referencias a secciones.')):
         text=(HERE/filename).read_text().strip()
+        markup='<p>'+renderer.inline(text)+'</p>'
+        if number==9:
+            block['reviewFlag']='supervisor'
+            block['reviewScope']='inline'
+            block['reviewQuestion']='Consultar con Pedro y Concha: ¿mantener el encuadre single-incident en las contribuciones? ¿Es suficientemente sólido o conviene presentar normalidad→ataque→fin solo como elección experimental, con su alcance explícito en el protocolo?'
+            excerpt=renderer.inline(text[text.index('We evaluate AutoCUSUM'):])
+            if markup.count(excerpt)!=1:raise ValueError('Expected one contributions scope sentence')
+            markup=markup.replace(excerpt,'<span class="supervisor-excerpt" title="Consultar: PC">'+excerpt+'</span>',1)
         proposals.append(dict(id='intro-opening-'+str(number).zfill(3),blockId=block['id'],
                               originalHash=block['sourceHash'],proposedLatex=text,
-                              proposedHtml='<p>'+renderer.inline(text)+'</p>',
+                              proposedHtml=markup,
                               reason=reason,status='accepted',comment='',updatedAt=0))
     modeling_position=next(i for i,block in enumerate(renderer.blocks)
                            if block['source']=='sections/2_related_work.tex' and block['kind']=='heading'
@@ -968,7 +976,7 @@ def build(paper):
         if block_id=='methodology-pareto-search-selection-introduction':
             addition['reviewFlag']='supervisor'
             addition['reviewScope']='inline'
-            addition['reviewQuestion']='Consultar con Pedro y Concha: validar la elección de conservar la escala min–max preliminar cuando el rango payoff es cero. El caso es posible; la regla es un fallback definido, no una elección única demostrada.'
+            addition['reviewQuestion']='Consultar con Pedro y Concha: ¿merece la pena mencionar en el texto esta aclaración sobre conservar el min–max preliminar si el rango payoff es cero? La consulta es sobre incluir la explicación; no cambia el safeguard implementado.'
             excerpt=renderer.inline(block['latex'].split('. ',1)[0]+'.')
             addition['html']=addition['html'].replace(excerpt,
                 '<span class="supervisor-excerpt" title="Consultar: PC">'+excerpt+'</span>',1)

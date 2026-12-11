@@ -37,6 +37,18 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:3000/papers/paper-review/co
       return state;
     }
     await complete(await page.goto(url,{waitUntil:'load'}));
+    const consultationBlocks=data.blocks.filter(block=>block.reviewFlag==='supervisor');
+    assert.equal(await page.locator('#supervisor-next').textContent(),'PC: '+consultationBlocks.length);
+    for(const block of consultationBlocks) {
+      await page.locator('#supervisor-next').click();await settled();
+      const visible=await page.evaluate(id=>{
+        const block=document.getElementById('proposed-'+id),pane=document.getElementById('proposed-pane');
+        const box=block.getBoundingClientRect(),viewport=pane.getBoundingClientRect();
+        return {visible:box.top<viewport.bottom&&box.bottom>viewport.top,
+          cyan:!!block.querySelector('.supervisor-excerpt')};
+      },block.id);
+      assert(visible.visible&&visible.cyan,'PC navigation must reach each cyan excerpt');
+    }
     await page.locator('#sync').uncheck();
     await page.evaluate(()=>{
       document.getElementById('original-sections-2_related_work-001').scrollIntoView();
