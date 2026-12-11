@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-12-11T12:03:05.015990+00:00",
+  "created_utc": "2026-12-11T12:12:41.951328+00:00",
   "source_directory": "/app/studies/wip/autocusum_v3/results",
   "datasets": [
     "UCR",
@@ -37,6 +37,8 @@
   "notes": [
     "Objective ablation uses lexicographic grid-specific references, exact smallest-pair ties.",
     "Normalization and comparative AutoCUSUM values use practical EDA seed means.",
+    "Panel C: matched default/holdout/oracle triplets for six families; AutoCUSUM appears once.",
+    "Textbook CUSUM uses cusum_reset references; unrestricted cusum references are not mixed into its triplet.",
     "No CATS or reset ablation. No manuscript/viewer prose or experiment output modified."
   ]
 }
