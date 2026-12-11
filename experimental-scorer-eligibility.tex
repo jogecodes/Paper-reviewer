@@ -1,0 +1,4 @@
+% Pending shared protocol paragraph, after scoring-model/seed implementation details.
+% Verified sources: optlib/gate.py, landscape.py, datasets.py; v3/cells.py.
+% Test sequences for the gate depend on the dataset/variant: UCR includes its five starts.
+Each retained score stream must provide at least 1,500 normal calibration scores. We assess score-level discrimination using ROC-AUC computed from test labels. For each training seed, the median ROC-AUC across the corresponding test sequences must be at least 0.70, with at most 25\% of those sequences below 0.60. A scorer family is retained for a given UCR series or intrusion-detection dataset partition only if all three training seeds qualify; individual seeds are not selected according to their performance. Every decision rule is evaluated on the same retained score streams. This label-informed screening defines the evaluation pool; AutoCUSUM's decision parameters are calibrated exclusively from normal data.

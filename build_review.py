@@ -1016,6 +1016,25 @@ def build(paper):
                           proposedHtml='<p>'+renderer.inline(datasets_text)+'</p>',
                           reason='Jorge solicita lavanda provisional solo en la columna propuesta, porque podrían añadirse datasets. El original ya está revisado y permanece verde. Conservar UCR/WUSTL/ICS como inventario provisional, no lista definitiva. Todo lo amarillo anterior está aprobado; conservar cyan PC, rojo de eliminaciones y otros pasajes provisionales. Tabla, cifras, fuentes y preparación se revisarán después. No aplicar al manuscrito.',
                           status='provisional',comment='',updatedAt=0))
+    # Keep case-count interpretation near the dataset table, and the complete
+    # screening rule after models/seeds in the evaluation protocol.
+    for block_id,proposal_id,filename,target_id in (
+        ('experimental-datasets-screening-introduction','experimental-datasets-screening-001',
+         'experimental-datasets-screening-introduction.tex','sections-4_experimental_setup-008'),
+        ('experimental-scorer-eligibility','experimental-scorer-eligibility-001',
+         'experimental-scorer-eligibility.tex','sections-4_experimental_setup-022')):
+        text='\n'.join(line for line in (HERE/filename).read_text().splitlines()
+                       if not line.lstrip().startswith('%')).strip()
+        addition=renderer.add('paragraph',text,'../paper-review/'+filename,1,
+                              '<p>'+renderer.inline(text)+'</p>',proposedOnly=True,reviewStatus='pending')
+        addition['id']=block_id
+        renderer.blocks.remove(addition)
+        target=next(block for block in renderer.blocks if block['id']==target_id)
+        renderer.blocks.insert(renderer.blocks.index(target),addition)
+        proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=addition['sourceHash'],
+                              proposedLatex=text,proposedHtml=addition['html'],
+                              reason='Reorganización propuesta por Jorge: explicar el screening común a todos los datasets antes de la tabla Evaluated cases, y reservar los criterios exactos para el protocolo tras modelos y semillas. Los recuentos son casos representados por al menos un scorer elegible, no números de modelos o streams. Retirar la explicación exclusiva UCR y su recuento repetido. Nuevos párrafos amarillos; tabla previamente aprobada, cyan y fuentes originales intactos.',
+                              status='pending',comment='',updatedAt=0))
     datasets_table=next(block for block in renderer.blocks
                         if block['id']=='sections-4_experimental_setup-008')
     # Jorge approved the table in both columns, preserving original content.
@@ -1073,7 +1092,7 @@ def build(paper):
             markup=markup.replace(excerpt,'<span class="supervisor-excerpt" title="Consultar: PC — representación temporal de 64 valores">'+excerpt+'</span>',1)
         proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Primera propuesta amarilla de preparación UCR: sustituir benchmarks obsoletos por UCR, partición normal suministrada, 20% de filas para calibración, representación de 64 valores y etiquetas alineadas con su contenido. Representación de 64 valores cyan para PC. Filtro detallado aquí: al menos 1500 scores normales de calibración; cada una de tres semillas debe cumplir mediana ROC-AUC >= .70 y <=25% de inicios bajo .60, usando etiquetas de test. Quedan 87 series con al menos un scorer elegible. No afirmar evaluación sin selección informada por etiquetas. Verificado en recipes/ucr21/README.md y builders/ucr21_lead_attack/build.py. No aplicar al manuscrito.',
+                              reason='Primera propuesta amarilla de preparación UCR: sustituir benchmarks obsoletos por UCR, partición normal suministrada, 20% de filas para calibración, representación de 64 valores y etiquetas alineadas con su contenido. Representación de 64 valores cyan para PC. El screening compartido se introduce antes de la tabla y los criterios completos van al protocolo; no repetir aquí los 87 casos ya en la tabla. No afirmar evaluación sin selección informada por etiquetas. Verificado en recipes/ucr21/README.md y builders/ucr21_lead_attack/build.py. No aplicar al manuscrito.',
                               status='pending',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
@@ -1239,7 +1258,7 @@ def build(paper):
                       and proposal['status'] in ('pending','needs_changes')),None)
     if goals_focus:
         initial_block=goals_focus['blockId']
-    datasets_focus=next((proposal for proposal in proposals if proposal['id'] in ('experimental-datasets-preprocessing-001','experimental-ucr-description-001') and proposal['status'] in ('pending','needs_changes')),None)
+    datasets_focus=next((proposal for proposal in proposals if proposal['id'] in ('experimental-datasets-screening-001','experimental-datasets-preprocessing-001','experimental-ucr-description-001') and proposal['status'] in ('pending','needs_changes')),None)
     if not goals_focus and datasets_focus:
         initial_block=datasets_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
