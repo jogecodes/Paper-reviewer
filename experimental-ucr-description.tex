@@ -1,0 +1,5 @@
+% Preliminary dataset-specific proposal; not approved or applied.
+% Verified against datasets/recipes/ucr21/README.md and builders/ucr21_lead_attack/build.py.
+% The 64-value row representation differs from a sequence model's own context length.
+% Eligibility is label-informed; the protocol must disclose the exact AUC gate.
+The UCR archive contains 250 univariate time series, each with a predefined normal training segment and a single annotated anomalous interval~\cite{wu_keogh_ucr_2023}. We represent each observation by its 64 most recent values and reserve the final 20\% of the resulting normal training rows for calibration. A test row is labeled anomalous whenever its 64-value window contains at least one annotated anomalous value, and each test ends at the final such row. The evaluation retains 87 series after scorer-eligibility screening; its label-informed criteria are detailed in the evaluation protocol.

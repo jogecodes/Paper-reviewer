@@ -1037,11 +1037,33 @@ def build(paper):
                        if block['id']=='sections-4_experimental_setup-009')
     preprocessing_text='\n'.join(line for line in (HERE/'experimental-datasets-preprocessing.tex').read_text().splitlines()
                                   if not line.lstrip().startswith('%')).strip()
+    preprocessing['reviewFlag']='supervisor'
+    preprocessing['reviewScope']='inline'
+    preprocessing['reviewQuestion']='Mismo tema PC que en Contribuciones: encuadre single-incident y alcance normalidad→ataque→fin. No es un tema nuevo ni una aprobación definitiva.'
+    preprocessing_markup='<p>'+renderer.inline(preprocessing_text)+'</p>'
+    scope_start=preprocessing_text.index('We adopt a single-incident monitoring setting:')
+    scope_end=preprocessing_text.index(' To reduce the advantage',scope_start)
+    scope_excerpt=renderer.inline(preprocessing_text[scope_start:scope_end])
+    if preprocessing_markup.count(scope_excerpt)!=1:
+        raise ValueError('Expected one single-incident scope excerpt')
+    preprocessing_markup=preprocessing_markup.replace(scope_excerpt,
+        '<span class="supervisor-excerpt" title="Consultar: PC — mismo tema single-incident">'+scope_excerpt+'</span>',1)
     proposals.append(dict(id='experimental-datasets-preprocessing-001',blockId=preprocessing['id'],
                           originalHash=preprocessing['sourceHash'],proposedLatex=preprocessing_text,
-                          proposedHtml='<p>'+renderer.inline(preprocessing_text)+'</p>',
-                          reason='Propuesta unificada a petición de Jorge: entrenamiento/calibración normales, ámbito single-incident y recuperación postincidente fuera del alcance, seguidos del riesgo de sesgo por posición temporal y la motivación de cinco inicios, todo en un párrafo. Wu/Keogh respalda la advertencia sobre sesgo temporal, no el corte de los tests; no añadir Egea-Roca como justificación de ese corte. El encuadre single-incident sigue pendiente de PC en la contribución cyan ya existente. Mantener amarillo. Ventanas, alineación UCR, normalización, splits y mecánica exacta de inicios se revisarán después; no afirmar ausencia de etiquetas en todo el desarrollo ni aplicar al manuscrito.',
-                          status='pending',comment='',updatedAt=0))
+                          proposedHtml=preprocessing_markup,
+                          reason='Jorge aprueba el resto del párrafo verde y solicita cyan exactamente desde We adopt a single-incident monitoring setting hasta la cita Wu/Keogh, como otra ubicación del mismo tema PC de Contribuciones. No duplicar el tema en PC_DISCUSSION.md. El encuadre cyan queda pendiente; no aplicar al manuscrito. Ventanas, alineación UCR, normalización, splits y mecánica exacta de inicios se revisan después.',
+                          status='accepted',comment='',updatedAt=0))
+    for block_id,proposal_id,filename in (
+        ('sections-4_experimental_setup-010','experimental-ucr-heading-001','experimental-ucr-heading.tex'),
+        ('sections-4_experimental_setup-011','experimental-ucr-description-001','experimental-ucr-description.tex')):
+        block=next(item for item in renderer.blocks if item['id']==block_id)
+        text='\n'.join(line for line in (HERE/filename).read_text().splitlines()
+                       if not line.lstrip().startswith('%')).strip()
+        markup='<h3>'+renderer.inline(re.fullmatch(r'\\subsubsection\{(.*)\}',text)[1])+'</h3>' if block['kind']=='heading' else '<p>'+renderer.inline(text)+'</p>'
+        proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=block['sourceHash'],
+                              proposedLatex=text,proposedHtml=markup,
+                              reason='Primera propuesta amarilla de preparación UCR: sustituir benchmarks obsoletos por UCR, partición normal suministrada, 20% de filas para calibración, representación de 64 valores y etiquetas alineadas con su contenido. 87 series tras filtro de scorers; sus criterios informados por etiquetas se explicarán en el protocolo, sin afirmar evaluación libre de selección supervisada. Verificado en recipes/ucr21/README.md y builders/ucr21_lead_attack/build.py. No aplicar al manuscrito.',
+                              status='pending',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1206,8 +1228,8 @@ def build(paper):
                       and proposal['status'] in ('pending','needs_changes')),None)
     if goals_focus:
         initial_block=goals_focus['blockId']
-    datasets_focus=next(proposal for proposal in proposals if proposal['id']=='experimental-datasets-preprocessing-001')
-    if not goals_focus and datasets_focus['status'] in ('pending','needs_changes'):
+    datasets_focus=next((proposal for proposal in proposals if proposal['id'] in ('experimental-datasets-preprocessing-001','experimental-ucr-description-001') and proposal['status'] in ('pending','needs_changes')),None)
+    if not goals_focus and datasets_focus:
         initial_block=datasets_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',

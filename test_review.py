@@ -24,10 +24,11 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==111
+assert len(data['initialProposals'])==116
 p=data['initialProposals'][0]
 pending_ids={
-    'experimental-datasets-preprocessing-001',
+    'experimental-ucr-heading-001',
+    'experimental-ucr-description-001',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
     'results-legacy-optimizer-001',
@@ -45,7 +46,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='sections-4_experimental_setup-009'
+assert next_block['id']=='sections-4_experimental_setup-011'
 assert proposals_by_block[next_block['id']]['status']=='pending'
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
@@ -64,7 +65,7 @@ assert 'intrusion detection' in datasets['proposedLatex']
 datasets_table=proposals_by_block['sections-4_experimental_setup-008']
 assert datasets_table['status']=='accepted'
 preprocessing=proposals_by_block['sections-4_experimental_setup-009']
-assert preprocessing['status']=='pending'
+assert preprocessing['status']=='accepted'
 assert all(term in preprocessing['proposedLatex'] for term in ('normal data','training set','calibration set','a period of normal operation','within that initial normal period','last anomalous observation'))
 assert 'window' not in preprocessing['proposedLatex'].lower()
 assert all(term in datasets_table['proposedLatex'] for term in (
@@ -180,7 +181,7 @@ assert standalone_module.TextContent(left).text==standalone_module.TextContent(r
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
-assert len(numbers)==57 and len(data['bibliography']['removed'])==31
+assert len(numbers)==54 and len(data['bibliography']['removed'])==34
 assert list(numbers.values())==list(range(1,len(numbers)+1))
 first_appearance=[]
 for block in data['blocks']:
@@ -237,7 +238,7 @@ table_right=preview.blocks['proposed-sections-4_experimental_setup-008']
 assert 'approved' in table_left['class'].split()
 assert 'approved' in table_right['class'].split()
 assert blocks['sections-4_experimental_setup-008']['originalReviewStatus']=='accepted'
-assert 'changed' in preview.blocks['proposed-sections-4_experimental_setup-009']['class'].split()
+assert {'approved','supervisor-review','supervisor-inline'} <= set(preview.blocks['proposed-sections-4_experimental_setup-009']['class'].split())
 assert 'Main ablation analyses and comparative evaluation' in table_right['text']
 guard=preview.blocks['proposed-methodology-pareto-search-selection-introduction']
 assert 'supervisor-review' in guard['class'].split()
@@ -249,7 +250,7 @@ excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',flagged[
 assert excerpt=='If an objective has zero payoff range, its preliminary min–max scaling is retained.'
 assert 'For a nonzero payoff range' not in excerpt
 assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
-assert 'PC: 2</button>' in (HERE/'comparador.html').read_text()
+assert 'PC: 3</button>' in (HERE/'comparador.html').read_text()
 contributions=next(p for p in data['initialProposals'] if p['id']=='intro-opening-009')
 contributions_block=blocks[contributions['blockId']]
 assert contributions_block['reviewFlag']=='supervisor' and contributions_block['reviewScope']=='inline'
@@ -261,7 +262,7 @@ assert 'This paper introduces' not in scope_excerpt
 scope_block=preview.blocks['proposed-'+contributions['blockId']]
 assert {'approved','supervisor-review','supervisor-inline'} <= set(scope_block['class'].split())
 assert sum('supervisor-review' in preview.blocks[id]['class'].split()
-           for id in preview.order if id.startswith('proposed-'))==2
+           for id in preview.order if id.startswith('proposed-'))==3
 assert '<script src="supervisor-nav.js"' not in (HERE/'comparador.html').read_text()
 reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
 assert 'over 𝒟, so that the sums used to select the reference pairs combine comparable quantities.' in reference_text
