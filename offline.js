@@ -16,15 +16,16 @@
   function top(element,pane) {
     return element.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop;
   }
-  function focusBoth(id) {
+  function focusBoth(id,focusExcerpt=false) {
     cancelAnimationFrame(frame);
     updating=true;
     for(const [side,pane] of [['original',left],['proposed',right]]) {
       const block=$(side+'-'+id);
       if(block) {
-        const inset=Math.max(0,(pane.clientHeight-block.offsetHeight)/2);
+        const target=focusExcerpt?(block.querySelector('.supervisor-excerpt')||block):block;
+        const inset=Math.max(0,(pane.clientHeight-target.getBoundingClientRect().height)/2);
         const maximum=Math.max(0,pane.scrollHeight-pane.clientHeight);
-        pane.scrollTop=Math.max(0,Math.min(maximum,top(block,pane)-inset));
+        pane.scrollTop=Math.max(0,Math.min(maximum,top(target,pane)-inset));
       }
     }
     updateProgress();

@@ -41,6 +41,41 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:3000/papers/paper-review/co
     assert.match(await page.locator('#supervisor-position').textContent(),new RegExp('^PC: (—|[1-'+consultationBlocks.length+'])/'+consultationBlocks.length+'$'));
     assert.equal(await page.locator('#supervisor-previous').textContent(),'↑');
     assert.equal(await page.locator('#supervisor-next').textContent(),'↓');
+    // Both arrows must work directly from the dash, including between marks.
+    // Use a short viewport so the reader can be entirely between excerpts.
+    await page.setViewportSize({width:1440,height:450});
+    async function betweenMarks() {
+      const gap=await page.evaluate(()=>{
+        const pane=document.getElementById('proposed-pane'),viewport=pane.getBoundingClientRect();
+        const boxes=[...pane.querySelectorAll('.paper-block.supervisor-review')].map(block=>({id:block.dataset.block,
+          box:(block.querySelector('.supervisor-excerpt')||block).getBoundingClientRect()}));
+        for(let i=1;i<boxes.length;i++) {
+          const before=boxes[i-1],after=boxes[i];
+          if(after.box.top-before.box.bottom>pane.clientHeight+30) {
+            pane.scrollTop+=(after.box.top+before.box.bottom)/2-(viewport.top+viewport.bottom)/2;
+            return {previous:i,next:i+1};
+          }
+        }
+        throw Error('Expected space between two PC excerpts');
+      });
+      await settled();
+      assert.equal(await page.locator('#supervisor-position').textContent(),'PC: —/'+consultationBlocks.length);
+      return gap;
+    }
+    for(const direction of ['next','previous']) {
+      const gap=await betweenMarks();
+      assert.equal(await page.locator('#supervisor-'+direction).isEnabled(),true);
+      await page.locator('#supervisor-'+direction).click();await settled();
+      assert.equal(await page.locator('#supervisor-position').textContent(),'PC: '+gap[direction]+'/'+consultationBlocks.length);
+      const excerptVisible=await page.evaluate(index=>{
+        const pane=document.getElementById('proposed-pane'),viewport=pane.getBoundingClientRect();
+        const block=[...pane.querySelectorAll('.paper-block.supervisor-review')][index-1];
+        const box=block.querySelector('.supervisor-excerpt').getBoundingClientRect();
+        return box.top<viewport.bottom&&box.bottom>viewport.top;
+      },gap[direction]);
+      assert(excerptVisible,'the cyan text itself must be visible after a PC jump');
+    }
+    await page.setViewportSize({width:1440,height:1000});await settled();
     await page.evaluate(id=>document.querySelector('#proposed-'+id+' .supervisor-excerpt').scrollIntoView({block:'center'}),consultationBlocks.at(-1).id);
     await settled();
     assert.equal(await page.locator('#supervisor-position').textContent(),'PC: '+consultationBlocks.length+'/'+consultationBlocks.length);

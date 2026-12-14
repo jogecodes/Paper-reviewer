@@ -2,8 +2,14 @@
   'use strict';
   function mount({previous, next, position}, proposedPane, focusBoth) {
     let lastId=null;
+    function markedBlocks() {
+      return [...proposedPane.querySelectorAll('.paper-block.supervisor-review')];
+    }
+    function excerptBox(block) {
+      return (block.querySelector('.supervisor-excerpt')||block).getBoundingClientRect();
+    }
     function refresh() {
-      const ids=[...proposedPane.querySelectorAll('.paper-block.supervisor-review')].map(el=>el.dataset.block);
+      const ids=markedBlocks().map(el=>el.dataset.block);
       if(!ids.includes(lastId))lastId=null;
       const index=ids.indexOf(lastId);
       const label='PC: '+(index<0?(ids.length?'—':'0'):index+1)+'/'+ids.length;
@@ -18,8 +24,18 @@
       const ids=refresh();
       if(!ids.length)return;
       const index=ids.indexOf(lastId);
-      lastId=ids[index<0?(direction>0?0:ids.length-1):(index+direction+ids.length)%ids.length];
-      focusBoth(lastId);
+      let target;
+      if(index<0&&proposedPane.getBoundingClientRect) {
+        const viewport=proposedPane.getBoundingClientRect(),center=(viewport.top+viewport.bottom)/2;
+        const blocks=markedBlocks();
+        if(direction<0)blocks.reverse();
+        target=blocks.find(block=>{
+          const box=excerptBox(block),middle=(box.top+box.bottom)/2;
+          return direction>0?middle>center:middle<center;
+        })?.dataset.block;
+      }
+      lastId=target||ids[index<0?(direction>0?0:ids.length-1):(index+direction+ids.length)%ids.length];
+      focusBoth(lastId,true);
       refresh();
     }
     previous.addEventListener('click',()=>move(-1));
@@ -30,14 +46,13 @@
       if(!proposedPane.getBoundingClientRect)return;
       const viewport=proposedPane.getBoundingClientRect(),center=(viewport.top+viewport.bottom)/2;
       let closest=null,distance=Infinity;
-      for(const block of proposedPane.querySelectorAll('.paper-block.supervisor-review')) {
-        const excerpt=block.querySelector('.supervisor-excerpt')||block;
-        const box=excerpt.getBoundingClientRect();
+      for(const block of markedBlocks()) {
+        const box=excerptBox(block);
         if(box.bottom<=viewport.top||box.top>=viewport.bottom)continue;
         const delta=Math.abs((box.top+box.bottom)/2-center);
         if(delta<distance){closest=block.dataset.block;distance=delta;}
       }
-      if(closest)lastId=closest;
+      lastId=closest;
       refresh();
     }
     let queued=false;

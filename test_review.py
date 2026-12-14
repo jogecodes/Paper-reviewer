@@ -406,7 +406,21 @@ assert.equal(controls.position.textContent,'PC: 0/0');
 const jumpCount=jumps.length;controls.previous.click();controls.next.click();assert.equal(jumps.length,jumpCount);
 flagged=['new','last'];controls.previous.click();
 assert.equal(controls.previous.disabled,false);assert.equal(jumps.at(-1),'last');assert.equal(controls.position.textContent,'PC: 2/2');
-console.log('Supervisor navigation: previous/next, index, both wrap directions, exact targets, changed flags and empty list passed');
+// With no visible mark, navigate relative to the reader instead of requiring
+// an existing selection. Fresh controls exercise both arrows from the dash.
+for(const direction of ['next','previous'])for(const center of [-100,150,500]) {
+ const buttons={previous:button(),next:button(),position:{textContent:'',setAttribute(){}}};
+ const positions=[0,100,200];
+ const geometryPane={getBoundingClientRect(){return {top:center-10,bottom:center+10};},
+   querySelectorAll(){return positions.map((top,i)=>({dataset:{block:'mark'+i},querySelector(){return null;},getBoundingClientRect(){return {top,bottom:top+1};}}));}};
+ const visits=[];navigation.mount(buttons,geometryPane,id=>visits.push(id));
+ assert.equal(buttons.position.textContent,'PC: —/3');assert.equal(buttons[direction].disabled,false);
+ buttons[direction].click();
+ const expected=direction==='next'?(center<0?'mark0':center<200?'mark2':'mark0'):(center<0?'mark2':center<200?'mark1':'mark2');
+ assert.equal(visits[0],expected);
+ assert.match(buttons.position.textContent,/^PC: [1-3]\/3$/);
+}
+console.log('Supervisor navigation: previous/next from dash and selected index, relative position, both wraps, changed flags and empty list passed');
 '''
 subprocess.run(['node','-e',js],cwd=HERE,check=True)
 subprocess.run(['node','test_reading_position.js'],cwd=HERE,check=True)

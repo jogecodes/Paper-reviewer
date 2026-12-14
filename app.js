@@ -104,15 +104,16 @@
     for(const b of ordered)paper.append(renderBlock(b,side));
   }
   function blockTop(el,pane) {return el.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop;}
-  function focusBoth(id) {
+  function focusBoth(id,focusExcerpt=false) {
     cancelAnimationFrame(frame);
     syncing=true;
     for(const side of ['original','proposed']) {
       const pane=$(side+'-pane'),el=$(side+'-'+id);
       if(el) {
-        const inset=Math.max(0,(pane.clientHeight-el.offsetHeight)/2);
+        const target=focusExcerpt?(el.querySelector('.supervisor-excerpt')||el):el;
+        const inset=Math.max(0,(pane.clientHeight-target.getBoundingClientRect().height)/2);
         const maximum=Math.max(0,pane.scrollHeight-pane.clientHeight);
-        pane.scrollTop=Math.max(0,Math.min(maximum,blockTop(el,pane)-inset));
+        pane.scrollTop=Math.max(0,Math.min(maximum,blockTop(target,pane)-inset));
       }
     }
     updateProgress();
