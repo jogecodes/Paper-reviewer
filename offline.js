@@ -30,7 +30,8 @@
     updateProgress();
     requestAnimationFrame(()=>updating=false);
   }
-  window.SupervisorNavigation.mount($('supervisor-next'),right,focusBoth);
+  window.SupervisorNavigation.mount({previous:$('supervisor-previous'),next:$('supervisor-next'),
+    position:$('supervisor-position')},right,focusBoth);
   function align(source,target) {
     const list=blocks.get(source),y=source.scrollTop;
     // Each bibliography has its own order and length after citation cleanup.

@@ -118,7 +118,8 @@
     updateProgress();
     requestAnimationFrame(()=>syncing=false);
   }
-  window.SupervisorNavigation.mount($('supervisor-next'),$('proposed-pane'),focusBoth);
+  window.SupervisorNavigation.mount({previous:$('supervisor-previous'),next:$('supervisor-next'),
+    position:$('supervisor-position')},$('proposed-pane'),focusBoth);
   function align(source,target) {
     const y=source.scrollTop, blocks=[...source.querySelectorAll('.paper-block')];
     const reference=source.querySelector('[data-reference-heading]');

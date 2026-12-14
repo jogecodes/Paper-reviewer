@@ -38,9 +38,15 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:3000/papers/paper-review/co
     }
     await complete(await page.goto(url,{waitUntil:'load'}));
     const consultationBlocks=data.blocks.filter(block=>block.reviewFlag==='supervisor');
-    assert.equal(await page.locator('#supervisor-next').textContent(),'PC: '+consultationBlocks.length);
-    for(const block of consultationBlocks) {
+    assert.match(await page.locator('#supervisor-position').textContent(),new RegExp('^PC: (—|[1-'+consultationBlocks.length+'])/'+consultationBlocks.length+'$'));
+    assert.equal(await page.locator('#supervisor-previous').textContent(),'↑');
+    assert.equal(await page.locator('#supervisor-next').textContent(),'↓');
+    await page.evaluate(id=>document.querySelector('#proposed-'+id+' .supervisor-excerpt').scrollIntoView({block:'center'}),consultationBlocks.at(-1).id);
+    await settled();
+    assert.equal(await page.locator('#supervisor-position').textContent(),'PC: '+consultationBlocks.length+'/'+consultationBlocks.length);
+    for(const [index,block] of consultationBlocks.entries()) {
       await page.locator('#supervisor-next').click();await settled();
+      assert.equal(await page.locator('#supervisor-position').textContent(),'PC: '+(index+1)+'/'+consultationBlocks.length);
       const visible=await page.evaluate(id=>{
         const block=document.getElementById('proposed-'+id),pane=document.getElementById('proposed-pane');
         const box=block.getBoundingClientRect(),viewport=pane.getBoundingClientRect();
@@ -49,6 +55,24 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:3000/papers/paper-review/co
       },block.id);
       assert(visible.visible&&visible.cyan,'PC navigation must reach each cyan excerpt');
     }
+    await page.locator('#supervisor-next').click();await settled();
+    assert.equal(await page.locator('#supervisor-position').textContent(),'PC: 1/'+consultationBlocks.length);
+    await page.locator('#sync').uncheck();
+    for(let i=consultationBlocks.length-1;i>=0;i--) {
+      await page.locator('#supervisor-previous').click();await settled();
+      assert.equal(await page.locator('#supervisor-position').textContent(),'PC: '+(i+1)+'/'+consultationBlocks.length);
+      const centered=await page.evaluate(id=>['original','proposed'].map(side=>{
+        const block=document.getElementById(side+'-'+id),pane=document.getElementById(side+'-pane');
+        const box=block.getBoundingClientRect(),viewport=pane.getBoundingClientRect();
+        return box.top<viewport.bottom&&box.bottom>viewport.top;
+      }),consultationBlocks[i].id);
+      assert(centered.every(Boolean),'previous PC mark must be visible in both documents even with sync off');
+    }
+    await complete(await page.reload({waitUntil:'load'}));
+    assert.equal(await page.locator('#supervisor-position').textContent(),'PC: 1/'+consultationBlocks.length);
+    await page.evaluate(id=>document.querySelector('#proposed-'+id+' .supervisor-excerpt').scrollIntoView({block:'center'}),consultationBlocks[2].id);
+    await settled();
+    assert.equal(await page.locator('#supervisor-position').textContent(),'PC: 3/'+consultationBlocks.length);
     await page.locator('#sync').uncheck();
     await page.evaluate(()=>{
       document.getElementById('original-sections-2_related_work-001').scrollIntoView();

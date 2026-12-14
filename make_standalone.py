@@ -163,7 +163,7 @@ def build():
     page=page.replace('<link rel="stylesheet" href="styles.css">','<style>\n'+css+'\n</style>')
     page=re.sub(r'\s*<script src="(?:review-data|review-model|supervisor-nav|reading-position|app)\.js" defer></script>','',page)
     supervisor_count=sum(block.get('reviewFlag')=='supervisor' for block in data['blocks'])
-    page=page.replace('PC: 0</button>','PC: '+str(supervisor_count)+'</button>')
+    page=page.replace('PC: —/0</output>','PC: '+('—' if supervisor_count else '0')+'/'+str(supervisor_count)+'</output>')
     for side in ('original','proposed'):
         page=page.replace('<article id="'+side+'-paper" class="paper"></article>',
                           '<article id="'+side+'-paper" class="paper">'+paper_html(side)+'</article>')

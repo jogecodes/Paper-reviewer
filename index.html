@@ -23,7 +23,11 @@
       <progress id="scroll-progress-bar" class="scroll-progress-bar" value="0" max="100" aria-label="Progreso de lectura"></progress>
       <output id="scroll-progress" class="scroll-progress" aria-label="Porcentaje de desplazamiento">0%</output>
     </div>
-    <button type="button" id="supervisor-next" class="supervisor-next" disabled>PC: 0</button>
+    <div class="supervisor-nav" role="group" aria-label="Puntos para consultar con Pedro y Concha">
+      <output id="supervisor-position" class="supervisor-position" aria-live="polite" aria-atomic="true">PC: —/0</output>
+      <button type="button" id="supervisor-previous" class="supervisor-step" title="Punto PC anterior" aria-label="Punto PC anterior" disabled>↑</button>
+      <button type="button" id="supervisor-next" class="supervisor-step" title="Siguiente punto PC" aria-label="Siguiente punto PC" disabled>↓</button>
+    </div>
     <div class="review-legend" aria-label="Colores de revisión">
       <span class="legend-approved">Aprobado</span>
       <span class="legend-review">En revisión</span>

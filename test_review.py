@@ -260,7 +260,7 @@ excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',flagged[
 assert excerpt=='If an objective has zero payoff range, its preliminary min–max scaling is retained.'
 assert 'For a nonzero payoff range' not in excerpt
 assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
-assert 'PC: 6</button>' in (HERE/'comparador.html').read_text()
+assert 'PC: —/6</output>' in (HERE/'comparador.html').read_text()
 contributions=next(p for p in data['initialProposals'] if p['id']=='intro-opening-009')
 contributions_block=blocks[contributions['blockId']]
 assert contributions_block['reviewFlag']=='supervisor' and contributions_block['reviewScope']=='inline'
@@ -386,19 +386,28 @@ assert.throws(()=>model.validateImport(data,{...exp,notes:{missing:'comment'}}))
 assert(!model.editableHtml('<script>alert(1)</script>').includes('<script>'));
 console.log('JS model: diff, decisions, export/import, version guards and HTML escaping passed');
 const navigation=require('./supervisor-nav.js');
-let flagged=['first','second','third'],onClick;
+let flagged=['first','second','third'];
 const jumps=[];
-const button={textContent:'',disabled:false,attrs:{},setAttribute(k,v){this.attrs[k]=v;},addEventListener(name,fn){assert.equal(name,'click');onClick=fn;}};
+function button(){return {disabled:false,addEventListener(name,fn){assert.equal(name,'click');this.click=fn;}};}
+const controls={previous:button(),next:button(),position:{textContent:'',attrs:{},setAttribute(k,v){this.attrs[k]=v;}}};
 const pane={querySelectorAll(selector){assert.equal(selector,'.paper-block.supervisor-review');return flagged.map(id=>({dataset:{block:id}}));}};
-navigation.mount(button,pane,id=>jumps.push(id));
-assert.equal(button.textContent,'PC: 3');assert.equal(button.disabled,false);
-for(let i=0;i<4;i++)onClick();
+const controller=navigation.mount(controls,pane,id=>jumps.push(id));
+assert.equal(controls.position.textContent,'PC: —/3');assert.equal(controls.next.disabled,false);
+for(let i=0;i<4;i++)controls.next.click();
 assert.deepEqual(jumps,['first','second','third','first']);
-flagged=['third'];onClick();onClick();
-assert.deepEqual(jumps.slice(-2),['third','third']);assert.equal(button.textContent,'PC: 1');
-flagged=[];onClick();assert.equal(button.disabled,true);assert.equal(jumps.length,6);
-flagged=['new'];onClick();assert.equal(button.disabled,false);assert.equal(jumps.at(-1),'new');
-console.log('Supervisor navigation: count, order, wraparound, single item, changed flags and empty list passed');
+assert.equal(controls.position.textContent,'PC: 1/3');
+controls.previous.click();assert.equal(jumps.at(-1),'third');assert.equal(controls.position.textContent,'PC: 3/3');
+controls.previous.click();assert.equal(jumps.at(-1),'second');assert.equal(controls.position.textContent,'PC: 2/3');
+assert.match(controls.position.attrs['aria-label'],/Punto 2 de 3/);
+flagged=['third'];controls.previous.click();controls.next.click();
+assert.deepEqual(jumps.slice(-2),['third','third']);assert.equal(controls.position.textContent,'PC: 1/1');
+flagged=[];controller.refresh();
+assert.equal(controls.previous.disabled,true);assert.equal(controls.next.disabled,true);
+assert.equal(controls.position.textContent,'PC: 0/0');
+const jumpCount=jumps.length;controls.previous.click();controls.next.click();assert.equal(jumps.length,jumpCount);
+flagged=['new','last'];controls.previous.click();
+assert.equal(controls.previous.disabled,false);assert.equal(jumps.at(-1),'last');assert.equal(controls.position.textContent,'PC: 2/2');
+console.log('Supervisor navigation: previous/next, index, both wrap directions, exact targets, changed flags and empty list passed');
 '''
 subprocess.run(['node','-e',js],cwd=HERE,check=True)
 subprocess.run(['node','test_reading_position.js'],cwd=HERE,check=True)
