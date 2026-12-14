@@ -1123,8 +1123,8 @@ def build(paper):
         block['originalReviewStatus']='removed'
         proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Jorge aprueba el encabezado y la motivación operativa de Intrusion Detection Datasets: verde salvo el alcance detection-to-intervention cyan, mismo tema PC sin resolver. Episodios compactos como unidades de análisis; utilidad downstream como motivación, no resultado medido. NIST SP 800-82r3 respalda regularidad OT y gestión de alertas; Ruff, anomalías desconocidas. Siguiente propuesta WUSTL amarilla, receta verificada en datasets/recipes/wustl_iiot.py. Originales sustituidos en rojo. No afirmar cronología train-before-test ni aplicar al manuscrito.',
-                              status=('pending' if proposal_id=='experimental-wustl-description-001' else 'accepted'),comment='',updatedAt=0))
+                              reason='Jorge aprueba encabezado y motivación de Intrusion Detection Datasets, y el 14 de diciembre aprueba el párrafo WUSTL exacto con cita tras el nombre: verde. Conservar la frase attack-free period y la longitud normal igual al primer bloque como elección de construcción, sin inventar una justificación estadística del 1:1. Alcance detection-to-intervention de la motivación sigue cyan, mismo tema PC sin resolver. Utilidad downstream como motivación, no resultado medido. Receta WUSTL verificada en datasets/recipes/wustl_iiot.py; originales sustituidos en rojo. No afirmar cronología train-before-test ni aplicar al manuscrito.',
+                              status='accepted',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1296,6 +1296,10 @@ def build(paper):
     datasets_focus=next((proposal for proposal in proposals if proposal['id'] in ('experimental-datasets-preprocessing-001','experimental-ucr-description-001','experimental-intrusion-motivation-001','experimental-wustl-description-001') and proposal['status'] in ('pending','needs_changes')),None)
     if not goals_focus and datasets_focus:
         initial_block=datasets_focus['blockId']
+    elif not goals_focus:
+        # Keep the just-approved dataset paragraph visible; ICS-NAD still needs
+        # paragraph-level review before moving on to Implementation.
+        initial_block='sections-4_experimental_setup-014'
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
