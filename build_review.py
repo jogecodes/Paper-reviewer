@@ -1041,21 +1041,11 @@ def build(paper):
                        if block['id']=='sections-4_experimental_setup-009')
     preprocessing_text='\n'.join(line for line in (HERE/'experimental-datasets-preprocessing.tex').read_text().splitlines()
                                   if not line.lstrip().startswith('%')).strip()
-    preprocessing['reviewFlag']='supervisor'
-    preprocessing['reviewScope']='inline'
-    preprocessing['reviewQuestion']='Mismo tema PC que en Contribuciones: encuadre single-incident y alcance normalidad→ataque→fin. No es un tema nuevo ni una aprobación definitiva.'
     preprocessing_markup='<p>'+renderer.inline(preprocessing_text)+'</p>'
-    scope_start=preprocessing_text.index('We adopt a single-incident monitoring setting:')
-    scope_end=preprocessing_text.index(' To reduce the advantage',scope_start)
-    scope_excerpt=renderer.inline(preprocessing_text[scope_start:scope_end])
-    if preprocessing_markup.count(scope_excerpt)!=1:
-        raise ValueError('Expected one single-incident scope excerpt')
-    preprocessing_markup=preprocessing_markup.replace(scope_excerpt,
-        '<span class="supervisor-excerpt" title="Consultar: PC — mismo tema single-incident">'+scope_excerpt+'</span>',1)
     proposals.append(dict(id='experimental-datasets-preprocessing-001',blockId=preprocessing['id'],
                           originalHash=preprocessing['sourceHash'],proposedLatex=preprocessing_text,
                           proposedHtml=preprocessing_markup,
-                          reason='Jorge aprueba el resto del párrafo verde y solicita cyan exactamente desde We adopt a single-incident monitoring setting hasta la cita Wu/Keogh, como otra ubicación del mismo tema PC de Contribuciones. No duplicar el tema en PC_DISCUSSION.md. El encuadre cyan queda pendiente; no aplicar al manuscrito. Ventanas, alineación UCR, normalización, splits y mecánica exacta de inicios se revisan después.',
+                          reason='Jorge confirma aprobación de Pedro y Concha del pasaje desde We adopt a single-incident monitoring setting hasta la cita Wu/Keogh. Mantener el texto íntegro y el párrafo aceptado verde, retirar solo este cyan y su flag PC. Otras consultas permanecen; no aplicar al manuscrito.',
                           status='accepted',comment='',updatedAt=0))
     for block_id,proposal_id,filename in (
         ('sections-4_experimental_setup-010','experimental-ucr-heading-001','experimental-ucr-heading.tex'),

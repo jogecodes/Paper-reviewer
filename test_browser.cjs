@@ -106,9 +106,9 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:3000/papers/paper-review/co
     }
     await complete(await page.reload({waitUntil:'load'}));
     assert.equal(await page.locator('#supervisor-position').textContent(),'PC: 1/'+consultationBlocks.length);
-    await page.evaluate(id=>document.querySelector('#proposed-'+id+' .supervisor-excerpt').scrollIntoView({block:'center'}),consultationBlocks[2].id);
+    await page.evaluate(id=>document.querySelector('#proposed-'+id+' .supervisor-excerpt').scrollIntoView({block:'center'}),consultationBlocks.at(-1).id);
     await settled();
-    assert.equal(await page.locator('#supervisor-position').textContent(),'PC: 3/'+consultationBlocks.length);
+    assert.equal(await page.locator('#supervisor-position').textContent(),'PC: '+consultationBlocks.length+'/'+consultationBlocks.length);
     await page.locator('#sync').uncheck();
     await page.evaluate(()=>{
       document.getElementById('original-sections-2_related_work-001').scrollIntoView();

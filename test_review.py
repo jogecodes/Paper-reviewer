@@ -73,6 +73,8 @@ datasets_table=proposals_by_block['sections-4_experimental_setup-008']
 assert datasets_table['status']=='provisional'
 preprocessing=proposals_by_block['sections-4_experimental_setup-009']
 assert preprocessing['status']=='accepted'
+assert 'reviewFlag' not in blocks[preprocessing['blockId']]
+assert 'supervisor-excerpt' not in preprocessing['proposedHtml']
 assert all(term in preprocessing['proposedLatex'] for term in ('normal data','training set','calibration set','a period of normal operation','within that initial normal period','last anomalous observation'))
 assert 'window' not in preprocessing['proposedLatex'].lower()
 assert all(term in datasets_table['proposedLatex'] for term in (
@@ -246,7 +248,9 @@ table_right=preview.blocks['proposed-sections-4_experimental_setup-008']
 assert 'approved' in table_left['class'].split()
 assert 'provisional' in table_right['class'].split() and 'approved' not in table_right['class'].split()
 assert blocks['sections-4_experimental_setup-008']['originalReviewStatus']=='accepted'
-assert {'approved','supervisor-review','supervisor-inline'} <= set(preview.blocks['proposed-sections-4_experimental_setup-009']['class'].split())
+preprocessing_classes=set(preview.blocks['proposed-sections-4_experimental_setup-009']['class'].split())
+assert 'approved' in preprocessing_classes
+assert not {'supervisor-review','supervisor-inline'} & preprocessing_classes
 assert 'Calibration-design ablations; sensitivity to upstream score-level discrimination' in table_right['text']
 assert 'SWaT' in table_right['text'] and 'Evaluated cases' not in table_right['text']
 assert 'supervisor-review' not in dataset_right['class'].split()
@@ -266,7 +270,7 @@ assert selection_intro['proposedHtml'].count('<p>')==1
 assert 'supervisor-excerpt' not in selection_intro['proposedHtml']
 assert 'If an objective has zero payoff range, its preliminary min–max scaling is retained.' in guard['text']
 assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
-assert 'PC: —/3</output>' in (HERE/'comparador.html').read_text()
+assert 'PC: —/2</output>' in (HERE/'comparador.html').read_text()
 contributions=next(p for p in data['initialProposals'] if p['id']=='intro-opening-009')
 contributions_block=blocks[contributions['blockId']]
 assert 'reviewFlag' not in contributions_block and 'reviewScope' not in contributions_block
@@ -277,7 +281,7 @@ scope_block=preview.blocks['proposed-'+contributions['blockId']]
 assert 'approved' in scope_block['class'].split()
 assert not {'supervisor-review','supervisor-inline'} & set(scope_block['class'].split())
 assert sum('supervisor-review' in preview.blocks[id]['class'].split()
-           for id in preview.order if id.startswith('proposed-'))==3
+           for id in preview.order if id.startswith('proposed-'))==2
 
 ucr=proposals_by_block['sections-4_experimental_setup-011']
 assert ucr['status']=='accepted' and ucr['proposedHtml'].count('<p>')==1
