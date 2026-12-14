@@ -270,7 +270,7 @@ assert selection_intro['proposedHtml'].count('<p>')==1
 assert 'supervisor-excerpt' not in selection_intro['proposedHtml']
 assert 'If an objective has zero payoff range, its preliminary min–max scaling is retained.' in guard['text']
 assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
-assert 'PC: —/2</output>' in (HERE/'comparador.html').read_text()
+assert 'PC: —/1</output>' in (HERE/'comparador.html').read_text()
 contributions=next(p for p in data['initialProposals'] if p['id']=='intro-opening-009')
 contributions_block=blocks[contributions['blockId']]
 assert 'reviewFlag' not in contributions_block and 'reviewScope' not in contributions_block
@@ -281,7 +281,15 @@ scope_block=preview.blocks['proposed-'+contributions['blockId']]
 assert 'approved' in scope_block['class'].split()
 assert not {'supervisor-review','supervisor-inline'} & set(scope_block['class'].split())
 assert sum('supervisor-review' in preview.blocks[id]['class'].split()
-           for id in preview.order if id.startswith('proposed-'))==2
+           for id in preview.order if id.startswith('proposed-'))==1
+intrusion=proposals_by_block['sections-4_experimental_setup-013']
+assert intrusion['status']=='accepted'
+assert 'Our evaluation focuses on this detection-to-intervention stage through individual normal-to-incident transitions, leaving post-incident recovery and rearming outside its scope.' in intrusion['proposedLatex']
+assert 'reviewFlag' not in blocks[intrusion['blockId']]
+assert 'supervisor-excerpt' not in intrusion['proposedHtml']
+intrusion_classes=set(preview.blocks['proposed-'+intrusion['blockId']]['class'].split())
+assert 'approved' in intrusion_classes
+assert not {'supervisor-review','supervisor-inline'} & intrusion_classes
 
 ucr=proposals_by_block['sections-4_experimental_setup-011']
 assert ucr['status']=='accepted' and ucr['proposedHtml'].count('<p>')==1

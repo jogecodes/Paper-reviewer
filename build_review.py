@@ -1081,17 +1081,10 @@ def build(paper):
                     if block['kind']=='heading' else '<p>'+renderer.inline(text)+'</p>')
         else:
             text=markup=''
-        if proposal_id=='experimental-intrusion-motivation-001':
-            block['reviewFlag']='supervisor'
-            block['reviewScope']='inline'
-            block['reviewQuestion']='Mismo tema PC single-incident: encuadre detection-to-intervention y exclusión de recuperación/rearme. No duplicar el tema en PC_DISCUSSION.md.'
-            excerpt=renderer.inline(text[text.index('Our evaluation focuses on this detection-to-intervention stage'):])
-            if markup.count(excerpt)!=1:raise ValueError('Expected one intrusion evaluation-scope sentence')
-            markup=markup.replace(excerpt,'<span class="supervisor-excerpt" title="Consultar: PC — mismo tema single-incident">'+excerpt+'</span>',1)
         block['originalReviewStatus']='removed'
         proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Jorge aprueba encabezado y motivación de Intrusion Detection Datasets, y el 14 de diciembre aprueba el párrafo WUSTL exacto con cita tras el nombre: verde. Conservar la frase attack-free period y la longitud normal igual al primer bloque como elección de construcción, sin inventar una justificación estadística del 1:1. Alcance detection-to-intervention de la motivación sigue cyan, mismo tema PC sin resolver. Utilidad downstream como motivación, no resultado medido. Receta WUSTL verificada en datasets/recipes/wustl_iiot.py; originales sustituidos en rojo. No afirmar cronología train-before-test ni aplicar al manuscrito.',
+                              reason='Jorge aprueba encabezado y motivación de Intrusion Detection Datasets, y el 14 de diciembre aprueba el párrafo WUSTL exacto con cita tras el nombre: verde. Confirma además aprobación PC de la frase detection-to-intervention: conservarla íntegra en verde y retirar su cyan/flag. Conservar attack-free period y longitud normal igual al primer bloque como elección de construcción, sin inventar justificación estadística del 1:1. Utilidad downstream como motivación, no resultado medido. Receta WUSTL verificada; originales sustituidos en rojo. No afirmar cronología train-before-test ni aplicar al manuscrito.',
                               status='accepted',comment='',updatedAt=0))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
