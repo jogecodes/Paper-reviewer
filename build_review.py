@@ -966,13 +966,6 @@ def build(paper):
         addition=renderer.add(block['kind'],block['latex'],pareto_source,block['line'],block['html'],
                               proposedOnly=True,reviewStatus='accepted')
         addition['id']=block_id
-        if block_id=='methodology-pareto-search-selection-introduction':
-            addition['reviewFlag']='supervisor'
-            addition['reviewScope']='inline'
-            addition['reviewQuestion']='Consultar con Pedro y Concha: ¿merece la pena mencionar en el texto esta aclaración sobre conservar el min–max preliminar si el rango payoff es cero? La consulta es sobre incluir la explicación; no cambia el safeguard implementado.'
-            excerpt=renderer.inline(block['latex'].split('. ',1)[0]+'.')
-            addition['html']=addition['html'].replace(excerpt,
-                '<span class="supervisor-excerpt" title="Consultar: PC">'+excerpt+'</span>',1)
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
     renderer.blocks[pareto_position]['reviewStatus']='accepted'

@@ -82,10 +82,9 @@ assert not any(term in datasets_table['proposedLatex'] for term in (
 assert 'MSL' not in datasets_table['proposedLatex']
 assert 'MSL' in blocks[datasets_table['blockId']]['latex']
 assert not any(term in goals_text for term in ('Q1','Q2','Q3','Q4','CATS','reset'))
-flagged=blocks['methodology-pareto-search-selection-introduction']
-assert flagged['reviewFlag']=='supervisor' and flagged['reviewScope']=='inline'
-assert flagged['reviewStatus']=='accepted'
-assert 'Pedro y Concha' in flagged['reviewQuestion']
+selection_intro=blocks['methodology-pareto-search-selection-introduction']
+assert 'reviewFlag' not in selection_intro and 'reviewScope' not in selection_intro
+assert selection_intro['reviewStatus']=='accepted'
 assert blocks['methodology-pareto-search-selection']['reviewStatus']=='accepted'
 assert 'methodology-pareto-search-scaling-safeguard' not in blocks
 assert blocks['methodology-pareto-search-payoff-introduction']['reviewStatus']=='accepted'
@@ -251,16 +250,15 @@ for block_id in ('sections-4_experimental_setup-010','sections-4_experimental_se
     assert 'approved' in right['class'].split() and 'removed' not in right['class'].split()
 
 guard=preview.blocks['proposed-methodology-pareto-search-selection-introduction']
-assert 'supervisor-review' in guard['class'].split()
-assert {'approved','supervisor-inline'} <= set(guard['class'].split())
-assert guard['data-review-label']=='Consultar: PC'
+assert 'approved' in guard['class'].split()
+assert not {'supervisor-review','supervisor-inline'} & set(guard['class'].split())
+assert 'data-review-label' not in guard
 assert 'preliminary min–max scaling is retained' in guard['text']
-assert flagged['proposedHtml'].count('<p>')==1
-excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',flagged['proposedHtml'],re.S)[1]
-assert excerpt=='If an objective has zero payoff range, its preliminary min–max scaling is retained.'
-assert 'For a nonzero payoff range' not in excerpt
+assert selection_intro['proposedHtml'].count('<p>')==1
+assert 'supervisor-excerpt' not in selection_intro['proposedHtml']
+assert 'If an objective has zero payoff range, its preliminary min–max scaling is retained.' in guard['text']
 assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
-assert 'PC: —/5</output>' in (HERE/'comparador.html').read_text()
+assert 'PC: —/4</output>' in (HERE/'comparador.html').read_text()
 contributions=next(p for p in data['initialProposals'] if p['id']=='intro-opening-009')
 contributions_block=blocks[contributions['blockId']]
 assert 'reviewFlag' not in contributions_block and 'reviewScope' not in contributions_block
@@ -271,7 +269,7 @@ scope_block=preview.blocks['proposed-'+contributions['blockId']]
 assert 'approved' in scope_block['class'].split()
 assert not {'supervisor-review','supervisor-inline'} & set(scope_block['class'].split())
 assert sum('supervisor-review' in preview.blocks[id]['class'].split()
-           for id in preview.order if id.startswith('proposed-'))==5
+           for id in preview.order if id.startswith('proposed-'))==4
 
 ucr=proposals_by_block['sections-4_experimental_setup-011']
 assert ucr['status']=='accepted' and ucr['proposedHtml'].count('<p>')==1
