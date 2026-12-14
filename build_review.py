@@ -468,18 +468,11 @@ def build(paper):
     if len(contribution_blocks)!=2:raise ValueError('Expected two paragraphs in Contributions and Paper Structure')
     for number,block,filename,reason in (
         (9,contribution_blocks[0],'contributions.tex',
-         'Jorge solicita sustituir la frase de evaluación por el encuadre single-incident y marcar solo esa frase cyan para consultar con Pedro y Concha: decidir si mantener este encuadre temprano, si es defendible o si conviene presentar normalidad→ataque→fin únicamente como elección experimental. Resto del párrafo aprobado verde. Cyan no implica aprobación final; no aplicar al manuscrito.'),
+         'El 14 de diciembre Jorge confirma que PC ha aprobado la frase de evaluación single-incident de Contribuciones y solicita verde. Retirar solo su marca cyan y flag de navegación; conservar texto exacto y el resto del párrafo aprobado. Los pasajes relacionados de preparación de datos y motivación de intrusiones siguen cyan hasta aprobación específica. No aplicar al manuscrito.'),
         (10,contribution_blocks[1],'paper-structure.tex',
          'Itinerario del artículo aprobado por Jorge: versión concisa, con mención del procedimiento de calibración y todas las referencias a secciones.')):
         text=(HERE/filename).read_text().strip()
         markup='<p>'+renderer.inline(text)+'</p>'
-        if number==9:
-            block['reviewFlag']='supervisor'
-            block['reviewScope']='inline'
-            block['reviewQuestion']='Consultar con Pedro y Concha: ¿mantener el encuadre single-incident en las contribuciones? ¿Es suficientemente sólido o conviene presentar normalidad→ataque→fin solo como elección experimental, con su alcance explícito en el protocolo?'
-            excerpt=renderer.inline(text[text.index('We evaluate AutoCUSUM'):])
-            if markup.count(excerpt)!=1:raise ValueError('Expected one contributions scope sentence')
-            markup=markup.replace(excerpt,'<span class="supervisor-excerpt" title="Consultar: PC">'+excerpt+'</span>',1)
         proposals.append(dict(id='intro-opening-'+str(number).zfill(3),blockId=block['id'],
                               originalHash=block['sourceHash'],proposedLatex=text,
                               proposedHtml=markup,

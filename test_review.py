@@ -260,19 +260,18 @@ excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',flagged[
 assert excerpt=='If an objective has zero payoff range, its preliminary min–max scaling is retained.'
 assert 'For a nonzero payoff range' not in excerpt
 assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
-assert 'PC: —/6</output>' in (HERE/'comparador.html').read_text()
+assert 'PC: —/5</output>' in (HERE/'comparador.html').read_text()
 contributions=next(p for p in data['initialProposals'] if p['id']=='intro-opening-009')
 contributions_block=blocks[contributions['blockId']]
-assert contributions_block['reviewFlag']=='supervisor' and contributions_block['reviewScope']=='inline'
+assert 'reviewFlag' not in contributions_block and 'reviewScope' not in contributions_block
 assert contributions['status']=='accepted'
-scope_excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',contributions['proposedHtml'],re.S)[1]
-assert scope_excerpt.startswith('We evaluate AutoCUSUM')
-assert 'single-incident monitoring setting' in scope_excerpt
-assert 'This paper introduces' not in scope_excerpt
+assert 'We evaluate AutoCUSUM across different scoring models and datasets in a single-incident monitoring setting, assessing false alarms before incident onset and detection and coherent alarm signaling during the episode.' in contributions['proposedLatex']
+assert 'supervisor-excerpt' not in contributions['proposedHtml']
 scope_block=preview.blocks['proposed-'+contributions['blockId']]
-assert {'approved','supervisor-review','supervisor-inline'} <= set(scope_block['class'].split())
+assert 'approved' in scope_block['class'].split()
+assert not {'supervisor-review','supervisor-inline'} & set(scope_block['class'].split())
 assert sum('supervisor-review' in preview.blocks[id]['class'].split()
-           for id in preview.order if id.startswith('proposed-'))==6
+           for id in preview.order if id.startswith('proposed-'))==5
 
 ucr=proposals_by_block['sections-4_experimental_setup-011']
 assert ucr['status']=='accepted' and ucr['proposedHtml'].count('<p>')==1
