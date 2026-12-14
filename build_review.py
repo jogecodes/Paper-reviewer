@@ -1001,7 +1001,7 @@ def build(paper):
     datasets_opening['reviewScope']='inline'
     datasets_opening['reviewQuestion']='Consultar con PC: ¿es aceptable seleccionar los casos evaluados mediante screening de scorers con etiquetas de test? Precisar el alcance condicionado a scorers discriminativos, la selección post hoc y la comparación sobre los mismos casos; no confundirlo con calibrar AutoCUSUM con etiquetas.'
     datasets_markup='<p>'+renderer.inline(datasets_text)+'</p>'
-    retention='we retain only test cases for which at least one upstream scorer passes the score-level discrimination screening. Eligibility is assessed using test labels'
+    retention=datasets_text[datasets_text.index('To focus the evaluation on downstream calibration,'):datasets_text.index(' Table~')]
     retention_excerpt=renderer.inline(retention)
     if datasets_markup.count(retention_excerpt)!=1:raise ValueError('Expected one retained-case screening clause')
     datasets_markup=datasets_markup.replace(retention_excerpt,
@@ -1009,7 +1009,7 @@ def build(paper):
     proposals.append(dict(id='experimental-datasets-001',blockId=datasets_opening['id'],
                           originalHash=datasets_opening['sourceHash'],proposedLatex=datasets_text,
                           proposedHtml=datasets_markup,
-                          reason='Jorge solicita lavanda provisional solo en la columna propuesta, porque podrían añadirse datasets. El original ya está revisado y permanece verde. Conservar UCR/WUSTL/ICS como inventario provisional, no lista definitiva. Todo lo amarillo anterior está aprobado; conservar cyan PC, rojo de eliminaciones y otros pasajes provisionales. Jorge aprueba unir al final la motivación del screening, su uso de etiquetas y la referencia al protocolo y a la tabla. Jorge solicita cyan únicamente para la cláusula de retener casos con al menos un scorer que supera el screening, y un nuevo tema PC sobre su aceptabilidad. El resto del párrafo conserva lavanda provisional por el inventario; original verde y tabla aprobada intactos. No aplicar al manuscrito.',
+                          reason='Jorge solicita ver la nueva justificación del screening en el preview: foco en calibración downstream y posible ocultación de sus efectos por rankings upstream deficientes, con cita Perini et al. ICML 2023 §4.2 Q3. Elegibilidad por ROC-AUC de test; los criterios detallados siguen en el protocolo. Mantener ambas frases de screening cyan para el mismo tema PC pendiente; no inferir aceptación final ni cambio de gate. Perini respalda la motivación de evaluación condicionada, no los cutoffs exactos. Inventario UCR/WUSTL/ICS y tabla siguen provisionales lavanda en la propuesta; original verde. Estudio de sensibilidad solicitado por separado al agente de código, sin resultados incorporados. No aplicar al manuscrito.',
                           status='provisional',comment='',updatedAt=0))
     # The short screening rationale is joined to the dataset opening; complete
     # criteria remain after models/seeds in the evaluation protocol.
@@ -1190,6 +1190,12 @@ def build(paper):
                  '<a href="https://doi.org/10.1109/JPROC.2021.3052449">doi: 10.1109/JPROC.2021.3052449</a>.</p>',
                  proposedOnly=True,referenceKey='ruff_review_2021')
     for key,description in (
+        ('perini_contamination_2023',
+         'L. Perini, P.-C. Bürkner, and A. Klami, '
+         '“Estimating the Contamination Factor’s Distribution in Unsupervised Anomaly Detection,” '
+         'in <em>Proceedings of the 40th International Conference on Machine Learning</em>, '
+         'PMLR, vol. 202, pp. 27668–27679, 2023. '
+         '<a href="https://proceedings.mlr.press/v202/perini23a.html">Paper and full text</a>.'),
         ('wu_keogh_ucr_2023',
          'R. Wu and E. Keogh, “Current Time Series Anomaly Detection Benchmarks are Flawed and are Creating the Illusion of Progress,” '
          '<em>IEEE Transactions on Knowledge and Data Engineering</em>, vol. 35, no. 3, pp. 2421–2429, 2023. '

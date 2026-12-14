@@ -63,8 +63,11 @@ assert all(name in datasets['proposedLatex'] for name in ('UCR','WUSTL-IIoT-2021
 assert 'intrusion detection' in datasets['proposedLatex']
 assert blocks[datasets['blockId']]['reviewFlag']=='supervisor'
 assert blocks[datasets['blockId']]['reviewScope']=='inline'
-retention_excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',datasets['proposedHtml'],re.S)[1]
-assert retention_excerpt=='we retain only test cases for which at least one upstream scorer passes the score-level discrimination screening. Eligibility is assessed using test labels'
+retention_excerpt=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span> Table',datasets['proposedHtml'],re.S)[1]
+assert retention_excerpt.startswith('To focus the evaluation on downstream calibration,')
+assert 'poor upstream rankings can obscure the contribution of threshold selection' in retention_excerpt
+assert 'perini_contamination_2023' in retention_excerpt
+assert 'We retain test cases with at least one eligible upstream scorer, with eligibility assessed using ROC-AUC computed from test labels' in retention_excerpt
 datasets_table=proposals_by_block['sections-4_experimental_setup-008']
 assert datasets_table['status']=='provisional'
 preprocessing=proposals_by_block['sections-4_experimental_setup-009']
@@ -99,7 +102,7 @@ for b in blocks.values():
 assert sum(b['kind']=='table' for b in blocks.values())==10
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
-assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==12
+assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==13
 
 # The proposed optimizer is an EDA; retain superseded descriptions only in the
 # original column and identify old numerical results as legacy data.
@@ -183,7 +186,7 @@ assert standalone_module.TextContent(left).text==standalone_module.TextContent(r
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
-assert len(numbers)==51 and len(data['bibliography']['removed'])==38
+assert len(numbers)==52 and len(data['bibliography']['removed'])==38
 assert list(numbers.values())==list(range(1,len(numbers)+1))
 first_appearance=[]
 for block in data['blocks']:
@@ -276,7 +279,7 @@ assert ucr['status']=='accepted' and ucr['proposedHtml'].count('<p>')==1
 assert '87 series' not in ucr['proposedLatex'] and 'ROC-AUC' not in ucr['proposedLatex']
 shared_screening=proposals_by_block['sections-4_experimental_setup-007']
 eligibility=proposals_by_block['experimental-scorer-eligibility']
-assert all(term in shared_screening['proposedLatex'] for term in ('To focus the comparison on the decision stage','test labels','retained evaluation cases',r'\ref{subsec:baselines}'))
+assert all(term in shared_screening['proposedLatex'] for term in ('To focus the evaluation on downstream calibration','test labels','retained evaluation cases',r'\cite{perini_contamination_2023}'))
 assert all(term in eligibility['proposedLatex'] for term in ('test labels','1,500','three training seeds','0.70',r'25\%','0.60','same retained score streams'))
 block_order=list(blocks)
 assert 'experimental-datasets-screening-introduction' not in blocks
