@@ -41,8 +41,8 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:3000/papers/paper-review/co
     assert.match(await page.locator('#supervisor-position').textContent(),new RegExp('^PC: (—|[1-'+consultationBlocks.length+'])/'+consultationBlocks.length+'$'));
     assert.equal(await page.locator('#supervisor-previous').textContent(),'↑');
     assert.equal(await page.locator('#supervisor-next').textContent(),'↓');
-    // Both arrows must work directly from the dash, including between marks.
-    // Use a short viewport so the reader can be entirely between excerpts.
+    // Both arrows must work directly from the dash. Exercise a gap between
+    // excerpts when the current paper has one, otherwise start above them all.
     await page.setViewportSize({width:1440,height:450});
     async function betweenMarks() {
       const gap=await page.evaluate(()=>{
@@ -56,7 +56,8 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:3000/papers/paper-review/co
             return {previous:i,next:i+1};
           }
         }
-        throw Error('Expected space between two PC excerpts');
+        pane.scrollTop=0;
+        return {previous:boxes.length,next:1};
       });
       await settled();
       assert.equal(await page.locator('#supervisor-position').textContent(),'PC: —/'+consultationBlocks.length);

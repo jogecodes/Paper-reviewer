@@ -997,22 +997,14 @@ def build(paper):
     datasets_text=(HERE/'experimental-datasets-overview.tex').read_text()
     datasets_text='\n'.join(line for line in datasets_text.splitlines()
                             if not line.lstrip().startswith('%')).strip()
-    datasets_opening['reviewFlag']='supervisor'
-    datasets_opening['reviewScope']='inline'
-    datasets_opening['reviewQuestion']='Consultar con PC: ¿es aceptable seleccionar los casos evaluados mediante screening de scorers con etiquetas de test? Precisar el alcance condicionado a scorers discriminativos, la selección post hoc y la comparación sobre los mismos casos; no confundirlo con calibrar AutoCUSUM con etiquetas.'
     datasets_markup='<p>'+renderer.inline(datasets_text)+'</p>'
-    retention=datasets_text[datasets_text.index('To focus the evaluation on downstream calibration,'):datasets_text.index(' Table~')]
-    retention_excerpt=renderer.inline(retention)
-    if datasets_markup.count(retention_excerpt)!=1:raise ValueError('Expected one retained-case screening clause')
-    datasets_markup=datasets_markup.replace(retention_excerpt,
-        '<span class="supervisor-excerpt" title="Consultar: PC — aceptabilidad del screening de casos">'+retention_excerpt+'</span>',1)
     proposals.append(dict(id='experimental-datasets-001',blockId=datasets_opening['id'],
                           originalHash=datasets_opening['sourceHash'],proposedLatex=datasets_text,
                           proposedHtml=datasets_markup,
-                          reason='Jorge solicita ver la nueva justificación del screening en el preview: foco en calibración downstream y posible ocultación de sus efectos por rankings upstream deficientes, con cita Perini et al. ICML 2023 §4.2 Q3. Elegibilidad por ROC-AUC de test; los criterios detallados siguen en el protocolo. Mantener ambas frases de screening cyan para el mismo tema PC pendiente; no inferir aceptación final ni cambio de gate. Perini respalda la motivación de evaluación condicionada, no los cutoffs exactos. Inventario UCR/WUSTL/ICS y tabla siguen provisionales lavanda en la propuesta; original verde. Estudio de sensibilidad solicitado por separado al agente de código, sin resultados incorporados. No aplicar al manuscrito.',
+                          reason='Jorge solicita el nuevo texto en el preview: cuatro datasets, UCR completo para ablaciones y sensibilidad a discriminación upstream, WUSTL/ICS-NAD/SWaT para comparación. Retirar el argumento de screening, su cita Perini y el cyan PC obsoleto; ROC-AUC solo descriptivo. Tabla sin recuentos. Mantener propuesta provisional lavanda y original verde; no aplicar al manuscrito.',
                           status='provisional',comment='',updatedAt=0))
-    # The short screening rationale is joined to the dataset opening; complete
-    # criteria remain after models/seeds in the evaluation protocol.
+    # The old screening protocol below is still yellow and awaits separate
+    # paragraph-level replacement under the author's no-AUC-gate decision.
     for block_id,proposal_id,filename,target_id in (
         ('experimental-scorer-eligibility','experimental-scorer-eligibility-001',
          'experimental-scorer-eligibility.tex','sections-4_experimental_setup-022'),):
@@ -1043,7 +1035,7 @@ def build(paper):
     proposals.append(dict(id='experimental-datasets-table-001',blockId=datasets_table['id'],
                           originalHash=datasets_table['sourceHash'],
                           proposedLatex=table_replacement['latex'],proposedHtml=table_replacement['html'],
-                          reason='Jorge solicita ahora lavanda provisional para la tabla propuesta, manteniendo el original verde ya revisado; conservar cifras 87/4/53 sin unidades repetidas en celdas y mantener la explicación de los recuentos en la leyenda. Fuentes verificadas: Wu/Keogh TKDE 2023, release WUSTL 2021, Zhou et al. Scientific Data 2026 / ICS-NAD. Función ICS: Comparative evaluation; intrusion-detection application. Ventanas, preparación e inicios se explicarán aparte. Conservar original íntegro. No afirmar holdouts retrospectivamente intactos ni aplicar al manuscrito.',
+                          reason='Jorge solicita el preview de la tabla de tres columnas: dataset/referencia, dominio/señal y rol experimental. Añadir SWaT con la referencia swat_data existente; UCR completo solo para ablaciones/sensibilidad y WUSTL/ICS-NAD/SWaT para comparación. Retirar Evaluated cases y la nota de recuentos. Mantener lavanda provisional en propuesta y original verde; no afirmar confirmación retrospectivamente intacta ni aplicar al manuscrito.',
                           status='provisional',comment='',updatedAt=0))
     preprocessing=next(block for block in renderer.blocks
                        if block['id']=='sections-4_experimental_setup-009')
@@ -1190,12 +1182,6 @@ def build(paper):
                  '<a href="https://doi.org/10.1109/JPROC.2021.3052449">doi: 10.1109/JPROC.2021.3052449</a>.</p>',
                  proposedOnly=True,referenceKey='ruff_review_2021')
     for key,description in (
-        ('perini_contamination_2023',
-         'L. Perini, P.-C. Bürkner, and A. Klami, '
-         '“Estimating the Contamination Factor’s Distribution in Unsupervised Anomaly Detection,” '
-         'in <em>Proceedings of the 40th International Conference on Machine Learning</em>, '
-         'PMLR, vol. 202, pp. 27668–27679, 2023. '
-         '<a href="https://proceedings.mlr.press/v202/perini23a.html">Paper and full text</a>.'),
         ('wu_keogh_ucr_2023',
          'R. Wu and E. Keogh, “Current Time Series Anomaly Detection Benchmarks are Flawed and are Creating the Illusion of Progress,” '
          '<em>IEEE Transactions on Knowledge and Data Engineering</em>, vol. 35, no. 3, pp. 2421–2429, 2023. '

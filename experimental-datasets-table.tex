@@ -1,19 +1,19 @@
 % Proposed table is provisional lavender at Jorge's request; original stays green.
 % Sources verified against original releases.
-% Retained case counts: autocusum_v3/results/ci_all.csv (87 / 4 / 53),
-% cross-checked against built split.json files for WUSTL and ICS (15+19+19).
+% Series/incident counts belong in the dataset-specific descriptions.
 % Roles describe the proposed presentation, not an untouched holdout split.
 \begin{table*}[!t]
 \centering
-\caption{Datasets, evaluated cases, and proposed experimental roles. Counts refer to retained series or attack cases.}
+\caption{Datasets and proposed experimental roles.}
 \label{tab:datasets}
-\begin{tabularx}{\textwidth}{l X l X}
+\begin{tabularx}{\textwidth}{l X X}
 \toprule
-\textbf{Dataset / reference} & \textbf{Domain / signal} & \textbf{Evaluated cases} & \textbf{Experimental role} \\
+\textbf{Dataset / reference} & \textbf{Domain / signal} & \textbf{Experimental role} \\
 \midrule
-UCR~\cite{wu_keogh_ucr_2023} & Univariate time series from multiple domains & 87 & Main ablation analyses and comparative evaluation \\
-WUSTL-IIoT-2021~\cite{wustl_dataset_2021} & IIoT network flows (intrusions) & 4 & Comparative evaluation; intrusion-detection application \\
-ICS-NAD~\cite{zhou_ics_nad_2026} & ICS network packets: ABB, Schneider, and Siemens & 53 & Comparative evaluation; intrusion-detection application \\
+UCR~\cite{wu_keogh_ucr_2023} & Univariate time series from multiple domains & Calibration-design ablations; sensitivity to upstream score-level discrimination \\
+WUSTL-IIoT-2021~\cite{wustl_dataset_2021} & IIoT network flows (intrusions) & Comparative evaluation; intrusion-detection application \\
+ICS-NAD~\cite{zhou_ics_nad_2026} & ICS network packets: ABB, Schneider, and Siemens & Comparative evaluation; intrusion-detection application \\
+SWaT~\cite{swat_data} & Water-treatment sensor and actuator signals (cyberattacks) & Comparative evaluation; intrusion-detection application \\
 \bottomrule
 \end{tabularx}
 \end{table*}
