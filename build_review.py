@@ -1086,6 +1086,19 @@ def build(paper):
                               proposedLatex=text,proposedHtml=markup,
                               reason='Jorge aprueba encabezado y motivación de Intrusion Detection Datasets, y el 14 de diciembre aprueba el párrafo WUSTL exacto con cita tras el nombre: verde. Confirma además aprobación PC de la frase detection-to-intervention: conservarla íntegra en verde y retirar su cyan/flag. Conservar attack-free period y longitud normal igual al primer bloque como elección de construcción, sin inventar justificación estadística del 1:1. Utilidad downstream como motivación, no resultado medido. Receta WUSTL verificada; originales sustituidos en rojo. No afirmar cronología train-before-test ni aplicar al manuscrito.',
                               status='accepted',comment='',updatedAt=0))
+    # New dataset material has no original counterpart; keep it yellow for review.
+    ics_text=(HERE/'experimental-ics-description.tex').read_text().strip()
+    ics_block=renderer.add('paragraph',ics_text,'../paper-review/experimental-ics-description.tex',1,
+                           '<p>'+renderer.inline(ics_text)+'</p>',proposedOnly=True,reviewStatus='pending')
+    ics_block['id']='experimental-ics-description'
+    renderer.blocks.remove(ics_block)
+    implementation=next(block for block in renderer.blocks
+                        if block['id']=='sections-4_experimental_setup-015')
+    renderer.blocks.insert(renderer.blocks.index(implementation),ics_block)
+    proposals.append(dict(id='experimental-ics-description-001',blockId=ics_block['id'],
+                          originalHash=ics_block['sourceHash'],proposedLatex=ics_text,
+                          proposedHtml=ics_block['html'],status='pending',comment='',updatedAt=0,
+                          reason='Siguiente propuesta solicitada por Jorge: describir ICS-NAD antes de Implementation, usando la receta packet-level LONG y no la ruta CSV de flows. Primer párrafo amarillo; explicar después por separado la adaptación ABB post-join y los cuatro tests retirados. No aprobar ni aplicar al manuscrito.'))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1258,9 +1271,8 @@ def build(paper):
     if not goals_focus and datasets_focus:
         initial_block=datasets_focus['blockId']
     elif not goals_focus:
-        # Keep the just-approved dataset paragraph visible; ICS-NAD still needs
-        # paragraph-level review before moving on to Implementation.
-        initial_block='sections-4_experimental_setup-014'
+        # Continue with the new ICS-NAD paragraph; saved reading positions win.
+        initial_block='experimental-ics-description'
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
