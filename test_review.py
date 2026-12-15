@@ -73,6 +73,8 @@ datasets_table=proposals_by_block['sections-4_experimental_setup-008']
 assert datasets_table['status']=='provisional'
 preprocessing=proposals_by_block['sections-4_experimental_setup-009']
 assert preprocessing['status']=='accepted'
+assert r'upstream scorer (80\%)' in preprocessing['proposedLatex']
+assert r'AutoCUSUM (20\%)' in preprocessing['proposedLatex']
 assert 'reviewFlag' not in blocks[preprocessing['blockId']]
 assert 'supervisor-excerpt' not in preprocessing['proposedHtml']
 assert all(term in preprocessing['proposedLatex'] for term in ('normal data','training set','calibration set','a period of normal operation','within that initial normal period','last anomalous observation'))
@@ -312,7 +314,11 @@ assert representation==('We represent each observation by a trailing window of 6
 assert blocks[ucr['blockId']]['reviewFlag']=='provisional' and blocks[ucr['blockId']]['reviewScope']=='inline'
 ucr_classes=set(preview.blocks['proposed-'+ucr['blockId']]['class'].split())
 assert 'approved' in ucr_classes and not {'supervisor-review','provisional'} & ucr_classes
-assert ucr_markup.index(representation)<ucr_markup.index('The final 20')
+assert ucr_markup.endswith(representation+'</span></p>')
+assert r'20\%' not in ucr['proposedLatex']
+wustl=proposals_by_block['sections-4_experimental_setup-014']
+assert r'20\%' not in wustl['proposedLatex']
+assert wustl['proposedLatex'].endswith('forms the training and calibration pool.')
 assert 'The UCR Time Series Anomaly Archive contains 250 univariate series' in ucr_markup
 assert '<span class="supervisor-excerpt"' not in (HERE/'comparador.html').read_text()
 assert '.provisional-excerpt{background:#2d263c' in (HERE/'styles.css').read_text()

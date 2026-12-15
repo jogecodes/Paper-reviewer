@@ -1045,7 +1045,7 @@ def build(paper):
     proposals.append(dict(id='experimental-datasets-preprocessing-001',blockId=preprocessing['id'],
                           originalHash=preprocessing['sourceHash'],proposedLatex=preprocessing_text,
                           proposedHtml=preprocessing_markup,
-                          reason='Jorge confirma aprobación de Pedro y Concha del pasaje desde We adopt a single-incident monitoring setting hasta la cita Wu/Keogh. Mantener el texto íntegro y el párrafo aceptado verde, retirar solo este cyan y su flag PC. Otras consultas permanecen; no aplicar al manuscrito.',
+                          reason='Jorge aprueba indicar aquí una sola vez el reparto normal 80% training / 20% calibration, retirando repeticiones de UCR y WUSTL. No generalizar final 20% a todas las construcciones: ABB divide por porciones normales. Mantener el resto y el alcance single-incident aprobado PC en verde. No aplicar al manuscrito.',
                           status='accepted',comment='',updatedAt=0))
     for block_id,proposal_id,filename in (
         ('sections-4_experimental_setup-010','experimental-ucr-heading-001','experimental-ucr-heading.tex'),
@@ -1061,7 +1061,7 @@ def build(paper):
             block['reviewFlag']='provisional'
             block['reviewScope']='inline'
             block['reviewQuestion']='Provisional: representación de 64 valores, alineación de etiquetas y justificación empírica pendientes de comparación suplementaria alineada. No equivale a aprobación PC.'
-            representation=text[text.index('We represent each observation'):text.index(' The final 20')]
+            representation=text[text.index('We represent each observation'):]
             excerpt=renderer.inline(representation)
             if markup.count(excerpt)!=1:raise ValueError('Expected one provisional UCR representation passage')
             markup=markup.replace(excerpt,'<span class="provisional-excerpt" title="Provisional: representación UCR y comparación suplementaria">'+excerpt+'</span>',1)
