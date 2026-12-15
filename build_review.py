@@ -1058,16 +1058,16 @@ def build(paper):
                 if block['kind']=='heading' else
                 ''.join('<p>'+renderer.inline(part)+'</p>' for part in re.split(r'\n\s*\n',text)))
         if proposal_id=='experimental-ucr-description-001':
-            block['reviewFlag']='supervisor'
+            block['reviewFlag']='provisional'
             block['reviewScope']='inline'
-            block['reviewQuestion']='Consultar con PC: ¿cómo justificar la representación temporal de 64 valores? Distinguir acceso a patrones temporales de crear nuevas variables independientes. Comprobar la evidencia antes de afirmar que ventanas mayores no aportan mejoras.'
-            representation='We represent each observation by its 64 most recent values to make local temporal structure explicit to the upstream scorers.'
+            block['reviewQuestion']='Provisional: representación de 64 valores, alineación de etiquetas y justificación empírica pendientes de comparación suplementaria alineada. No equivale a aprobación PC.'
+            representation=text[text.index('We represent each observation'):text.index(' The final 20')]
             excerpt=renderer.inline(representation)
-            if markup.count(excerpt)!=1:raise ValueError('Expected one UCR representation sentence')
-            markup=markup.replace(excerpt,'<span class="supervisor-excerpt" title="Consultar: PC — representación temporal de 64 valores">'+excerpt+'</span>',1)
+            if markup.count(excerpt)!=1:raise ValueError('Expected one provisional UCR representation passage')
+            markup=markup.replace(excerpt,'<span class="provisional-excerpt" title="Provisional: representación UCR y comparación suplementaria">'+excerpt+'</span>',1)
         proposals.append(dict(id=proposal_id,blockId=block_id,originalHash=block['sourceHash'],
                               proposedLatex=text,proposedHtml=markup,
-                              reason='Jorge aprueba avanzar tras retirar el cierre repetido sobre el corte del test: UCR verde salvo la frase de 64 valores cyan. Preparación UCR: sustituir benchmarks obsoletos por UCR, partición normal suministrada, 20% de filas para calibración, representación de 64 valores y etiquetas alineadas con su contenido. Representación de 64 valores cyan para PC. El screening compartido se introduce antes de la tabla y los criterios completos van al protocolo; no repetir aquí los 87 casos ya en la tabla. No afirmar evaluación sin selección informada por etiquetas. Verificado en recipes/ucr21/README.md y builders/ucr21_lead_attack/build.py. No aplicar al manuscrito.',
+                              reason='Jorge aprueba el texto UCR conciso: apertura y calibración verde; exactamente las tres frases de representación trailing-window, alineación de etiquetas y compromiso dimensionalidad/discriminación provisional lavanda. Mantener el párrafo unido. La justificación empírica y la referencia al suplemento quedan provisionales hasta la comparación alineada; no afirmar saturación universal ni resultados suplementarios terminados. Retirar el cyan PC obsoleto sin dar por resuelta la elección de representación. Originales retirados en rojo; no aplicar al manuscrito.',
                               status='accepted',comment='',updatedAt=0))
     for block_id,proposal_id,filename in (
         ('sections-4_experimental_setup-012','experimental-intrusion-heading-001','experimental-intrusion-heading.tex'),

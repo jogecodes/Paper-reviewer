@@ -270,7 +270,7 @@ assert selection_intro['proposedHtml'].count('<p>')==1
 assert 'supervisor-excerpt' not in selection_intro['proposedHtml']
 assert 'If an objective has zero payoff range, its preliminary min–max scaling is retained.' in guard['text']
 assert '<span class="legend-supervisor" title="Consultar con Pedro y Concha">PC</span>' in (HERE/'comparador.html').read_text()
-assert 'PC: —/1</output>' in (HERE/'comparador.html').read_text()
+assert 'PC: 0/0</output>' in (HERE/'comparador.html').read_text()
 contributions=next(p for p in data['initialProposals'] if p['id']=='intro-opening-009')
 contributions_block=blocks[contributions['blockId']]
 assert 'reviewFlag' not in contributions_block and 'reviewScope' not in contributions_block
@@ -281,7 +281,7 @@ scope_block=preview.blocks['proposed-'+contributions['blockId']]
 assert 'approved' in scope_block['class'].split()
 assert not {'supervisor-review','supervisor-inline'} & set(scope_block['class'].split())
 assert sum('supervisor-review' in preview.blocks[id]['class'].split()
-           for id in preview.order if id.startswith('proposed-'))==1
+           for id in preview.order if id.startswith('proposed-'))==0
 intrusion=proposals_by_block['sections-4_experimental_setup-013']
 assert intrusion['status']=='accepted'
 assert 'Our evaluation focuses on this detection-to-intervention stage through individual normal-to-incident transitions, leaving post-incident recovery and rearming outside its scope.' in intrusion['proposedLatex']
@@ -305,10 +305,17 @@ assert block_order.index(shared_screening['blockId']) < block_order.index('secti
 assert shared_screening['proposedHtml'].count('<p>')==1
 assert block_order.index('sections-4_experimental_setup-021') < block_order.index('experimental-scorer-eligibility') < block_order.index('sections-4_experimental_setup-022')
 ucr_markup=ucr['proposedHtml']
-representation=re.search(r'<span class="supervisor-excerpt"[^>]*>(.*?)</span>',ucr_markup,re.S)[1]
-assert representation=='We represent each observation by its 64 most recent values to make local temporal structure explicit to the upstream scorers.'
-assert {'approved','supervisor-review','supervisor-inline'} <= set(preview.blocks['proposed-sections-4_experimental_setup-011']['class'].split())
-assert ('<span class="supervisor-excerpt"' in (HERE/'comparador.html').read_text())
+representation=re.search(r'<span class="provisional-excerpt"[^>]*>(.*?)</span>',ucr_markup,re.S)[1]
+assert representation==('We represent each observation by a trailing window of 64 values, making local temporal structure explicit to the upstream scorers. '
+    'A test row is labeled anomalous whenever its input window contains at least one annotated anomalous value. '
+    'We choose this length as a compromise between score discrimination and input dimensionality, motivated by the limited additional average gains observed with longer windows in preliminary comparisons (see supplementary material).')
+assert blocks[ucr['blockId']]['reviewFlag']=='provisional' and blocks[ucr['blockId']]['reviewScope']=='inline'
+ucr_classes=set(preview.blocks['proposed-'+ucr['blockId']]['class'].split())
+assert 'approved' in ucr_classes and not {'supervisor-review','provisional'} & ucr_classes
+assert ucr_markup.index(representation)<ucr_markup.index('The final 20')
+assert 'The UCR Time Series Anomaly Archive contains 250 univariate series' in ucr_markup
+assert '<span class="supervisor-excerpt"' not in (HERE/'comparador.html').read_text()
+assert '.provisional-excerpt{background:#2d263c' in (HERE/'styles.css').read_text()
 
 assert '<script src="supervisor-nav.js"' not in (HERE/'comparador.html').read_text()
 reference_text=preview.blocks['proposed-sections-3_methodology-060']['text']
