@@ -25,6 +25,10 @@ body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;b
 .scroll-progress-bar::-moz-progress-bar{background:#8bb5f1;border-radius:999px}
 input:focus-visible,button:focus-visible,.paper-pane:focus-visible{outline:2px solid #8bb5f1;outline-offset:-2px}
 .comparison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:34px minmax(0,1fr);flex:1;min-height:0}
+body.original-hidden .comparison{grid-template-columns:minmax(0,1fr)}
+body.original-hidden .original-label,body.original-hidden #original-pane{display:none}
+body.original-hidden .proposed-label{border-left:0}
+body.original-hidden #proposed-paper{max-width:none}
 .pane-label{display:flex;justify-content:center;align-items:center;background:#181c23;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:.3px;color:#bec8d6}
 .proposed-label{border-left:1px solid var(--line)}
 .paper-pane{overflow:auto;min-width:0;padding:22px 24px 65px;scrollbar-gutter:stable;scrollbar-color:#526075 #15181f}

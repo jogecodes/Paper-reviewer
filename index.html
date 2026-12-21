@@ -17,6 +17,7 @@
 </head>
 <body data-server-no-reload>
   <header class="controls" aria-label="Opciones de comparación">
+    <label><input type="checkbox" id="show-original" checked> Original</label>
     <label><input type="checkbox" id="sync" checked> Sincronizar</label>
     <label title="Rojo: palabras retiradas del original. Azul: palabras añadidas a la propuesta. Los párrafos aprobados no muestran marcas."><input type="checkbox" id="word-diff" checked> Marcar palabras</label>
     <div class="reading-progress">
@@ -38,7 +39,7 @@
     </div>
   </header>
   <main class="comparison" aria-label="Comparación del manuscrito">
-    <div class="pane-label">Original</div>
+    <div class="pane-label original-label">Original</div>
     <div class="pane-label proposed-label">Propuesta</div>
     <section id="original-pane" class="paper-pane" aria-label="Paper original" tabindex="0"><article id="original-paper" class="paper"></article></section>
     <section id="proposed-pane" class="paper-pane" aria-label="Paper con el cambio propuesto" tabindex="0"><article id="proposed-paper" class="paper"></article></section>

@@ -20,6 +20,7 @@
     cancelAnimationFrame(frame);
     updating=true;
     for(const [side,pane] of [['original',left],['proposed',right]]) {
+      if(side==='original'&&!$('show-original').checked)continue;
       const block=$(side+'-'+id);
       if(block) {
         const target=focusExcerpt?(block.querySelector('.supervisor-excerpt')||block):block;
@@ -34,6 +35,7 @@
   window.SupervisorNavigation.mount({previous:$('supervisor-previous'),next:$('supervisor-next'),
     position:$('supervisor-position')},right,focusBoth);
   function align(source,target) {
+    if(!$('show-original').checked)return;
     const list=blocks.get(source),y=source.scrollTop;
     // Each bibliography has its own order and length after citation cleanup.
     const reference=source.querySelector('[data-reference-heading]');
@@ -65,7 +67,7 @@
   }
   for(const [source,target] of [[left,right],[right,left]]) {
     source.addEventListener('scroll',()=>{
-      if(updating||readingPosition?.restoring)return;
+      if(updating||readingPosition?.restoring||(source===left&&!$('show-original').checked))return;
       activePane=source;
       updateProgress();
       if(!$('sync').checked)return;
@@ -74,11 +76,17 @@
     },{passive:true});
   }
   $('sync').addEventListener('change',()=>{
-    if($('sync').checked) {
+    if($('sync').checked&&$('show-original').checked) {
       activePane=left;
       align(left,right);
       updateProgress();
     }
+  });
+  $('show-original').addEventListener('change',()=>{
+    cancelAnimationFrame(frame);
+    readingPosition.preserveLayout(()=>window.ReadingPosition.applyOriginalVisibility(document));
+    if($('show-original').checked&&$('sync').checked)align(right,left);
+    activePane=right;updateProgress();
   });
   $('word-diff').addEventListener('change',()=>{
     document.body.classList.toggle('words-off',!$('word-diff').checked);

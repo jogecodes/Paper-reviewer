@@ -15,7 +15,7 @@ function emitter(target={}) {
 function browser(storage=new Map(),{shift=0,hash='',brokenStorage=false}={}) {
   let fontReady;
   const frames=new Map();let frameId=0;
-  const controls={'sync':emitter({checked:true}),'word-diff':emitter({checked:true})};
+  const controls={'sync':emitter({checked:true}),'word-diff':emitter({checked:true}),'show-original':emitter({checked:true})};
   const classes=new Set();
   const document=emitter({readyState:'loading',visibilityState:'visible',
     fonts:{ready:new Promise(resolve=>fontReady=resolve)},
