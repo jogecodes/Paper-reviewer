@@ -1098,7 +1098,18 @@ def build(paper):
     proposals.append(dict(id='experimental-ics-description-001',blockId=ics_block['id'],
                           originalHash=ics_block['sourceHash'],proposedLatex=ics_text,
                           proposedHtml=ics_block['html'],status='pending',comment='',updatedAt=0,
-                          reason='Siguiente propuesta solicitada por Jorge: describir ICS-NAD antes de Implementation, usando la receta packet-level LONG y no la ruta CSV de flows. Primer párrafo amarillo; explicar después por separado la adaptación ABB post-join y los cuatro tests retirados. No aprobar ni aplicar al manuscrito.'))
+                          reason='Propuesta ICS-NAD amarillo: receta packet-level LONG y evaluación UDP. Jorge retira la frase redundante sobre no reutilizar filas. Su nueva decisión ABB es excluir tráfico normal de dispositivos incorporados en test, sin aumentar training; describir esa variante aparte como provisional hasta verificarla. No aprobar ni aplicar al manuscrito.'))
+    # Planned ABB exclusion is not yet a verified dataset/score version.
+    abb_text=(HERE/'experimental-ics-abb-scope.tex').read_text().strip()
+    abb_block=renderer.add('paragraph',abb_text,'../paper-review/experimental-ics-abb-scope.tex',1,
+                           '<p>'+renderer.inline(abb_text)+'</p>',proposedOnly=True,reviewStatus='provisional')
+    abb_block['id']='experimental-ics-abb-scope'
+    renderer.blocks.remove(abb_block)
+    renderer.blocks.insert(renderer.blocks.index(implementation),abb_block)
+    proposals.append(dict(id='experimental-ics-abb-scope-001',blockId=abb_block['id'],
+                          originalHash=abb_block['sourceHash'],proposedLatex=abb_text,
+                          proposedHtml=abb_block['html'],status='provisional',comment='',updatedAt=0,
+                          reason='Nueva decisión de Jorge: excluir tráfico normal de los dispositivos nuevos de ABB, conservando ataques y training original. Variante y N exacto pendientes de verificación; la receta actual aún usa la antigua ampliación post-join de 15 tests. Lavanda provisional. La elección se comunica después de experimentos exploratorios: no presentarla como fijada antes de toda experimentación. No modificar datasets, scores ni manuscrito desde esta sesión.'))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (

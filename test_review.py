@@ -24,7 +24,7 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==124
+assert len(data['initialProposals'])==125
 p=data['initialProposals'][0]
 pending_ids={
     'experimental-ics-description-001',
@@ -34,7 +34,7 @@ pending_ids={
     'results-legacy-optimizer-001',
 }
 for proposal in data['initialProposals']:
-    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001') else
+    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001','experimental-ics-abb-scope-001') else
                      'pending' if proposal['id'] in pending_ids else 'accepted')
     assert proposal['status']==expected_status
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
