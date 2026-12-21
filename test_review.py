@@ -257,7 +257,8 @@ for block_id in ('experimental-ics-description',):
     assert 'provisional' in preview.blocks['proposed-'+block_id]['class'].split()
 assert 'experimental-ics-abb-scope' not in blocks
 assert proposals_by_block['experimental-ics-description']['proposedHtml'].count('<p>')==1
-assert 'Inspection of the ABB captures' in proposals_by_block['experimental-ics-description']['proposedLatex']
+assert 'In ABB, we remove test packets sent by background devices absent from the original normal training data' in proposals_by_block['experimental-ics-description']['proposedLatex']
+assert '19 sparse UDP-flood bursts per vendor' in proposals_by_block['experimental-ics-description']['proposedLatex']
 ctu=proposals_by_block['experimental-ctu-description']
 assert ctu['status']=='pending'
 assert 'changed' in preview.blocks['proposed-experimental-ctu-description']['class'].split()
