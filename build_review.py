@@ -1098,18 +1098,7 @@ def build(paper):
     proposals.append(dict(id='experimental-ics-description-001',blockId=ics_block['id'],
                           originalHash=ics_block['sourceHash'],proposedLatex=ics_text,
                           proposedHtml=ics_block['html'],status='provisional',comment='',updatedAt=0,
-                          reason='Jorge solicita todo ICS-NAD provisional lavanda, incluida la descripción principal y la nota ABB ya provisional: receta packet-level LONG y evaluación UDP. Jorge retira la frase redundante sobre no reutilizar filas. Su nueva decisión ABB es excluir tráfico normal de dispositivos incorporados en test, sin aumentar training; describir esa variante aparte como provisional hasta verificarla. No aprobar ni aplicar al manuscrito.'))
-    # Planned ABB exclusion is not yet a verified dataset/score version.
-    abb_text=(HERE/'experimental-ics-abb-scope.tex').read_text().strip()
-    abb_block=renderer.add('paragraph',abb_text,'../paper-review/experimental-ics-abb-scope.tex',1,
-                           '<p>'+renderer.inline(abb_text)+'</p>',proposedOnly=True,reviewStatus='provisional')
-    abb_block['id']='experimental-ics-abb-scope'
-    renderer.blocks.remove(abb_block)
-    renderer.blocks.insert(renderer.blocks.index(implementation),abb_block)
-    proposals.append(dict(id='experimental-ics-abb-scope-001',blockId=abb_block['id'],
-                          originalHash=abb_block['sourceHash'],proposedLatex=abb_text,
-                          proposedHtml=abb_block['html'],status='provisional',comment='',updatedAt=0,
-                          reason='Nueva decisión de Jorge: excluir tráfico normal de los dispositivos nuevos de ABB, conservando ataques y training original. Variante y N exacto pendientes de verificación; la receta actual aún usa la antigua ampliación post-join de 15 tests. Lavanda provisional. La elección se comunica después de experimentos exploratorios: no presentarla como fijada antes de toda experimentación. No modificar datasets, scores ni manuscrito desde esta sesión.'))
+                          reason='Jorge solicita todo ICS-NAD provisional lavanda, incluida la descripción principal y la nota ABB ya provisional: receta packet-level LONG y evaluación UDP. Jorge retira la frase redundante sobre no reutilizar filas. Jorge une la descripción y la nota ABB en un solo párrafo lavanda, sin cambiar palabras. La exclusión ABB sigue pendiente de verificar; conservar la procedencia exploratoria y no afirmar resultados nuevos. No aprobar ni aplicar al manuscrito.'))
     ctu_text=(HERE/'experimental-ctu-description.tex').read_text().strip()
     ctu_block=renderer.add('paragraph',ctu_text,'../paper-review/experimental-ctu-description.tex',1,
                            '<p>'+renderer.inline(ctu_text)+'</p>',proposedOnly=True,reviewStatus='pending')

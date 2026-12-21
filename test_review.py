@@ -24,7 +24,7 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==126
+assert len(data['initialProposals'])==125
 p=data['initialProposals'][0]
 pending_ids={
     'experimental-ctu-description-001',
@@ -34,7 +34,7 @@ pending_ids={
     'results-legacy-optimizer-001',
 }
 for proposal in data['initialProposals']:
-    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001','experimental-ics-abb-scope-001','experimental-ics-description-001') else
+    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001','experimental-ics-description-001') else
                      'pending' if proposal['id'] in pending_ids else 'accepted')
     assert proposal['status']==expected_status
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
@@ -252,9 +252,12 @@ table_left=preview.blocks['original-sections-4_experimental_setup-008']
 table_right=preview.blocks['proposed-sections-4_experimental_setup-008']
 assert 'approved' in table_left['class'].split()
 assert 'provisional' in table_right['class'].split() and 'approved' not in table_right['class'].split()
-for block_id in ('experimental-ics-description','experimental-ics-abb-scope'):
+for block_id in ('experimental-ics-description',):
     assert proposals_by_block[block_id]['status']=='provisional'
     assert 'provisional' in preview.blocks['proposed-'+block_id]['class'].split()
+assert 'experimental-ics-abb-scope' not in blocks
+assert proposals_by_block['experimental-ics-description']['proposedHtml'].count('<p>')==1
+assert 'Inspection of the ABB captures' in proposals_by_block['experimental-ics-description']['proposedLatex']
 ctu=proposals_by_block['experimental-ctu-description']
 assert ctu['status']=='pending'
 assert 'changed' in preview.blocks['proposed-experimental-ctu-description']['class'].split()
