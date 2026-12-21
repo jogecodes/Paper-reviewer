@@ -35,7 +35,7 @@ J_{\mathrm{alarm}}(\kappa,h) &= \sum_{t=1}^{T}\mathbb{I}\big(c_t(\kappa)>h\big).
 
 Here, $\mathbb{I}(\cdot)$ is the indicator function, equal to 1 when its condition holds and 0 otherwise. Since $S$ contains only normal observations, $J_{\mathrm{alarm}}$ counts false-positive observations rather than distinct alarm episodes.
 
-Detection sensitivity, however, cannot be directly evaluated from normal data alone. We therefore use parameter regularization as a proxy for $O_{\mathrm{DS}}$, penalizing large values of $\kappa$ and $h$. This steers calibration toward more responsive settings without estimating sensitivity to unseen anomalies. Smaller $\kappa$ values reduce unnecessary damping, as they limit clipping of accumulated evidence, while smaller $h$ values discourage unnecessarily high alarm thresholds. Table~\ref{tab:objectives} presents the four terms used to balance these competing goals.
+Detection sensitivity cannot be evaluated directly from normal calibration data. Instead, we construct a sensitivity surrogate using the alarm margin $m_t(\kappa,h)=c_t(\kappa)-h$. Its absolute value $|m_t|$ measures the additional accumulation needed to reach the threshold when the statistic is below it, or the surplus accumulation when it is above it. An alarm occurs whenever $m_t>0$. Discouraging excessive reductions in this margin therefore serves as a surrogate for preserving detection sensitivity, since a parameter pair that turns a positive margin into a nonpositive one suppresses the corresponding alarm.
 
 \begin{table}[!t]
 \centering
@@ -50,7 +50,7 @@ $J_{\max}(\kappa)$ & Penalize large accumulations during normal behavior. & $\ka
 $J_{\mathrm{alarm}}(\kappa,h)$ & Penalize normal observations labeled anomalous. & $\kappa\uparrow,\;h\uparrow$ \\
 \midrule
 \multicolumn{3}{l}{\textbf{Detection sensitivity} ($O_{\mathrm{DS}}$)} \\
-$\kappa$ & Discourage excessive suppression of incoming evidence. & $\kappa\downarrow$ \\
+$\log \kappa$ & Discourage excessive suppression of incoming evidence. & $\kappa\downarrow$ \\
 $h$ & Discourage unnecessarily high alarm thresholds. & $h\downarrow$ \\
 \bottomrule
 \end{tabularx}
@@ -60,6 +60,6 @@ These terms define a calibration objective vector that is kept fixed across scor
 
 \begin{equation}
 \label{eq:calibration_objectives}
-\mathbf{J}(\kappa,h)=\bigl(J_{\max}(\kappa),\;J_{\mathrm{alarm}}(\kappa,h),\;\kappa,\;h\bigr).
+\mathbf{J}(\kappa,h)=\bigl(J_{\max}(\kappa),\;J_{\mathrm{alarm}}(\kappa,h),\;\log \kappa,\;h\bigr).
 \end{equation}
 

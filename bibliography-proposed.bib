@@ -382,11 +382,57 @@ publisher = {Wiley-Interscience},
   url = {https://csrc.nist.gov/pubs/sp/800/82/r3/final}
 }
 
-@article{wang2024tssurvey,
-  title={Deep Time Series Models: A Comprehensive Survey and Benchmark},
-  author={Yuxuan Wang and Haixu Wu and Jiaxiang Dong and Yong Liu and Mingsheng Long and Jianmin Wang},
-  journal={arXiv preprint arXiv:2407.13278},
-  year={2024},
+@inproceedings{cho_gru_2014,
+  author = {Cho, Kyunghyun and van Merri{\"e}nboer, Bart and Gulcehre, Caglar and Bahdanau, Dzmitry and Bougares, Fethi and Schwenk, Holger and Bengio, Yoshua},
+  title = {Learning Phrase Representations using {RNN} Encoder--Decoder for Statistical Machine Translation},
+  booktitle = {Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages = {1724--1734},
+  year = {2014},
+  publisher = {Association for Computational Linguistics},
+  doi = {10.3115/v1/D14-1179},
+  url = {https://aclanthology.org/D14-1179/}
+}
+
+@article{hochreiter_lstm_1997,
+  author = {Hochreiter, Sepp and Schmidhuber, J{\"u}rgen},
+  title = {Long Short-Term Memory},
+  journal = {Neural Computation},
+  volume = {9},
+  number = {8},
+  pages = {1735--1780},
+  year = {1997},
+  doi = {10.1162/neco.1997.9.8.1735},
+  url = {https://doi.org/10.1162/neco.1997.9.8.1735}
+}
+
+@inproceedings{peng_rwkv_2023,
+  author = {Peng, Bo and Alcaide, Eric and Anthony, Quentin and Albalak, Alon and Arcadinho, Samuel and Biderman, Stella and Cao, Huanqi and Cheng, Xin and Chung, Michael and Derczynski, Leon and Du, Xingjian and Grella, Matteo and Gv, Kranthi and He, Xuzheng and Hou, Haowen and Kazienko, Przemyslaw and Kocon, Jan and Kong, Jiaming and Koptyra, Bart{\l}omiej and Lau, Hayden and Lin, Jiaju and Mantri, Krishna Sri Ipsit and Mom, Ferdinand and Saito, Atsushi and Song, Guangyu and Tang, Xiangru and Wind, Johan and Wo{\'z}niak, Stanis{\l}aw and Zhang, Zhenyuan and Zhou, Qinghua and Zhu, Jian and Zhu, Rui-Jie},
+  title = {{RWKV}: Reinventing {RNN}s for the Transformer Era},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2023},
+  pages = {14048--14077},
+  year = {2023},
+  publisher = {Association for Computational Linguistics},
+  doi = {10.18653/v1/2023.findings-emnlp.936},
+  url = {https://aclanthology.org/2023.findings-emnlp.936/}
+}
+
+@article{bai_tcn_2018,
+  author = {Bai, Shaojie and Kolter, J. Zico and Koltun, Vladlen},
+  title = {An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling},
+  journal = {arXiv preprint arXiv:1803.01271},
+  year = {2018},
+  doi = {10.48550/arXiv.1803.01271},
+  url = {https://arxiv.org/abs/1803.01271}
+}
+
+@inproceedings{beck_xlstm_2024,
+  author = {Beck, Maximilian and P{\"o}ppel, Korbinian and Spanring, Markus and Auer, Andreas and Prudnikova, Oleksandra and Kopp, Michael and Klambauer, G{\"u}nter and Brandstetter, Johannes and Hochreiter, Sepp},
+  title = {{xLSTM}: Extended Long Short-Term Memory},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {37},
+  year = {2024},
+  doi = {10.52202/079017-3417},
+  url = {https://papers.nips.cc/paper/2024/hash/c2ce2f2701c10a2b2f2ea0bfa43cfaa3-Abstract-Conference.html}
 }
 
 @INPROCEEDINGS{our_paper,
@@ -397,84 +443,6 @@ publisher = {Wiley-Interscience},
   volume={},
   number={},
   pages={72--77},
-}
-
-@inproceedings{
-  autoformer_citation,
-  author = {Wu, Haixu and Xu, Jiehui and Wang, Jianmin and Long, Mingsheng},
-  booktitle = {Advances in Neural Information Processing Systems},
-  pages = {22419--22430},
-  title = {{A}utoformer: {D}ecomposition Transformers with Auto-Correlation for Long-Term Series Forecasting},
-  volume = {34},
-  year = {2021}
-}
-
-@inproceedings{dlinear_citation,
-author = {Zeng, Ailing and Chen, Muxi and Zhang, Lei and Xu, Qiang},
-year = {2023},
-pages = {11121--11128},
-title = {Are Transformers Effective for Time Series Forecasting?},
-volume = {37},
-booktitle = {Proceedings of the Thirty-Seventh AAAI Conference on Artificial Intelligence},
-article-number = {1248}
-}
-
-@inproceedings{fedformer_citation,
-  title={{FEDformer}: {F}requency enhanced decomposed transformer for long-term series forecasting},
-  author={Zhou, Tian and Ma, Ziqing and Wen, Qingsong and Wang, Xue and Sun, Liang and Jin, Rong},
-  booktitle={International Conference on Machine Learning},
-  pages={27268--27286},
-  year={2022}
-}
-
-@article{film_citation,
-  title={{FiLM}: {F}requency improved {L}egendre memory model for long-term time series forecasting},
-  author={Zhou, Tian and Ma, Ziqing and Wen, Qingsong and Sun, Liang and Yao, Tao and Yin, Wotao and Jin, Rong},
-  journal={Advances in Neural Information Processing Systems},
-  volume={35},
-  pages={12677--12690},
-  year={2022}
-}
-
-@inproceedings{informer_citation,
-author = {Zhou, Haoyi and Zhang, Shanghang and Peng, Jieqi and Zhang, Shuai and Li, Jianxin and Xiong, Hui and Zhang, Wancai},
-year = {2021},
-month = {05},
-pages = {11106--11115},
-title = {Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting},
-volume = {35},
-booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence}
-}
-
-@inproceedings{
-itransformer_citation,
-title={{iTransformer}: {I}nverted Transformers Are Effective for Time Series Forecasting},
-author={Yong Liu and Tengge Hu and Haoran Zhang and Haixu Wu and Shiyu Wang and Lintao Ma and Mingsheng Long},
-booktitle={The Twelfth International Conference on Learning Representations},
-year={2024}
-}
-
-@inproceedings{
-micn_citation,
-title={{MICN}: Multi-scale Local and Global Context Modeling for Long-term Series Forecasting},
-author={Huiqiang Wang and Jian Peng and Feihu Huang and Jince Wang and Junhui Chen and Yifei Xiao},
-booktitle={The Eleventh International Conference on Learning Representations},
-year={2023},
-}
-
-@inproceedings{
-pyraformer_citation,
-title={Pyraformer: Low-Complexity Pyramidal Attention for Long-Range Time Series Modeling and Forecasting},
-author={Shizhan Liu and Hang Yu and Cong Liao and Jianguo Li and Weiyao Lin and Alex X. Liu and Schahram Dustdar},
-booktitle={The Tenth International Conference on Learning Representations},
-year={2022},
-}
-
-@inproceedings{timesnet_citation,
-  author = {Wu, Haixu and Hu, Tengge and Liu, Yong and Zhou, Hang and Wang, Jianmin and Long, Mingsheng},
-  booktitle = {The Eleventh International Conference on Learning Representations},
-  title = {{TimesNet}: {T}emporal 2{D}-Variation Modeling for General Time Series Analysis.},
-  year = {2023}
 }
 
 @article{thresholding_spot,

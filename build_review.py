@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PAPER = HERE.parent / 'AutoCUSUM_v2'
+PAPER = HERE.parent / 'AutoCUSUM_review'
 
 
 def uncomment(s):
@@ -897,7 +897,8 @@ def build(paper):
                               blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement['latex'] if replacement else '',
                               proposedHtml=replacement['html'] if replacement else '',
-                              reason=('Retirada explícita aprobada por Jorge: eliminar por completo el párrafo original que empieza Table I summarizes the monotone effect. Mostrarlo íntegramente en rojo en el original, sin palabras compartidas con otro párrafo propuesto y sin contraparte en la columna propuesta. El resto de Component 2 queda igualmente aprobado, sin aplicar la propuesta a las fuentes del manuscrito.' if number==3 else
+                              reason=('Párrafo completo aprobado explícitamente por Jorge en verde: definir el margen de alarma m_t=c_t-h mediante la acumulación adicional o el excedente, usar la regla m_t>0 y vincular las reducciones del margen a la sensibilidad. Conservar exactamente el texto aprobado; mostrar a continuación la derivación por recurrencia como propuesta amarilla, antes de la tabla de objetivos. Mantener las fuentes del manuscrito y los resultados.' if number==4 else
+                                      'Retirada explícita aprobada por Jorge: eliminar por completo el párrafo original que empieza Table I summarizes the monotone effect. Mostrarlo íntegramente en rojo en el original, sin palabras compartidas con otro párrafo propuesto y sin contraparte en la columna propuesta. El resto de Component 2 queda igualmente aprobado, sin aplicar la propuesta a las fuentes del manuscrito.' if number==3 else
                                       'Aprobación explícita de todo Component 2 por Jorge: conservar O_FA antes de O_DS, las definiciones de J_max y J_alarm y la explicación del indicador antes de la tabla, la regularización como proxy de sensibilidad y el vector fijo entre puntuadores y datasets. Mostrar el texto retenido en verde y las retiradas originales en rojo. Las fuentes del manuscrito permanecen intactas.'),
                               status='accepted',comment='',updatedAt=0))
     false_alarm_insertion=renderer.blocks.index(objective_blocks[4])
@@ -916,10 +917,30 @@ def build(paper):
             (draft[9],'methodology-objective-function-vector-introduction'),
             (draft[10],'methodology-objective-function-vector'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus='accepted')
+                              proposedOnly=True,reviewStatus=('pending' if block_id in (
+                                  'methodology-objective-function-roles','methodology-objective-function-vector') else 'accepted'))
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(objective_insertion+offset,addition)
+    regularization_source='../paper-review/methodology-regularization-derivation.tex'
+    regularization_draft=Renderer(paper)
+    regularization_draft.citations=renderer.citations
+    regularization_draft.refs=renderer.refs
+    regularization_draft.parse(regularization_source,(HERE/'methodology-regularization-derivation.tex').read_text())
+    regularization_blocks=regularization_draft.blocks
+    if [block['kind'] for block in regularization_blocks]!=['paragraph','equation','paragraph','equation','paragraph']:
+        raise ValueError('Expected parameter effects, recurrence sensitivity, margin bound and regularization interpretation')
+    regularization_position=objective_insertion
+    for number,(addition,suffix) in enumerate(zip(regularization_blocks,(
+            'parameter-effects','sensitivity','margin-change','bound','interpretation')),start=1):
+        addition.update(id='methodology-regularization-derivation-'+suffix,
+                        proposedOnly=True,reviewStatus='pending')
+        renderer.blocks.insert(regularization_position+number-1,addition)
+        proposals.append(dict(id='methodology-regularization-derivation-'+str(number).zfill(3),
+                              blockId=addition['id'],originalHash=addition['sourceHash'],
+                              proposedLatex=addition['latex'],proposedHtml=addition['html'],
+                              reason='Derivación propuesta por Jorge en amarillo, inmediatamente después del párrafo del margen aprobado en verde: explicar el efecto de cada parámetro sobre m_t, acumular la sensibilidad a kappa a lo largo de la historia activa y mostrar el efecto aditivo de h. Derivar la cota logarítmica entre dos valores cualesquiera de kappa, sin referencia al ajuste admisible más sensible ni modelo de distribución de scores. Conservar log(kappa) y h como objetivos normalizados por separado. Mantener el manuscrito y los resultados intactos.',
+                              status='pending',comment='',updatedAt=0))
     renderer.blocks[objective_position]['reviewStatus']='accepted'
     pareto_position=next(i for i,block in enumerate(renderer.blocks)
                          if block['source']=='sections/3_methodology.tex'
@@ -1109,6 +1130,36 @@ def build(paper):
                           originalHash=ctu_block['sourceHash'],proposedLatex=ctu_text,
                           proposedHtml=ctu_block['html'],status='pending',comment='',updatedAt=0,
                           reason='Jorge solicita un párrafo CTU-13-TS. Amarillo: adaptación propia de CTU-13, flows en orden de emisión, siete escenarios de test y cinco familias; labels por VM infectada/onset y background no verificado. Receta/split locales y fuente primaria García et al. 2014 comprobados. Inventario/tabla provisionales actualizados para consistencia. No aplicar al manuscrito ni ejecutar experimentos.'))
+    hardware=next(block for block in renderer.blocks
+                  if block['id']=='sections-4_experimental_setup-016')
+    hardware_text=(HERE/'experimental-hardware.tex').read_text().strip()
+    proposals.append(dict(id='experimental-hardware-001',blockId=hardware['id'],
+                          originalHash=hardware['sourceHash'],proposedLatex=hardware_text,
+                          proposedHtml='<p>'+renderer.inline(hardware_text)+'</p>',
+                          status='accepted',comment='',updatedAt=0,
+                          reason='Jorge aprueba el primer párrafo de Implementation Details: Python, dos Intel Xeon Gold 6538Y+, 256 GB de RAM y cuatro NVIDIA L4. Topología de CPU, memoria y GPUs comprobadas localmente. Aprobado en el visor; no aplicar al manuscrito.'))
+    scorers=next(block for block in renderer.blocks
+                 if block['id']=='sections-4_experimental_setup-017')
+    scorers_text=(HERE/'experimental-temporal-scorers.tex').read_text().strip()
+    proposals.append(dict(id='experimental-temporal-scorers-001',blockId=scorers['id'],
+                          originalHash=scorers['sourceHash'],proposedLatex=scorers_text,
+                          proposedHtml='<p>'+renderer.inline(scorers_text)+'</p>',
+                          status='accepted',comment='',updatedAt=0,
+                          reason='Jorge aprueba el texto final y pide llevarlo al visor: seis scorers temporales, Transformer en la misma lista, todos en PyTorch y predicción de la siguiente observación, con early stopping integrado en la misma frase. Retirar de este párrafo la comparación con streams comunes y reservar su versión concisa para Evaluation Protocol. Trees y AE excluidos de los experimentos reportados; revisar agregados históricos de ocho familias. Jorge integra spanning recurrent, convolutional, and attention-based architectures en la primera frase y solicita introducir la tabla al final: Table ref tab:scoring_models summarizes their main characteristics. Jorge aprueba explícitamente green up to the table: párrafo y tabla en verde, hardware verde. Siguiente revisión: párrafo del optimizador; no aprobarlo por anticipado. No aplicar al manuscrito.'))
+    scorer_table=next(block for block in renderer.blocks
+                      if block['id']=='sections-4_experimental_setup-018')
+    scorer_table_text=(HERE/'experimental-scoring-models-table.tex').read_text().strip()
+    scorer_table_renderer=Renderer(paper)
+    scorer_table_renderer.citations=renderer.citations
+    scorer_table_renderer.refs=renderer.refs
+    scorer_table_renderer.parse('../paper-review/experimental-scoring-models-table.tex',scorer_table_text)
+    if len(scorer_table_renderer.blocks)!=1 or scorer_table_renderer.blocks[0]['kind']!='table':
+        raise ValueError('Expected one six-scorer architecture table')
+    proposals.append(dict(id='experimental-scoring-models-table-001',blockId=scorer_table['id'],
+                          originalHash=scorer_table['sourceHash'],proposedLatex=scorer_table_text,
+                          proposedHtml=scorer_table_renderer.blocks[0]['html'],
+                          status='accepted',comment='',updatedAt=0,
+                          reason='Jorge solicita rehacer la tabla con citas correctas para GRU, LSTM, RWKV, TCN, xLSTM y Transformer, sin separar Transformer. Fuentes originales verificadas: Cho 2014, Hochreiter/Schmidhuber 1997, Peng 2023, Bai 2018, Beck 2024 y Vaswani 2017 (attention existente). Características contrastadas con rnn_main.py y transformer_main.py: RWKV-v4 y xLSTM/sLSTM son adaptaciones locales, no implementaciones oficiales exactas. Jorge solicita retirar la segunda frase explicativa del caption. Jorge aprueba explícitamente green up to the table: tabla y párrafo anterior en verde, junto al hardware. El párrafo del optimizador sigue pendiente. Sin valores de configuración inferidos de defaults. No aplicar al manuscrito.'))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1117,15 +1168,9 @@ def build(paper):
             ('sections-5_results-005','results-legacy-optimizer-001')):
         block=next(item for item in renderer.blocks if item['id']==block_id)
         if proposal_id=='experimental-optimizer-eda-001':
-            replacement=(r'Practical calibration constructs lexicographic reference pairs and then uses EDAspy 1.1.4 UMDAc~\cite{edaspy_2024} for the final normalized sum. '
-                         r'The two secondary searches over $\kappa$ use 33 initial points equally spaced on a logarithmic coordinate, followed by 10 refinement rounds around the best four points, halving the step each round. '
-                         r'The final EDA runs in $(u,r)\in[0,1]^2$, with $\kappa=\kappa_{\min}(\kappa_{\max}/\kappa_{\min})^u$ and $h=s\sinh(r\operatorname{asinh}(h_{\max}(\kappa)/s))$, where $s$ is the calibration-score mean. Samples outside the box are clipped to it, and the best point is tracked inside the cost function. '
-                         r'The objective-component ablation uses an exhaustive reference grid with conditional decision-limit caps. '
-                         r'Grid and deterministic one-dimensional searches provide numerical reference checks. The anchor and optimizer choices followed exploratory, post-hoc comparisons. '
-                         r'The 5,000 final-search evaluations exclude reference construction and four corner evaluations for preliminary scaling; the grid contains 5,041 slots and 4,971 distinct physical pairs. '
-                         r'\textbf{TODO:} synchronize manuscript tables with the regenerated EDA summaries through paragraph-level review, and identify diagnostic figures that still use grid picks.')
+            replacement=(HERE/'experimental-optimizer.tex').read_text().strip()
         elif proposal_id=='experimental-optimizer-eda-002':
-            replacement=(r'\begin{table}[t]\centering\caption{Practical EDA configuration for the final compromise search. Reference construction is separate.}'
+            replacement=(r'\begin{table}[t]\centering\caption{Practical EDA configuration for the final compromise search. The evaluation budget excludes preliminary scaling and reference construction.}'
                          r'\label{tab:eda_params}\begin{tabular}{ll}\toprule '
                          r'\textbf{Setting} & \textbf{Value} \\ \midrule '
                          r'Implementation & EDAspy 1.1.4 UMDAc \\ Population size & 40 \\ '
@@ -1141,9 +1186,25 @@ def build(paper):
                                block['latex'],count=1,flags=re.S)
         replacement_renderer=Renderer(paper)
         replacement_renderer.citations=renderer.citations
-        replacement_renderer.refs=renderer.refs
+        replacement_renderer.refs=dict(renderer.refs)
+        if proposal_id=='experimental-optimizer-eda-001':
+            # The original aux label contains a nested IEEE \mbox and the
+            # generic legacy reader truncates it. Resolve only this new pointer.
+            aux_text=(paper/'build/autocusum_tran.aux').read_text()
+            label_marker=r'\newlabel{sec:optimization_procedure}'
+            outer,_=group(aux_text,aux_text.index(label_marker)+len(label_marker))
+            label,_=group(outer,0)
+            replacement_renderer.refs['sec:optimization_procedure']=re.sub(r'\\mbox\s*\{([^}]*)\}',r'\1',label)
+            replacement_renderer.refs['tab:eda_params']=renderer.refs['tab:nsga_params']
         replacement_renderer.parse('../paper-review/optimizer-transition',replacement)
         if len(replacement_renderer.blocks)!=1:raise ValueError('Expected one optimizer-transition block')
+        if proposal_id=='experimental-optimizer-eda-001':
+            markup=replacement_renderer.blocks[0]['html']
+            for key,target in (('sec:optimization_procedure','sections-3_methodology-058'),
+                               ('tab:eda_params','sections-4_experimental_setup-020')):
+                pattern=r'<span class="cross-reference" title="'+re.escape(key)+r'">(.*?)</span>'
+                markup=re.sub(pattern,lambda match:'<a class="cross-reference" title="'+key+'" href="#proposed-'+target+'">'+match[1]+'</a>',markup)
+            replacement_renderer.blocks[0]['html']=markup
         proposals.append(dict(id=proposal_id,blockId=block['id'],originalHash=block['sourceHash'],
                               proposedLatex=replacement,proposedHtml=replacement_renderer.blocks[0]['html'],
                               reason='Handover final de Jorge del 2026-12-10: referencias lexicográficas sin coeficiente y una búsqueda final EDAspy 1.1.4 UMDAc con defaults, 40 por 125, semillas 1000s+4. Distinguir presupuestos y coste de referencias y declararlo post hoc. Las tablas principales del estudio ya se regeneraron; sincronizar el manuscrito mediante revisión, sin mezclar diagnósticos de rejilla. Regla final unificada implementada: menor kappa y después menor h entre costes exactamente iguales, sin tolerancia; comprobada con empates construidos. M y las tablas principales no cambian. Ablación reevaluada tras 588 selecciones distintas: M conserva rango 16/448. Mantener estos cambios en amarillo y conservar el original.',
@@ -1237,6 +1298,34 @@ def build(paper):
                      general_references[:entry.start()].count('\n')+1,
                      '<p class="reference"><span>['+str(number)+']</span> '+description+'</p>',
                      proposedOnly=True,referenceKey=key)
+    for key,description in (
+        ('cho_gru_2014',
+         'K. Cho et al., “Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation,” '
+         'in <em>Proceedings of EMNLP</em>, pp. 1724–1734, 2014. '
+         '<a href="https://aclanthology.org/D14-1179/">doi: 10.3115/v1/D14-1179</a>.'),
+        ('hochreiter_lstm_1997',
+         'S. Hochreiter and J. Schmidhuber, “Long Short-Term Memory,” '
+         '<em>Neural Computation</em>, vol. 9, no. 8, pp. 1735–1780, 1997. '
+         '<a href="https://doi.org/10.1162/neco.1997.9.8.1735">doi: 10.1162/neco.1997.9.8.1735</a>.'),
+        ('peng_rwkv_2023',
+         'B. Peng et al., “RWKV: Reinventing RNNs for the Transformer Era,” '
+         'in <em>Findings of EMNLP</em>, pp. 14048–14077, 2023. '
+         '<a href="https://aclanthology.org/2023.findings-emnlp.936/">doi: 10.18653/v1/2023.findings-emnlp.936</a>.'),
+        ('bai_tcn_2018',
+         'S. Bai, J. Z. Kolter, and V. Koltun, “An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling,” '
+         '<em>arXiv preprint arXiv:1803.01271</em>, 2018. '
+         '<a href="https://arxiv.org/abs/1803.01271">arXiv:1803.01271</a>.'),
+        ('beck_xlstm_2024',
+         'M. Beck et al., “xLSTM: Extended Long Short-Term Memory,” '
+         'in <em>Advances in Neural Information Processing Systems</em>, vol. 37, 2024. '
+         '<a href="https://papers.nips.cc/paper/2024/hash/c2ce2f2701c10a2b2f2ea0bfa43cfaa3-Abstract-Conference.html">doi: 10.52202/079017-3417</a>.')):
+        entry=re.search(r'(?ms)^@\w+\{'+re.escape(key)+r',.*?^\}',general_references)
+        if not entry:raise ValueError('Missing temporal-scorer bibliography entry: '+key)
+        number=renderer.citations[key]
+        renderer.add('reference',entry[0],'../paper-review/proposed-references.bib',
+                     general_references[:entry.start()].count('\n')+1,
+                     '<p class="reference"><span>['+str(number)+']</span> '+description+'</p>',
+                     proposedOnly=True,referenceKey=key)
     cusum_references=(HERE/'cusum-related-references.bib').read_text()
     for key,description in (
         ('gong_nn_cusum_2024',
@@ -1289,6 +1378,11 @@ def build(paper):
     elif not goals_focus:
         # ICS-NAD is provisional; continue with CTU. Saved reading positions win.
         initial_block='experimental-ctu-description'
+    regularization_focus=next((proposal for proposal in proposals
+                               if proposal['id'].startswith('methodology-regularization-derivation-')
+                               and proposal['status'] in ('pending','needs_changes')),None)
+    if regularization_focus:
+        initial_block=regularization_focus['blockId']
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,

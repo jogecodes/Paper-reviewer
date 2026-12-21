@@ -60,8 +60,16 @@ def marked_paragraphs(left, right, tag='p'):
             if text and kind!='equal':
                 text='<mark class="word-'+('removed' if side==0 else 'added')+'">'+text+'</mark>'
             output[side].append(text)
-    return tuple(('<'+tag+'>'+''.join(parts)+'</'+tag+'>' if tag else ''.join(parts))
-                 if any(parts) else '' for parts in output)
+    rendered=[(('<'+tag+'>'+''.join(parts)+'</'+tag+'>' if tag else ''.join(parts))
+               if any(parts) else '') for parts in output]
+    # Keep short, uniquely occurring section/table links clickable while their
+    # surrounding text carries word-difference marks.
+    for side,source in enumerate((left,right)):
+        for link in re.findall(r'<a\b[^>]*class="cross-reference"[^>]*>.*?</a>',source,re.S):
+            label=html.escape(TextContent(link).text)
+            if label and rendered[side].count(label)==1:
+                rendered[side]=rendered[side].replace(label,link,1)
+    return tuple(rendered)
 
 
 def marked_lists(left, right):

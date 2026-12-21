@@ -1,0 +1,25 @@
+To examine how each parameter affects the alarm margin, consider an active accumulation containing $\ell_t$ observations. An increment in $\kappa$ is deducted at every observation, while $h$ enters the margin directly. Since the scores are nonnegative, the accumulated deductions satisfy $\kappa\ell_t\le Q$, where $Q=\sum_{i=1}^{T}s_i>0$. While the active segment remains unchanged, we therefore obtain
+
+\begin{equation}
+\label{eq:alarm_margin_parameter_sensitivity}
+\begin{aligned}
+\frac{\partial m_t}{\partial\kappa}
+    &=\frac{\partial c_t}{\partial\kappa}=-\ell_t, \\
+\left|\frac{\partial m_t}{\partial\kappa}\right|
+    &=\ell_t\le\frac{Q}{\kappa}, \\
+\frac{\partial m_t}{\partial h}&=-1.
+\end{aligned}
+\end{equation}
+
+Since $m_t$ is continuous and piecewise linear in $\kappa$, these local bounds can be accumulated between any two settings with $\kappa_2\ge\kappa_1>0$ and $h_2\ge h_1$:
+
+\begin{equation}
+\label{eq:alarm_margin_reduction_bound}
+\begin{aligned}
+m_t(\kappa_1,h_1)-m_t(\kappa_2,h_2)
+    &\le Q\int_{\kappa_1}^{\kappa_2}\frac{dv}{v}+(h_2-h_1) \\
+    &=Q(\log\kappa_2-\log\kappa_1)+(h_2-h_1).
+\end{aligned}
+\end{equation}
+
+The corresponding additive components are $Q\log\kappa$ and $h$. Since the fixed positive factor $Q$ cancels under separate objective normalization, minimizing the separately normalized components of this bound is equivalent to applying logarithmic regularization to $\kappa$ and linear regularization to $h$.

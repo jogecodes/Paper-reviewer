@@ -1,0 +1,8 @@
+Consider a segment of $\ell$ consecutive scores, $s_{t+1},\ldots,s_{t+\ell}$, with total score $Q_{t,\ell}=\sum_{i=1}^{\ell}s_{t+i}$. This segment guarantees that the CUSUM statistic exceeds $h$ at its endpoint whenever
+
+\begin{equation}
+\label{eq:cusum_segment_alarm}
+    Q_{t,\ell}>\kappa\ell+h.
+\end{equation}
+
+The two parameters therefore play distinct roles: $\kappa$ imposes a deduction per observation, whereas $h$ imposes a fixed accumulation requirement. For a given total score $Q>h$ and $\kappa>0$, the condition becomes $\ell<(Q-h)/\kappa$. Thus, multiplying $\kappa$ by a factor divides the admissible duration bound by the same factor, while increasing $h$ subtracts directly from the available score budget.

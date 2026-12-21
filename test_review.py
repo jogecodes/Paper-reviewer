@@ -24,9 +24,14 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==125
+assert len(data['initialProposals'])==143
 p=data['initialProposals'][0]
 pending_ids={
+    'methodology-regularization-derivation-001',
+    'methodology-regularization-derivation-002',
+    'methodology-regularization-derivation-003',
+    'methodology-regularization-derivation-004',
+    'methodology-regularization-derivation-005',
     'experimental-ctu-description-001',
     'experimental-scorer-eligibility-001',
     'experimental-optimizer-eda-001',
@@ -46,12 +51,17 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='experimental-ctu-description'
+assert next_block['id']=='methodology-regularization-derivation-parameter-effects'
 assert proposals_by_block[next_block['id']]['status']=='pending'
 assert next_block['proposedOnly']
-assert data['blocks'].index(next_block)<data['blocks'].index(blocks['sections-4_experimental_setup-015'])
+assert (data['blocks'].index(blocks[next(proposal['blockId'] for proposal in data['initialProposals']
+                                       if proposal['id']=='methodology-objective-function-005')])
+        <data['blocks'].index(next_block)
+        <data['blocks'].index(blocks['methodology-objective-function-roles']))
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
+    if block['id'].startswith('methodology-regularization-derivation-'):continue
+    if block['id'] in ('methodology-objective-function-roles','methodology-objective-function-vector'):continue
     assert proposals_by_block.get(block['id'],{}).get('status',block.get('reviewStatus')) not in ('pending','needs_changes')
 goals=[proposal for proposal in data['initialProposals'] if proposal['id'].startswith('experimental-goals-')]
 assert len(goals)==4
@@ -112,7 +122,7 @@ for b in blocks.values():
 assert sum(b['kind']=='table' for b in blocks.values())==10
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
-assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==13
+assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==18
 
 # The proposed optimizer is an EDA; retain superseded descriptions only in the
 # original column and identify old numerical results as legacy data.
@@ -179,6 +189,14 @@ assert left.count('<p>')==1 and right.count('<p>')==2
 assert 'word-removed' in left and 'word-added' in right
 assert standalone_module.TextContent(right).text.endswith('Another study.')
 
+# Pending prose retains its section/table links under word highlighting.
+section_link='<a class="cross-reference" title="section" href="#proposed-section">III-B2</a>'
+table_link='<a class="cross-reference" title="table" href="#proposed-table">V</a>'
+_,linked=standalone_module.marked_paragraphs('<p>Old optimizer description.</p>',
+    '<p>See Section '+section_link+' and Table '+table_link+'.</p>')
+assert section_link in linked and table_link in linked
+assert standalone_module.TextContent(linked).text=='See Section III-B2 and Table V.'
+
 # Replacing a list with prose must keep the new paragraphs visible while word
 # highlighting remains enabled, preserving the original list for comparison.
 original_list='<ol><li><strong>Ideal point:</strong> Old selection.</li><li>Knee selection.</li></ol>'
@@ -196,7 +214,7 @@ assert standalone_module.TextContent(left).text==standalone_module.TextContent(r
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
-assert len(numbers)==53 and len(data['bibliography']['removed'])==37
+assert len(numbers)==48 and len(data['bibliography']['removed'])==47
 assert list(numbers.values())==list(range(1,len(numbers)+1))
 first_appearance=[]
 for block in data['blocks']:
@@ -262,7 +280,7 @@ assert 'We restrict testing to UDP flood episodes' in proposals_by_block['experi
 ctu=proposals_by_block['experimental-ctu-description']
 assert ctu['status']=='pending'
 assert 'changed' in preview.blocks['proposed-experimental-ctu-description']['class'].split()
-assert all(term in ctu['proposedLatex'] for term in ('Seven scenarios','Neris','Virut','Sogou','Rbot','NSIS.ay','emission order','not independently verified as attack-free'))
+assert all(term in ctu['proposedLatex'] for term in ('Seven scenarios','Neris','Virut','Sogou','Rbot','NSIS.ay','We extract network flows from the released packet captures.','not independently verified as attack-free'))
 assert 'garcia_ctu13_2014' in ctu['proposedLatex']
 
 assert blocks['sections-4_experimental_setup-008']['originalReviewStatus']=='accepted'

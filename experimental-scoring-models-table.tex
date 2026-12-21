@@ -1,0 +1,17 @@
+\begin{table*}[!t]
+\centering
+\caption{Temporal scorers used to generate anomaly score streams.}
+\label{tab:scoring_models}
+\begin{tabularx}{\textwidth}{l l X l}
+\toprule
+\textbf{Scorer} & \textbf{Architecture} & \textbf{Implementation characteristics} & \textbf{Reference} \\
+\midrule
+GRU & Recurrent & Stacked gated recurrent layers with a linear prediction head & \cite{cho_gru_2014} \\
+LSTM & Recurrent & Stacked LSTM layers with a linear prediction head & \cite{hochreiter_lstm_1997} \\
+RWKV & Recurrent & Adapted RWKV-v4 time-mixing and channel-mixing blocks & \cite{peng_rwkv_2023} \\
+TCN & Convolutional & Causal, dilated temporal convolutions with residual blocks & \cite{bai_tcn_2018} \\
+xLSTM & Recurrent & Adapted sLSTM blocks with exponential gating and dense recurrent weights & \cite{beck_xlstm_2024} \\
+Transformer & Attention-based & Encoder--decoder with multi-head attention & \cite{attention} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
