@@ -1086,10 +1086,10 @@ def build(paper):
                               proposedLatex=text,proposedHtml=markup,
                               reason='Jorge aprueba encabezado y motivación de Intrusion Detection Datasets, y el 14 de diciembre aprueba el párrafo WUSTL exacto con cita tras el nombre: verde. Confirma además aprobación PC de la frase detection-to-intervention: conservarla íntegra en verde y retirar su cyan/flag. Conservar attack-free period y longitud normal igual al primer bloque como elección de construcción, sin inventar justificación estadística del 1:1. Utilidad downstream como motivación, no resultado medido. Receta WUSTL verificada; originales sustituidos en rojo. No afirmar cronología train-before-test ni aplicar al manuscrito.',
                               status='accepted',comment='',updatedAt=0))
-    # New dataset material has no original counterpart; keep it yellow for review.
+    # ICS-NAD is parked provisional at Jorge's explicit request.
     ics_text=(HERE/'experimental-ics-description.tex').read_text().strip()
     ics_block=renderer.add('paragraph',ics_text,'../paper-review/experimental-ics-description.tex',1,
-                           '<p>'+renderer.inline(ics_text)+'</p>',proposedOnly=True,reviewStatus='pending')
+                           '<p>'+renderer.inline(ics_text)+'</p>',proposedOnly=True,reviewStatus='provisional')
     ics_block['id']='experimental-ics-description'
     renderer.blocks.remove(ics_block)
     implementation=next(block for block in renderer.blocks
@@ -1097,8 +1097,8 @@ def build(paper):
     renderer.blocks.insert(renderer.blocks.index(implementation),ics_block)
     proposals.append(dict(id='experimental-ics-description-001',blockId=ics_block['id'],
                           originalHash=ics_block['sourceHash'],proposedLatex=ics_text,
-                          proposedHtml=ics_block['html'],status='pending',comment='',updatedAt=0,
-                          reason='Propuesta ICS-NAD amarillo: receta packet-level LONG y evaluación UDP. Jorge retira la frase redundante sobre no reutilizar filas. Su nueva decisión ABB es excluir tráfico normal de dispositivos incorporados en test, sin aumentar training; describir esa variante aparte como provisional hasta verificarla. No aprobar ni aplicar al manuscrito.'))
+                          proposedHtml=ics_block['html'],status='provisional',comment='',updatedAt=0,
+                          reason='Jorge solicita todo ICS-NAD provisional lavanda, incluida la descripción principal y la nota ABB ya provisional: receta packet-level LONG y evaluación UDP. Jorge retira la frase redundante sobre no reutilizar filas. Su nueva decisión ABB es excluir tráfico normal de dispositivos incorporados en test, sin aumentar training; describir esa variante aparte como provisional hasta verificarla. No aprobar ni aplicar al manuscrito.'))
     # Planned ABB exclusion is not yet a verified dataset/score version.
     abb_text=(HERE/'experimental-ics-abb-scope.tex').read_text().strip()
     abb_block=renderer.add('paragraph',abb_text,'../paper-review/experimental-ics-abb-scope.tex',1,
@@ -1110,6 +1110,16 @@ def build(paper):
                           originalHash=abb_block['sourceHash'],proposedLatex=abb_text,
                           proposedHtml=abb_block['html'],status='provisional',comment='',updatedAt=0,
                           reason='Nueva decisión de Jorge: excluir tráfico normal de los dispositivos nuevos de ABB, conservando ataques y training original. Variante y N exacto pendientes de verificación; la receta actual aún usa la antigua ampliación post-join de 15 tests. Lavanda provisional. La elección se comunica después de experimentos exploratorios: no presentarla como fijada antes de toda experimentación. No modificar datasets, scores ni manuscrito desde esta sesión.'))
+    ctu_text=(HERE/'experimental-ctu-description.tex').read_text().strip()
+    ctu_block=renderer.add('paragraph',ctu_text,'../paper-review/experimental-ctu-description.tex',1,
+                           '<p>'+renderer.inline(ctu_text)+'</p>',proposedOnly=True,reviewStatus='pending')
+    ctu_block['id']='experimental-ctu-description'
+    renderer.blocks.remove(ctu_block)
+    renderer.blocks.insert(renderer.blocks.index(implementation),ctu_block)
+    proposals.append(dict(id='experimental-ctu-description-001',blockId=ctu_block['id'],
+                          originalHash=ctu_block['sourceHash'],proposedLatex=ctu_text,
+                          proposedHtml=ctu_block['html'],status='pending',comment='',updatedAt=0,
+                          reason='Jorge solicita un párrafo CTU-13-TS. Amarillo: adaptación propia de CTU-13, flows en orden de emisión, siete escenarios de test y cinco familias; labels por VM infectada/onset y background no verificado. Receta/split locales y fuente primaria García et al. 2014 comprobados. Inventario/tabla provisionales actualizados para consistencia. No aplicar al manuscrito ni ejecutar experimentos.'))
     # Jorge's final EDA settings and lex anchors remain pending paper proposals;
     # legacy result values must not be presented as measurements of this method.
     for block_id,proposal_id in (
@@ -1202,6 +1212,12 @@ def build(paper):
          '<em>Scientific Data</em>, vol. 13, Art. no. 399, 2026. '
          '<a href="https://doi.org/10.1038/s41597-026-06738-x">doi: 10.1038/s41597-026-06738-x</a>. '
          '<a href="https://doi.org/10.57760/sciencedb.25938">Dataset release</a>.'),
+        ('garcia_ctu13_2014',
+         'S. García, M. Grill, J. Stiborek, and A. Zunino, '
+         '“An empirical comparison of botnet detection methods,” '
+         '<em>Computers &amp; Security</em>, vol. 45, pp. 100–123, 2014. '
+         '<a href="https://doi.org/10.1016/j.cose.2014.05.011">doi: 10.1016/j.cose.2014.05.011</a>. '
+         '<a href="https://www.stratosphereips.org/datasets-ctu13/">Official dataset release</a>.'),
         ('nist_ot_security_2023',
          'K. Stouffer et al., <em>Guide to Operational Technology (OT) Security</em>, '
          'National Institute of Standards and Technology, NIST SP 800-82 Rev. 3, September 2023. '
@@ -1282,8 +1298,8 @@ def build(paper):
     if not goals_focus and datasets_focus:
         initial_block=datasets_focus['blockId']
     elif not goals_focus:
-        # Continue with the new ICS-NAD paragraph; saved reading positions win.
-        initial_block='experimental-ics-description'
+        # ICS-NAD is provisional; continue with CTU. Saved reading positions win.
+        initial_block='experimental-ctu-description'
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,

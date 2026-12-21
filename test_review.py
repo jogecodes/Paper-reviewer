@@ -24,17 +24,17 @@ assert before==data['sourceFiles'], 'The reading view is out of date'
 blocks={b['id']:b for b in data['blocks']}
 assert len(blocks)==len(data['blocks'])
 assert {b['source'] for b in blocks.values() if b['source'].startswith('sections/')}=={str(p.relative_to(paper)) for p in (paper/'sections').glob('*.tex')}
-assert len(data['initialProposals'])==125
+assert len(data['initialProposals'])==126
 p=data['initialProposals'][0]
 pending_ids={
-    'experimental-ics-description-001',
+    'experimental-ctu-description-001',
     'experimental-scorer-eligibility-001',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
     'results-legacy-optimizer-001',
 }
 for proposal in data['initialProposals']:
-    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001','experimental-ics-abb-scope-001') else
+    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001','experimental-ics-abb-scope-001','experimental-ics-description-001') else
                      'pending' if proposal['id'] in pending_ids else 'accepted')
     assert proposal['status']==expected_status
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
@@ -46,7 +46,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='experimental-ics-description'
+assert next_block['id']=='experimental-ctu-description'
 assert proposals_by_block[next_block['id']]['status']=='pending'
 assert next_block['proposedOnly']
 assert data['blocks'].index(next_block)<data['blocks'].index(blocks['sections-4_experimental_setup-015'])
@@ -67,7 +67,7 @@ assert 'intrusion detection' in datasets['proposedLatex']
 assert 'reviewFlag' not in blocks[datasets['blockId']]
 assert 'supervisor-excerpt' not in datasets['proposedHtml']
 assert all(term in datasets['proposedLatex'] for term in (
-    'four datasets','complete UCR benchmark for calibration-design ablations',
+    'five datasets','complete UCR benchmark for calibration-design ablations',
     'sensitivity to upstream score-level discrimination',
     'remaining datasets for comparative evaluation','ROC-AUC is reported descriptively'))
 assert not any(term in datasets['proposedLatex'] for term in (
@@ -112,7 +112,7 @@ for b in blocks.values():
 assert sum(b['kind']=='table' for b in blocks.values())==10
 assert sum(b['kind']=='figure' for b in blocks.values())==4
 assert sum(b['kind']=='reference' and not b.get('proposedOnly') for b in blocks.values())==77
-assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==12
+assert sum(b['kind']=='reference' and b.get('proposedOnly',False) for b in blocks.values())==13
 
 # The proposed optimizer is an EDA; retain superseded descriptions only in the
 # original column and identify old numerical results as legacy data.
@@ -196,7 +196,7 @@ assert standalone_module.TextContent(left).text==standalone_module.TextContent(r
 # first-appearance order, while original citations and removed entries survive.
 numbers=data['bibliography']['numbers']
 references={b['referenceKey']:b for b in data['blocks'] if b['kind']=='reference'}
-assert len(numbers)==52 and len(data['bibliography']['removed'])==37
+assert len(numbers)==53 and len(data['bibliography']['removed'])==37
 assert list(numbers.values())==list(range(1,len(numbers)+1))
 first_appearance=[]
 for block in data['blocks']:
@@ -252,6 +252,15 @@ table_left=preview.blocks['original-sections-4_experimental_setup-008']
 table_right=preview.blocks['proposed-sections-4_experimental_setup-008']
 assert 'approved' in table_left['class'].split()
 assert 'provisional' in table_right['class'].split() and 'approved' not in table_right['class'].split()
+for block_id in ('experimental-ics-description','experimental-ics-abb-scope'):
+    assert proposals_by_block[block_id]['status']=='provisional'
+    assert 'provisional' in preview.blocks['proposed-'+block_id]['class'].split()
+ctu=proposals_by_block['experimental-ctu-description']
+assert ctu['status']=='pending'
+assert 'changed' in preview.blocks['proposed-experimental-ctu-description']['class'].split()
+assert all(term in ctu['proposedLatex'] for term in ('Seven scenarios','Neris','Virut','Sogou','Rbot','NSIS.ay','emission order','not independently verified as attack-free'))
+assert 'garcia_ctu13_2014' in ctu['proposedLatex']
+
 assert blocks['sections-4_experimental_setup-008']['originalReviewStatus']=='accepted'
 preprocessing_classes=set(preview.blocks['proposed-sections-4_experimental_setup-009']['class'].split())
 assert 'approved' in preprocessing_classes
