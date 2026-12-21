@@ -258,7 +258,7 @@ for block_id in ('experimental-ics-description',):
 assert 'experimental-ics-abb-scope' not in blocks
 assert proposals_by_block['experimental-ics-description']['proposedHtml'].count('<p>')==1
 assert 'A preliminary inspection of the ABB captures revealed that some background devices absent from the normal training data join the network during testing.' in proposals_by_block['experimental-ics-description']['proposedLatex']
-assert 'We restrict testing to UDP-flood episodes' in proposals_by_block['experimental-ics-description']['proposedLatex']
+assert 'We restrict testing to UDP flood episodes' in proposals_by_block['experimental-ics-description']['proposedLatex']
 ctu=proposals_by_block['experimental-ctu-description']
 assert ctu['status']=='pending'
 assert 'changed' in preview.blocks['proposed-experimental-ctu-description']['class'].split()
