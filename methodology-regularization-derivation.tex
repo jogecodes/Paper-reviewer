@@ -6,7 +6,19 @@ c_t(\kappa)=\sum_{i=t_0+1}^{t}(s_i-\kappa)
 =\sum_{i=t_0+1}^{t}s_i-\kappa\ell_t.
 \end{equation}
 
-Since $c_t\ge0$, the accumulated deductions cannot exceed the total score in this excursion. Because all scores are nonnegative, the excursion's total score cannot exceed $Q=\sum_{i=1}^{T}s_i>0$, the total score over the fixed sequence. Hence $\kappa\ell_t\le Q$. While the active segment remains unchanged, we therefore obtain
+Since $c_t\ge0$, we can rearrange the above equality to obtain
+
+\begin{equation}
+\label{eq:cusum_excursion_score_bound}
+\kappa\ell_t
+=\sum_{i=t_0+1}^{t}s_i-c_t(\kappa)
+\le\sum_{i=t_0+1}^{t}s_i
+\equiv Q_t,
+\end{equation}
+
+where $Q_t$ is the sum of the observed scores within the excursion up to time $t$.
+
+While the excursion's starting point $t_0$ remains unchanged, an increase in $\kappa$ is deducted from each of its $\ell_t$ observations, whereas an increase in $h$ reduces the margin directly. Hence
 
 \begin{equation}
 \label{eq:alarm_margin_parameter_sensitivity}
@@ -14,20 +26,20 @@ Since $c_t\ge0$, the accumulated deductions cannot exceed the total score in thi
 \frac{\partial m_t}{\partial\kappa}
     &=\frac{\partial c_t}{\partial\kappa}=-\ell_t, \\
 \left|\frac{\partial m_t}{\partial\kappa}\right|
-    &=\ell_t\le\frac{Q}{\kappa}, \\
+    &=\ell_t\le\frac{Q_t}{\kappa}, \\
 \frac{\partial m_t}{\partial h}&=-1.
 \end{aligned}
 \end{equation}
 
-Since $m_t$ is continuous and piecewise linear in $\kappa$, these local bounds can be accumulated between any two settings with $\kappa_2\ge\kappa_1>0$ and $h_2\ge h_1$:
+Now consider two settings with $\kappa_2\ge\kappa_1>0$ and $h_2\ge h_1$, taking $t_0$ and $Q_t$ from the excursion at $\kappa_1$. Increasing $\kappa$ preserves the zero at $t_0$, so subsequent active accumulations remain within that same observed segment. Since the scores are nonnegative, $Q_t$ continues to bound their score sums. The margin is continuous and piecewise linear in $\kappa$, so integrating the sensitivity bound gives
 
 \begin{equation}
 \label{eq:alarm_margin_reduction_bound}
 \begin{aligned}
 m_t(\kappa_1,h_1)-m_t(\kappa_2,h_2)
-    &\le Q\int_{\kappa_1}^{\kappa_2}\frac{dv}{v}+(h_2-h_1) \\
-    &=Q(\log\kappa_2-\log\kappa_1)+(h_2-h_1).
+    &\le Q_t\int_{\kappa_1}^{\kappa_2}\frac{dv}{v}+(h_2-h_1) \\
+    &=Q_t(\log\kappa_2-\log\kappa_1)+(h_2-h_1).
 \end{aligned}
 \end{equation}
 
-The corresponding additive components are $Q\log\kappa$ and $h$. Since the fixed positive factor $Q$ cancels under separate objective normalization, minimizing the separately normalized components of this bound is equivalent to applying logarithmic regularization to $\kappa$ and linear regularization to $h$.
+For a fixed reference excursion, the bound is additive in $Q_t\log\kappa$ and $h$. Separate objective normalization removes the positive factor $Q_t$ and the additive reference constants, yielding logarithmic regularization of $\kappa$ and linear regularization of $h$.

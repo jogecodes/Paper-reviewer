@@ -929,18 +929,20 @@ def build(paper):
     regularization_draft.parse(regularization_source,(HERE/'methodology-regularization-derivation.tex').read_text())
     regularization_blocks=regularization_draft.blocks
     if [block['kind'] for block in regularization_blocks]!=[
-            'paragraph','equation','paragraph','equation','paragraph','equation','paragraph']:
-        raise ValueError('Expected approved excursion definition and accumulation, parameter effects, recurrence sensitivity, margin bound and regularization interpretation')
+            'paragraph','equation','paragraph','equation','paragraph',
+            'paragraph','equation','paragraph','equation','paragraph']:
+        raise ValueError('Expected approved excursion definition, accumulation and score bound, then pending parameter effects, recurrence sensitivity, margin bound and regularization interpretation')
     regularization_position=objective_insertion
-    # Jorge approved the excursion definition and identity; the bound and its
-    # interpretation remain pending under their existing proposal IDs.
-    for offset,(addition,suffix) in enumerate(zip(regularization_blocks[:2],(
-            'excursion','excursion-accumulation'))):
+    # Jorge approved through the excursion score Q_t definition; parameter
+    # effects and the integrated bound remain pending under existing IDs.
+    for offset,(addition,suffix) in enumerate(zip(regularization_blocks[:5],(
+            'excursion','excursion-accumulation','deductions-introduction',
+            'excursion-score-bound','excursion-score-definition'))):
         addition.update(id='methodology-regularization-derivation-'+suffix,
                         proposedOnly=True,reviewStatus='accepted')
         renderer.blocks.insert(regularization_position+offset,addition)
-    regularization_position+=2
-    for number,(addition,suffix) in enumerate(zip(regularization_blocks[2:],(
+    regularization_position+=5
+    for number,(addition,suffix) in enumerate(zip(regularization_blocks[5:],(
             'parameter-effects','sensitivity','margin-change','bound','interpretation')),start=1):
         addition.update(id='methodology-regularization-derivation-'+suffix,
                         proposedOnly=True,reviewStatus='pending')
