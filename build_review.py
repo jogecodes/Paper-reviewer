@@ -928,10 +928,19 @@ def build(paper):
     regularization_draft.refs=renderer.refs
     regularization_draft.parse(regularization_source,(HERE/'methodology-regularization-derivation.tex').read_text())
     regularization_blocks=regularization_draft.blocks
-    if [block['kind'] for block in regularization_blocks]!=['paragraph','equation','paragraph','equation','paragraph']:
-        raise ValueError('Expected parameter effects, recurrence sensitivity, margin bound and regularization interpretation')
+    if [block['kind'] for block in regularization_blocks]!=[
+            'paragraph','equation','paragraph','equation','paragraph','equation','paragraph']:
+        raise ValueError('Expected approved excursion definition and accumulation, parameter effects, recurrence sensitivity, margin bound and regularization interpretation')
     regularization_position=objective_insertion
-    for number,(addition,suffix) in enumerate(zip(regularization_blocks,(
+    # Jorge approved the excursion definition and identity; the bound and its
+    # interpretation remain pending under their existing proposal IDs.
+    for offset,(addition,suffix) in enumerate(zip(regularization_blocks[:2],(
+            'excursion','excursion-accumulation'))):
+        addition.update(id='methodology-regularization-derivation-'+suffix,
+                        proposedOnly=True,reviewStatus='accepted')
+        renderer.blocks.insert(regularization_position+offset,addition)
+    regularization_position+=2
+    for number,(addition,suffix) in enumerate(zip(regularization_blocks[2:],(
             'parameter-effects','sensitivity','margin-change','bound','interpretation')),start=1):
         addition.update(id='methodology-regularization-derivation-'+suffix,
                         proposedOnly=True,reviewStatus='pending')

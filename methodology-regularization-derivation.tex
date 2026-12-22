@@ -1,4 +1,12 @@
-To examine how each parameter affects the alarm margin, consider an active accumulation containing $\ell_t$ observations. An increment in $\kappa$ is deducted at every observation, while $h$ enters the margin directly. Since the scores are nonnegative, the accumulated deductions satisfy $\kappa\ell_t\le Q$, where $Q=\sum_{i=1}^{T}s_i>0$. While the active segment remains unchanged, we therefore obtain
+Consider an excursion of the CUSUM statistic: a run of consecutive positive values following $c_{t_0}(\kappa)=0$. At any time $t$ within the excursion, $\ell_t=t-t_0$ observations have contributed to the accumulation:
+
+\begin{equation}
+\label{eq:cusum_excursion_accumulation}
+c_t(\kappa)=\sum_{i=t_0+1}^{t}(s_i-\kappa)
+=\sum_{i=t_0+1}^{t}s_i-\kappa\ell_t.
+\end{equation}
+
+Since $c_t\ge0$, the accumulated deductions cannot exceed the total score in this excursion. Because all scores are nonnegative, the excursion's total score cannot exceed $Q=\sum_{i=1}^{T}s_i>0$, the total score over the fixed sequence. Hence $\kappa\ell_t\le Q$. While the active segment remains unchanged, we therefore obtain
 
 \begin{equation}
 \label{eq:alarm_margin_parameter_sensitivity}
