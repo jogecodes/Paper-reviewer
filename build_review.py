@@ -933,8 +933,8 @@ def build(paper):
             'equation','paragraph','equation','paragraph','paragraph','equation','paragraph']:
         raise ValueError('Expected approved excursion definition and score bound, then the pending margin identity, local sensitivity, equation reference, piecewise bound and interpretation')
     regularization_position=objective_insertion
-    # Jorge approved through the excursion score Q_t definition; parameter
-    # effects and the integrated bound remain pending under existing IDs.
+    # Jorge approved through "where the inequality follows from Eq. (1)."
+    # The piecewise extension and integrated bound remain pending.
     for offset,(addition,suffix) in enumerate(zip(regularization_blocks[:5],(
             'excursion','excursion-accumulation','deductions-introduction',
             'excursion-score-bound','excursion-score-definition'))):
@@ -945,16 +945,19 @@ def build(paper):
     for offset,(addition,(suffix,number)) in enumerate(zip(regularization_blocks[5:],(
             ('margin',None),('parameter-effects',1),('sensitivity',2),
             ('sensitivity-reference',None),('margin-change',3),('bound',4),('interpretation',5)))):
+        review_status=('accepted' if suffix in (
+            'margin','parameter-effects','sensitivity','sensitivity-reference') else 'pending')
         addition.update(id='methodology-regularization-derivation-'+suffix,
-                        proposedOnly=True,reviewStatus='pending')
+                        proposedOnly=True,reviewStatus=review_status)
         renderer.blocks.insert(regularization_position+offset,addition)
         if number is None:
             continue
         proposals.append(dict(id='methodology-regularization-derivation-'+str(number).zfill(3),
                               blockId=addition['id'],originalHash=addition['sourceHash'],
                               proposedLatex=addition['latex'],proposedHtml=addition['html'],
-                              reason='Derivación propuesta por Jorge en amarillo, inmediatamente después del párrafo del margen aprobado en verde: explicar el efecto de cada parámetro sobre m_t, acumular la sensibilidad a kappa a lo largo de la historia activa y mostrar el efecto aditivo de h. Derivar la cota logarítmica entre dos valores cualesquiera de kappa, sin referencia al ajuste admisible más sensible ni modelo de distribución de scores. Conservar log(kappa) y h como objetivos normalizados por separado. Mantener el manuscrito y los resultados intactos.',
-                              status='pending',comment='',updatedAt=0))
+                              reason=('Aprobación explícita de Jorge: marcar en verde hasta la frase where the inequality follows from Eq. (1), incluida la identidad del margen, las condiciones que preservan la excursión y el bloque compacto de derivadas. Mantener amarilla la extensión por tramos y la cota integrada. No modificar el manuscrito ni los resultados.' if review_status=='accepted' else
+                                      'Derivación propuesta por Jorge en amarillo: extender por tramos la sensibilidad local ya aprobada y derivar la cota logarítmica entre dos valores de kappa usando la suma fija de la excursión de referencia. Conservar log(kappa) y h como objetivos normalizados por separado. Mantener el manuscrito y los resultados intactos.'),
+                              status=review_status,comment='',updatedAt=0))
     renderer.blocks[objective_position]['reviewStatus']='accepted'
     pareto_position=next(i for i,block in enumerate(renderer.blocks)
                          if block['source']=='sections/3_methodology.tex'
