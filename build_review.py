@@ -925,13 +925,13 @@ def build(paper):
     regularization_source='../paper-review/methodology-regularization-derivation.tex'
     regularization_draft=Renderer(paper)
     regularization_draft.citations=renderer.citations
-    regularization_draft.refs=renderer.refs
+    regularization_draft.refs={**renderer.refs,'eq:cusum_excursion_score_bound':'1'}
     regularization_draft.parse(regularization_source,(HERE/'methodology-regularization-derivation.tex').read_text())
     regularization_blocks=regularization_draft.blocks
     if [block['kind'] for block in regularization_blocks]!=[
             'paragraph','equation','paragraph','equation','paragraph',
-            'paragraph','equation','paragraph','equation','paragraph']:
-        raise ValueError('Expected approved excursion definition, accumulation and score bound, then pending parameter effects, recurrence sensitivity, margin bound and regularization interpretation')
+            'equation','paragraph','equation','paragraph','paragraph','equation','paragraph']:
+        raise ValueError('Expected approved excursion definition and score bound, then the pending margin identity, local sensitivity, equation reference, piecewise bound and interpretation')
     regularization_position=objective_insertion
     # Jorge approved through the excursion score Q_t definition; parameter
     # effects and the integrated bound remain pending under existing IDs.
@@ -942,11 +942,14 @@ def build(paper):
                         proposedOnly=True,reviewStatus='accepted')
         renderer.blocks.insert(regularization_position+offset,addition)
     regularization_position+=5
-    for number,(addition,suffix) in enumerate(zip(regularization_blocks[5:],(
-            'parameter-effects','sensitivity','margin-change','bound','interpretation')),start=1):
+    for offset,(addition,(suffix,number)) in enumerate(zip(regularization_blocks[5:],(
+            ('margin',None),('parameter-effects',1),('sensitivity',2),
+            ('sensitivity-reference',None),('margin-change',3),('bound',4),('interpretation',5)))):
         addition.update(id='methodology-regularization-derivation-'+suffix,
                         proposedOnly=True,reviewStatus='pending')
-        renderer.blocks.insert(regularization_position+number-1,addition)
+        renderer.blocks.insert(regularization_position+offset,addition)
+        if number is None:
+            continue
         proposals.append(dict(id='methodology-regularization-derivation-'+str(number).zfill(3),
                               blockId=addition['id'],originalHash=addition['sourceHash'],
                               proposedLatex=addition['latex'],proposedHtml=addition['html'],
