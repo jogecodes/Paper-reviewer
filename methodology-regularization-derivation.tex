@@ -39,7 +39,7 @@ For small perturbations of $\kappa$ that keep $c_{t_0}(\kappa)=0$ and $c_i(\kapp
 
 where the inequality follows from Eq.~\eqref{eq:cusum_excursion_score_bound}.
 
-Over larger changes in $\kappa$, the active excursion may change. To apply the argument piecewise, consider two settings ordered as $0<\kappa_1\le\kappa_2$, and let $\bar{Q}_t$ denote the excursion score sum at $\kappa_1$. Increasing $\kappa$ preserves the zero at that excursion's starting point, so the active accumulation at time $t$ remains within the same observed segment. Since the scores are nonnegative, its score sum cannot exceed $\bar{Q}_t$. Thus, the fixed bound $\ell_t\le\bar{Q}_t/\kappa$ applies on every piece. The margin is continuous and piecewise linear in $\kappa$, so integrating across these pieces gives
+The analysis above considers small changes in $\kappa$ that leave the excursion length $\ell_t$, and hence $Q_t$, unchanged. Larger changes in $\kappa$ may shift where accumulation begins, changing both quantities. We therefore cannot integrate the local bound while treating $Q_t$ as constant. Instead, we need a common upper bound valid across these changes. Consider two settings ordered as $0<\kappa_1\le\kappa_2$, and let $\bar{Q}_t$ denote the excursion score sum at $\kappa_1$. Increasing $\kappa$ preserves the zero at that excursion's starting point, so the active accumulation at time $t$ remains within the same observed segment. Since the scores are nonnegative, its score sum cannot exceed $\bar{Q}_t$. Thus, the fixed bound $\ell_t\le\bar{Q}_t/\kappa$ applies on every piece. The margin is continuous and piecewise linear in $\kappa$, so integrating across these pieces gives
 
 \begin{equation}
 \label{eq:alarm_margin_reduction_bound}
