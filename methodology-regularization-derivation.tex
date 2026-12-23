@@ -1,7 +1,6 @@
 Consider an excursion of the CUSUM statistic: a run of consecutive positive values following $c_{t_0}(\kappa)=0$. At any time $t$ within the excursion, $\ell_t=t-t_0$ observations have contributed to the accumulation:
 
 \begin{equation}
-\label{eq:cusum_excursion_accumulation}
 c_t(\kappa)=\sum_{i=t_0+1}^{t}(s_i-\kappa)
 =\sum_{i=t_0+1}^{t}s_i-\kappa\ell_t.
 \end{equation}
@@ -10,7 +9,6 @@ Since $c_t\ge0$, we can rearrange the above equality to obtain
 
 \begin{equation}
 \label{eq:cusum_excursion_score_bound}
-\tag{1}
 \kappa\ell_t
 =\sum_{i=t_0+1}^{t}s_i-c_t(\kappa)
 \le\sum_{i=t_0+1}^{t}s_i
@@ -20,14 +18,12 @@ Since $c_t\ge0$, we can rearrange the above equality to obtain
 defining $Q_t$ as the sum of the observed scores within the excursion up to time $t$. The alarm margin at time $t$ can then be rewritten as
 
 \begin{equation}
-\label{eq:alarm_margin_excursion}
 m_t(\kappa,h)=Q_t-\kappa\ell_t-h.
 \end{equation}
 
 For small perturbations of $\kappa$ that keep $c_{t_0}(\kappa)=0$ and $c_i(\kappa)>0$ for $t_0<i\le t$, the excursion contains the same observations. Hence, $Q_t$ and $\ell_t$ remain constant. The local parameter sensitivities are therefore
 
 \begin{equation}
-\label{eq:alarm_margin_parameter_sensitivity}
 \begin{gathered}
 \frac{\partial m_t}{\partial\kappa}=-\ell_t
 \quad\implies\quad
@@ -37,15 +33,13 @@ For small perturbations of $\kappa$ that keep $c_{t_0}(\kappa)=0$ and $c_i(\kapp
 \end{gathered}
 \end{equation}
 
-where the inequality follows from Eq.~\eqref{eq:cusum_excursion_score_bound}.
-
-The derivative describes \textbf{margin loss per unit increase in $\kappa$}. Integrating its bound gives the loss over the full change from $\kappa_1$ to $\kappa_2$, keeping the observed scores and time $t$ fixed. The analysis above considers small changes in $\kappa$ that leave the excursion length unchanged. Larger changes in $\kappa$ may shift where accumulation begins, changing both $\ell_t$ and $Q_t$. Consider two settings $0<\kappa_1\leq\kappa_2$ and fix a time $t$ within an excursion under $\kappa_1$. We use this excursion as the reference and denote its score sum up to $t$ by $Q_t^{(1)}$. For any $\kappa\in[\kappa_1,\kappa_2]$, the zero marking the start of the reference excursion is preserved, so the excursion cannot begin earlier, and the deduction at each update is at least as large, giving $c_i(\kappa)\leq c_i(\kappa_1)$ at every time step $i$. Consequently, its score sum satisfies $Q_t\leq Q_t^{(1)}$ and the local sensitivity of the alarm margin to $\kappa$ is bounded on every piece by
+where the inequality follows from Eq.~\eqref{eq:cusum_excursion_score_bound}, and the derivative describes \textbf{margin loss per unit increase in $\kappa$}. This analysis, however, considers small changes in $\kappa$ that leave the excursion unchanged. Larger changes in $\kappa$ may shift where accumulation begins, changing both $\ell_t$ and $Q_t$. Consider an excursion under $\kappa_1>0$ starting after $c_{t_0^{(1)}}(\kappa_1)=0$, and fix any time $t$ within it. We use this excursion as the reference and denote its score sum up to $t$ by $Q_t^{(1)}$. For any $\kappa_2\ge\kappa_1$, the deduction at each update is at least as large as under $\kappa_1$, giving $c_i(\kappa_2)\le c_i(\kappa_1)$ at every time step $i$. In particular, $c_{t_0^{(1)}}(\kappa_2)=0$, so an excursion under $\kappa_2$ that contains $t$ starts at some $t_0^{(2)}\ge t_0^{(1)}$. If $t_0^{(2)}>t_0^{(1)}$, the omitted scores sum to $c_{t_0^{(2)}}(\kappa_1)+\kappa_1(t_0^{(2)}-t_0^{(1)})>0$, since the reference accumulation is positive there. Consequently, $Q_t^{(2)}\le Q_t^{(1)}$. Where $c_t(\kappa_2)=0$, the derivative with respect to $\kappa$ vanishes. Since $\kappa_2$ is arbitrary, the local sensitivity of the alarm margin to $\kappa$ is bounded on every piece by
 
 \begin{equation}
 \label{eq:alarm_margin_uniform_sensitivity}
 \left|\frac{\partial m_t}{\partial\kappa}\right|
 \le\frac{Q_t^{(1)}}{\kappa},
-\qquad \kappa\in[\kappa_1,\kappa_2].
+\qquad \kappa\ge\kappa_1.
 \end{equation}
 
 Keeping $h$ fixed, this bounds the margin loss per unit increase in $\kappa$. Integrating from $\kappa_1$ to $\kappa_2$ therefore bounds the total decrease caused by changing $\kappa$. The margin is continuous and piecewise linear, so this remains valid across changes of excursion. Changing $h$ contributes exactly $h_2-h_1$, giving

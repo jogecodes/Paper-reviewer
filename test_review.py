@@ -27,6 +27,7 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==144
 p=data['initialProposals'][0]
 pending_ids={
+    'methodology-regularization-derivation-003',
     'methodology-regularization-derivation-006',
     'methodology-regularization-derivation-004',
     'methodology-regularization-derivation-005',
@@ -49,7 +50,7 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='methodology-regularization-derivation-integration-introduction'
+assert next_block['id']=='methodology-regularization-derivation-margin-change'
 assert proposals_by_block[next_block['id']]['status']=='pending'
 assert next_block['proposedOnly']
 assert (data['blocks'].index(blocks[next(proposal['blockId'] for proposal in data['initialProposals']

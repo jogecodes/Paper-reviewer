@@ -930,9 +930,16 @@ def build(paper):
     regularization_blocks=regularization_draft.blocks
     if [block['kind'] for block in regularization_blocks]!=[
             'paragraph','equation','paragraph','equation','paragraph',
-            'equation','paragraph','equation','paragraph','paragraph','equation',
+            'equation','paragraph','equation','paragraph','equation',
             'paragraph','equation','paragraph']:
-        raise ValueError('Expected approved excursion and uniform sensitivity bound, followed by the pending integration introduction, margin bound and interpretation')
+        raise ValueError('Expected the excursion derivation and uniform sensitivity bound, followed by the pending integration introduction, margin bound and interpretation')
+    # The viewer cannot number new equations; show the referenced one as (1)
+    # in the preview only, keeping the LaTeX source free of \tag.
+    for block in regularization_blocks:
+        if block['kind']=='equation' and 'eq:cusum_excursion_score_bound' in block['latex']:
+            block['html']=block['html'].replace('\\label{eq:cusum_excursion_score_bound}',
+                                                '\\label{eq:cusum_excursion_score_bound}\\tag{1}',1)
+            if '\\tag{1}' not in block['html']: raise ValueError('Preview tag for Eq. (1) not inserted')
     regularization_position=objective_insertion
     # Jorge approved through the uniform sensitivity bound using Q_t^(1).
     # The integration explanation, integrated bound and interpretation remain pending.
@@ -945,11 +952,13 @@ def build(paper):
     regularization_position+=5
     for offset,(addition,(suffix,number)) in enumerate(zip(regularization_blocks[5:],(
             ('margin',None),('parameter-effects',1),('sensitivity',2),
-            ('sensitivity-reference',None),('margin-change',3),('piecewise-sensitivity',None),
+            ('margin-change',3),('piecewise-sensitivity',None),
             ('integration-introduction',6),('bound',4),('interpretation',5)))):
+        # 23 Dec: Jorge merged the inequality reference into the margin-change
+        # paragraph, which now argues Q_t^(2) <= Q_t^(1) for any kappa_2 >= kappa_1
+        # without nonnegative scores; it and the bound for kappa >= kappa_1 reopen yellow.
         review_status=('accepted' if suffix in (
-            'margin','parameter-effects','sensitivity','sensitivity-reference',
-            'margin-change','piecewise-sensitivity') else 'pending')
+            'margin','parameter-effects','sensitivity') else 'pending')
         addition.update(id='methodology-regularization-derivation-'+suffix,
                         proposedOnly=True,reviewStatus=review_status)
         renderer.blocks.insert(regularization_position+offset,addition)
@@ -958,7 +967,8 @@ def build(paper):
         proposals.append(dict(id='methodology-regularization-derivation-'+str(number).zfill(3),
                               blockId=addition['id'],originalHash=addition['sourceHash'],
                               proposedLatex=addition['latex'],proposedHtml=addition['html'],
-                              reason=('Aprobación explícita de Jorge: marcar en verde la derivación hasta la cota uniforme de sensibilidad con Q_t^(1), incluida la explicación de la derivada como pérdida de margen por unidad de kappa y la excursión de referencia. Mantener en amarillo la continuación sobre integración, la cota integrada y la normalización. No modificar el manuscrito ni los resultados.' if review_status=='accepted' else
+                              reason=('Reabierto en amarillo (23-12): Jorge une la referencia a la desigualdad con la explicación de la derivada; la excursión de referencia usa t_0^(1), se compara con cualquier kappa_2 >= kappa_1 (t_0^(2) >= t_0^(1)) y Q_t^(2) <= Q_t^(1) se justifica sin suponer scores no negativos; la cota vale para kappa >= kappa_1. Sin \\tag en la fuente y solo etiquetas referenciadas. No modificar el manuscrito ni los resultados.' if suffix=='margin-change' else
+                                      'Aprobación explícita de Jorge: marcar en verde la derivación hasta la cota uniforme de sensibilidad con Q_t^(1), incluida la explicación de la derivada como pérdida de margen por unidad de kappa y la excursión de referencia. Mantener en amarillo la continuación sobre integración, la cota integrada y la normalización. No modificar el manuscrito ni los resultados.' if review_status=='accepted' else
                                       'Continuación en revisión: explicar la integración de la cota uniforme ya aprobada, presentar la cota logarítmica entre dos valores de kappa y justificar los objetivos normalizados por separado. Mantener en amarillo esta continuación y conservar intactos el manuscrito y los resultados.'),
                               status=review_status,comment='',updatedAt=0))
     renderer.blocks[objective_position]['reviewStatus']='accepted'
