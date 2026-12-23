@@ -930,11 +930,12 @@ def build(paper):
     regularization_blocks=regularization_draft.blocks
     if [block['kind'] for block in regularization_blocks]!=[
             'paragraph','equation','paragraph','equation','paragraph',
-            'equation','paragraph','equation','paragraph','paragraph','equation','paragraph']:
-        raise ValueError('Expected approved excursion definition and score bound, then the pending margin identity, local sensitivity, equation reference, piecewise bound and interpretation')
+            'equation','paragraph','equation','paragraph','paragraph','equation',
+            'paragraph','equation','paragraph']:
+        raise ValueError('Expected approved excursion and uniform sensitivity bound, followed by the pending integration introduction, margin bound and interpretation')
     regularization_position=objective_insertion
-    # Jorge approved through "where the inequality follows from Eq. (1)."
-    # The piecewise extension and integrated bound remain pending.
+    # Jorge approved through the uniform sensitivity bound using Q_t^(1).
+    # The integration explanation, integrated bound and interpretation remain pending.
     for offset,(addition,suffix) in enumerate(zip(regularization_blocks[:5],(
             'excursion','excursion-accumulation','deductions-introduction',
             'excursion-score-bound','excursion-score-definition'))):
@@ -944,9 +945,11 @@ def build(paper):
     regularization_position+=5
     for offset,(addition,(suffix,number)) in enumerate(zip(regularization_blocks[5:],(
             ('margin',None),('parameter-effects',1),('sensitivity',2),
-            ('sensitivity-reference',None),('margin-change',3),('bound',4),('interpretation',5)))):
+            ('sensitivity-reference',None),('margin-change',3),('piecewise-sensitivity',None),
+            ('integration-introduction',6),('bound',4),('interpretation',5)))):
         review_status=('accepted' if suffix in (
-            'margin','parameter-effects','sensitivity','sensitivity-reference') else 'pending')
+            'margin','parameter-effects','sensitivity','sensitivity-reference',
+            'margin-change','piecewise-sensitivity') else 'pending')
         addition.update(id='methodology-regularization-derivation-'+suffix,
                         proposedOnly=True,reviewStatus=review_status)
         renderer.blocks.insert(regularization_position+offset,addition)
@@ -955,8 +958,8 @@ def build(paper):
         proposals.append(dict(id='methodology-regularization-derivation-'+str(number).zfill(3),
                               blockId=addition['id'],originalHash=addition['sourceHash'],
                               proposedLatex=addition['latex'],proposedHtml=addition['html'],
-                              reason=('Aprobación explícita de Jorge: marcar en verde hasta la frase where the inequality follows from Eq. (1), incluida la identidad del margen, las condiciones que preservan la excursión y el bloque compacto de derivadas. Mantener amarilla la extensión por tramos y la cota integrada. No modificar el manuscrito ni los resultados.' if review_status=='accepted' else
-                                      'Derivación propuesta por Jorge en amarillo: extender por tramos la sensibilidad local ya aprobada y derivar la cota logarítmica entre dos valores de kappa usando la suma fija de la excursión de referencia. Conservar log(kappa) y h como objetivos normalizados por separado. Mantener el manuscrito y los resultados intactos.'),
+                              reason=('Aprobación explícita de Jorge: marcar en verde la derivación hasta la cota uniforme de sensibilidad con Q_t^(1), incluida la explicación de la derivada como pérdida de margen por unidad de kappa y la excursión de referencia. Mantener en amarillo la continuación sobre integración, la cota integrada y la normalización. No modificar el manuscrito ni los resultados.' if review_status=='accepted' else
+                                      'Continuación en revisión: explicar la integración de la cota uniforme ya aprobada, presentar la cota logarítmica entre dos valores de kappa y justificar los objetivos normalizados por separado. Mantener en amarillo esta continuación y conservar intactos el manuscrito y los resultados.'),
                               status=review_status,comment='',updatedAt=0))
     renderer.blocks[objective_position]['reviewStatus']='accepted'
     pareto_position=next(i for i,block in enumerate(renderer.blocks)

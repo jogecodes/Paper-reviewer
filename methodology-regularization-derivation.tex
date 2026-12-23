@@ -39,15 +39,24 @@ For small perturbations of $\kappa$ that keep $c_{t_0}(\kappa)=0$ and $c_i(\kapp
 
 where the inequality follows from Eq.~\eqref{eq:cusum_excursion_score_bound}.
 
-The analysis above considers small changes in $\kappa$ that leave the excursion length unchanged. Larger changes in $\kappa$ may shift where accumulation begins, changing both $\ell_t$ and $Q_t$. We therefore cannot integrate the local bound while treating $Q_t$ as constant. Instead, we need a common upper bound valid across these changes. Consider two settings ordered as $0<\kappa_1\le\kappa_2$, and let $\bar{Q}_t$ denote the excursion score sum at $\kappa_1$. Increasing $\kappa$ preserves the zero at that excursion's starting point, so the active accumulation at time $t$ remains within the same observed segment. Since the scores are nonnegative, its score sum cannot exceed $\bar{Q}_t$. Thus, the fixed bound $\ell_t\le\bar{Q}_t/\kappa$ applies on every piece. The margin is continuous and piecewise linear in $\kappa$, so integrating across these pieces gives
+The derivative describes \textbf{margin loss per unit increase in $\kappa$}. Integrating its bound gives the loss over the full change from $\kappa_1$ to $\kappa_2$, keeping the observed scores and time $t$ fixed. The analysis above considers small changes in $\kappa$ that leave the excursion length unchanged. Larger changes in $\kappa$ may shift where accumulation begins, changing both $\ell_t$ and $Q_t$. Consider two settings $0<\kappa_1\leq\kappa_2$ and fix a time $t$ within an excursion under $\kappa_1$. We use this excursion as the reference and denote its score sum up to $t$ by $Q_t^{(1)}$. For any $\kappa\in[\kappa_1,\kappa_2]$, the zero marking the start of the reference excursion is preserved, so the excursion cannot begin earlier, and the deduction at each update is at least as large, giving $c_i(\kappa)\leq c_i(\kappa_1)$ at every time step $i$. Consequently, its score sum satisfies $Q_t\leq Q_t^{(1)}$ and the local sensitivity of the alarm margin to $\kappa$ is bounded on every piece by
+
+\begin{equation}
+\label{eq:alarm_margin_uniform_sensitivity}
+\left|\frac{\partial m_t}{\partial\kappa}\right|
+\le\frac{Q_t^{(1)}}{\kappa},
+\qquad \kappa\in[\kappa_1,\kappa_2].
+\end{equation}
+
+Keeping $h$ fixed, this bounds the margin loss per unit increase in $\kappa$. Integrating from $\kappa_1$ to $\kappa_2$ therefore bounds the total decrease caused by changing $\kappa$. The margin is continuous and piecewise linear, so this remains valid across changes of excursion. Changing $h$ contributes exactly $h_2-h_1$, giving
 
 \begin{equation}
 \label{eq:alarm_margin_reduction_bound}
 \begin{aligned}
 m_t(\kappa_1,h_1)-m_t(\kappa_2,h_2)
-    &\le \bar{Q}_t\int_{\kappa_1}^{\kappa_2}\frac{dv}{v}+(h_2-h_1) \\
-    &=\bar{Q}_t(\log\kappa_2-\log\kappa_1)+(h_2-h_1).
+    &\le Q_t^{(1)}\int_{\kappa_1}^{\kappa_2}\frac{dv}{v}+(h_2-h_1) \\
+    &=Q_t^{(1)}(\log\kappa_2-\log\kappa_1)+(h_2-h_1).
 \end{aligned}
 \end{equation}
 
-For a fixed reference excursion, the bound is additive in $\bar{Q}_t\log\kappa$ and $h$. Separate objective normalization removes the positive factor $\bar{Q}_t$ and the additive reference constants, yielding logarithmic regularization of $\kappa$ and linear regularization of $h$.
+For a fixed reference excursion, this bound is additive in $Q_t^{(1)}\log\kappa$ and $h$. Separate objective normalization removes the positive factor $Q_t^{(1)}$ and the additive reference constants, yielding logarithmic regularization of $\kappa$ and linear regularization of $h$.
