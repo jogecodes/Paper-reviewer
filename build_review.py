@@ -962,7 +962,7 @@ def build(paper):
     if [block['kind'] for block in regularization_blocks]!=[
             'paragraph','equation','paragraph','equation','paragraph',
             'equation','paragraph','equation','paragraph','equation',
-            'paragraph','equation','paragraph']:
+            'paragraph','paragraph','equation','paragraph']:
         raise ValueError('Expected the excursion derivation and uniform sensitivity bound, followed by the pending integration introduction, margin bound and interpretation')
     regularization_position=objective_insertion
     # Jorge approved through the uniform sensitivity bound using Q_t^(1).
@@ -976,7 +976,7 @@ def build(paper):
     regularization_position+=5
     for offset,(addition,(suffix,number)) in enumerate(zip(regularization_blocks[5:],(
             ('margin',None),('parameter-effects',1),('sensitivity',2),
-            ('margin-change',3),('piecewise-sensitivity',None),
+            ('margin-change',3),('piecewise-sensitivity',None),('piecewise-exceptions',None),
             ('integration-introduction',6),('bound',4),('interpretation',5)))):
         # 23 Dec: Jorge merged the inequality reference into the margin-change
         # paragraph, which now argues Q_t^(2) <= Q_t^(1) for any kappa_2 >= kappa_1
