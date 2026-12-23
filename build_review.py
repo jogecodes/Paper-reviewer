@@ -75,6 +75,37 @@ def plain_math(s):
 def equation_markup(tex):
     return '<div class="equation" data-latex="'+html.escape(tex,quote=True)+'">'+html.escape(plain_math(tex))+'</div>'
 
+DERIVATION_LABELS=('eq:cusum_excursion_score_bound','eq:alarm_margin_uniform_sensitivity')
+
+
+def number_derivation_equations(blocks,proposals):
+    """Preview-only numbers for new derivation equations: the paper's aux cannot
+    number them, so count numbered display equations in the proposed column.
+    The LaTeX sources keep no \\tag; the compiled paper numbers them itself."""
+    by_block={proposal['blockId']:proposal for proposal in proposals}
+    pattern=re.compile(r'<div class="equation" data-latex="([^"]*)">')
+    numbers={};count=0
+    for block in blocks:
+        if block.get('originalOnly'):continue
+        proposal=by_block.get(block['id'])
+        markup=proposal['proposedHtml'] if proposal else block.get('proposedHtml',block['html'])
+        for match in pattern.finditer(markup):
+            latex=html.unescape(match[1])
+            if re.search(r'\\(?:nonumber|notag)\b',latex):continue
+            count+=1
+            label=re.search(r'\\label\{([^}]*)\}',latex)
+            if label and label[1] in DERIVATION_LABELS:numbers[label[1]]=str(count)
+    if set(numbers)!=set(DERIVATION_LABELS):raise ValueError('Derivation equations not found for numbering')
+    items=[(item,field) for item in blocks for field in ('html','proposedHtml') if field in item]
+    items+=[(proposal,'proposedHtml') for proposal in proposals]
+    for key,number in numbers.items():
+        for item,field in items:
+            item[field]=item[field].replace(html.escape('\\label{'+key+'}',quote=True),
+                                            html.escape('\\label{'+key+'}\\tag{'+number+'}',quote=True))
+            item[field]=item[field].replace('<span class="cross-reference" title="'+key+'">(?)</span>',
+                                            '<span class="cross-reference" title="'+key+'">('+number+')</span>')
+    return numbers
+
 
 def render_block_equations(blocks,proposals):
     """Render display math once at build time, including equations inside lists."""
@@ -925,7 +956,7 @@ def build(paper):
     regularization_source='../paper-review/methodology-regularization-derivation.tex'
     regularization_draft=Renderer(paper)
     regularization_draft.citations=renderer.citations
-    regularization_draft.refs={**renderer.refs,'eq:cusum_excursion_score_bound':'1'}
+    regularization_draft.refs={**renderer.refs,**{key:'?' for key in DERIVATION_LABELS}}
     regularization_draft.parse(regularization_source,(HERE/'methodology-regularization-derivation.tex').read_text())
     regularization_blocks=regularization_draft.blocks
     if [block['kind'] for block in regularization_blocks]!=[
@@ -933,13 +964,6 @@ def build(paper):
             'equation','paragraph','equation','paragraph','equation',
             'paragraph','equation','paragraph']:
         raise ValueError('Expected the excursion derivation and uniform sensitivity bound, followed by the pending integration introduction, margin bound and interpretation')
-    # The viewer cannot number new equations; show the referenced one as (1)
-    # in the preview only, keeping the LaTeX source free of \tag.
-    for block in regularization_blocks:
-        if block['kind']=='equation' and 'eq:cusum_excursion_score_bound' in block['latex']:
-            block['html']=block['html'].replace('\\label{eq:cusum_excursion_score_bound}',
-                                                '\\label{eq:cusum_excursion_score_bound}\\tag{1}',1)
-            if '\\tag{1}' not in block['html']: raise ValueError('Preview tag for Eq. (1) not inserted')
     regularization_position=objective_insertion
     # Jorge approved through the uniform sensitivity bound using Q_t^(1).
     # The integration explanation, integrated bound and interpretation remain pending.
@@ -1376,6 +1400,7 @@ def build(paper):
                      '<p class="reference"><span>['+str(number)+']</span> '+description+'</p>',
                      proposedOnly=True,referenceKey=key)
     bibliography=prepare_bibliography(renderer,proposals)
+    number_derivation_equations(renderer.blocks,proposals)
     render_block_equations(renderer.blocks,proposals)
     review_statuses={proposal['blockId']:proposal['status'] for proposal in proposals}
     review_content={proposal['blockId']:proposal['proposedHtml'] for proposal in proposals}
