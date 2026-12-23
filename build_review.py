@@ -75,7 +75,8 @@ def plain_math(s):
 def equation_markup(tex):
     return '<div class="equation" data-latex="'+html.escape(tex,quote=True)+'">'+html.escape(plain_math(tex))+'</div>'
 
-DERIVATION_LABELS=('eq:cusum_excursion_score_bound','eq:alarm_margin_uniform_sensitivity','eq:calibration_objectives')
+DERIVATION_LABELS=('eq:cusum_excursion_score_bound','eq:alarm_margin_excursion',
+                   'eq:alarm_margin_parameter_sensitivity','eq:calibration_objectives')
 
 
 def number_derivation_equations(blocks,proposals):
@@ -966,7 +967,7 @@ def build(paper):
     regularization_blocks=regularization_draft.blocks
     if [block['kind'] for block in regularization_blocks]!=[
             'paragraph','equation','paragraph','equation','paragraph',
-            'equation','paragraph','equation','paragraph','equation',
+            'equation','paragraph','equation','paragraph',
             'paragraph','equation','paragraph']:
         raise ValueError('Expected the excursion derivation and uniform sensitivity bound, followed by the pending integration introduction, margin bound and interpretation')
     regularization_position=objective_insertion
@@ -981,7 +982,7 @@ def build(paper):
     regularization_position+=5
     for offset,(addition,(suffix,number)) in enumerate(zip(regularization_blocks[5:],(
             ('margin',None),('parameter-effects',1),('sensitivity',2),
-            ('margin-change',3),('piecewise-sensitivity',None),
+            ('margin-change',3),
             ('integration-introduction',6),('bound',4),('interpretation',5)))):
         # 23 Dec: Jorge merged the inequality reference into the margin-change
         # paragraph, which now argues Q_t^(2) <= Q_t^(1) for any kappa_2 >= kappa_1
