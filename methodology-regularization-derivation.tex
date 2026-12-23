@@ -19,7 +19,7 @@ defining $Q_t$ as the sum of the observed scores within the excursion up to time
 m_t(\kappa,h)=Q_t-\kappa\ell_t-h.
 \end{equation}
 
-For small perturbations of $\kappa$ that keep $c_{t_0}(\kappa)=0$ and $c_i(\kappa)>0$ for $t_0<i\le t$, the excursion contains the same observations. Hence, $Q_t$ and $\ell_t$ remain constant. The local parameter sensitivities are therefore
+For small perturbations of $\kappa$ that keep $c_{t_0}(\kappa)=0$ and $c_i(\kappa)>0$ for $t_0<i\le t$, the excursion contains the same observations. Hence, $Q_t$ and $\ell_t$ remain constant, and the derivatives describe the sensitivity of the alarm margin to parameter changes:
 
 \begin{equation}
 \begin{gathered}
@@ -30,20 +30,18 @@ For small perturbations of $\kappa$ that keep $c_{t_0}(\kappa)=0$ and $c_i(\kapp
 \frac{\partial m_t}{\partial h}=-1,
 \end{gathered}
 \end{equation}
-where the inequality follows from Eq.~\eqref{eq:cusum_excursion_score_bound}, and the derivative describes \textbf{margin loss per unit increase in $\kappa$}. This analysis, however, considers small changes in $\kappa$ that leave the excursion unchanged. Larger changes in $\kappa$ may shift where accumulation begins, changing both $\ell_t$ and $Q_t$. Consider a reference excursion under $\kappa_1>0$ starting after $c_{t_0^{(1)}}(\kappa_1)=0$, with $Q_t^{(1)}$ denoting its score sum up to a timestep $t$ within it. For any $\kappa_2\ge\kappa_1$, the deduction at each update is at least as large as under $\kappa_1$, giving $c_i(\kappa_2)\le c_i(\kappa_1)$ at every time step $i$. In particular, $c_{t_0^{(1)}}(\kappa_2)=0$, so any excursion under $\kappa_2$ containing $t$ cannot start before $t_0^{(1)}$. It can only omit an initial segment of the reference excursion, hence $Q_t^{(2)}\le Q_t^{(1)}$, as the anomaly scores are nonnegative by definition. Since $\kappa_2$ is arbitrary, the local sensitivity of the alarm margin to $\kappa$ is bounded by
+where the inequality follows from Eq.~\eqref{eq:cusum_excursion_score_bound}. This analysis, however, considers small changes in $\kappa$ that leave the excursion unchanged. Larger changes in $\kappa$ may shift where accumulation begins, changing both $\ell_t$ and $Q_t$. Consider a reference excursion under $\kappa_1>0$ starting after $c_{t_0^{(1)}}(\kappa_1)=0$, with $Q_t^{(1)}$ denoting its score sum up to a timestep $t$ within it. For any $\kappa_2\ge\kappa_1$, the deduction at each update is at least as large as under $\kappa_1$, giving $c_i(\kappa_2)\le c_i(\kappa_1)$ at every time step $i$. In particular, $c_{t_0^{(1)}}(\kappa_2)=0$, so any excursion under $\kappa_2$ containing $t$ cannot start before $t_0^{(1)}$. It can only omit an initial segment of the reference excursion, hence $Q_t^{(2)}\le Q_t^{(1)}$, as the anomaly scores are nonnegative by definition. Applying the local analysis to the excursion under $\kappa_2$ gives $\ell_t^{(2)}\le Q_t^{(2)}/\kappa_2\le Q_t^{(1)}/\kappa_2$. Since $\kappa_2$ is arbitrary, wherever the derivative exists, the local sensitivity of the alarm margin to $\kappa$ is bounded by
 
 \begin{equation}
 \label{eq:alarm_margin_uniform_sensitivity}
 \left|\frac{\partial m_t}{\partial\kappa}\right|
 \le\frac{Q_t^{(1)}}{\kappa},
-\qquad \kappa\ge\kappa_1,
+\qquad \kappa\ge\kappa_1.
 \end{equation}
-except at the finitely many values of $\kappa$ where the start of the excursion containing $t$ changes, which is where the derivative does not exist.
 
-Keeping $h$ fixed, this bounds the margin loss per unit increase in $\kappa$. Integrating from $\kappa_1$ to $\kappa_2$ therefore bounds the total decrease caused by changing $\kappa$. The margin is continuous and piecewise linear, so this remains valid across changes of excursion. Changing $h$ contributes exactly $h_2-h_1$, giving
+The margin is continuous in $\kappa$, since each update in Eq.~\eqref{eq:cusum} is, and its derivative exists except where the start of the excursion containing $t$ changes, which happens at most $t$ times. Its total change from $\kappa_1$ to $\kappa_2$ is therefore the integral of its derivative, and Eq.~\eqref{eq:alarm_margin_uniform_sensitivity}, together with the exact contribution $h_2-h_1$ of $h$, gives
 
 \begin{equation}
-\label{eq:alarm_margin_reduction_bound}
 \begin{aligned}
 m_t(\kappa_1,h_1)-m_t(\kappa_2,h_2)
     &\le Q_t^{(1)}\int_{\kappa_1}^{\kappa_2}\frac{dv}{v}+(h_2-h_1) \\
@@ -51,4 +49,4 @@ m_t(\kappa_1,h_1)-m_t(\kappa_2,h_2)
 \end{aligned}
 \end{equation}
 
-For a fixed reference excursion, this bound is additive in $Q_t^{(1)}\log\kappa$ and $h$. Separate objective normalization removes the positive factor $Q_t^{(1)}$ and the additive reference constants, yielding logarithmic regularization of $\kappa$ and linear regularization of $h$.
+Taking the most sensitive admissible setting $(\kappa_{\min},h_{\min})$ as reference, the margin lost by any $(\kappa,h)\in\mathcal{D}$ at time $t$ is at most $Q_t^{(1)}(\log\kappa-\log\kappa_{\min})+(h-h_{\min})$. The factor $Q_t^{(1)}$ depends on incident scores that are unavailable during calibration, but it only scales the $\kappa$ term. Up to constants, the bound therefore grows with $\log\kappa$ and with $h$, which we adopt as the two detection-sensitivity objectives in Eq.~\eqref{eq:calibration_objectives}. The bound does not determine their relative weight, which is set by the objective normalization in Section~\ref{sec:optimization_procedure}.

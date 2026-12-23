@@ -75,7 +75,7 @@ def plain_math(s):
 def equation_markup(tex):
     return '<div class="equation" data-latex="'+html.escape(tex,quote=True)+'">'+html.escape(plain_math(tex))+'</div>'
 
-DERIVATION_LABELS=('eq:cusum_excursion_score_bound','eq:alarm_margin_uniform_sensitivity')
+DERIVATION_LABELS=('eq:cusum_excursion_score_bound','eq:alarm_margin_uniform_sensitivity','eq:calibration_objectives')
 
 
 def number_derivation_equations(blocks,proposals):
@@ -957,12 +957,17 @@ def build(paper):
     regularization_draft=Renderer(paper)
     regularization_draft.citations=renderer.citations
     regularization_draft.refs={**renderer.refs,**{key:'?' for key in DERIVATION_LABELS}}
+    # The aux label of this section nests an IEEE \\mbox; use its plain number.
+    aux_text=(paper/'build/autocusum_tran.aux').read_text()
+    label_marker=r'\newlabel{sec:optimization_procedure}'
+    outer,_=group(aux_text,aux_text.index(label_marker)+len(label_marker))
+    regularization_draft.refs['sec:optimization_procedure']=re.sub(r'\\mbox\s*\{([^}]*)\}',r'\1',group(outer,0)[0])
     regularization_draft.parse(regularization_source,(HERE/'methodology-regularization-derivation.tex').read_text())
     regularization_blocks=regularization_draft.blocks
     if [block['kind'] for block in regularization_blocks]!=[
             'paragraph','equation','paragraph','equation','paragraph',
             'equation','paragraph','equation','paragraph','equation',
-            'paragraph','paragraph','equation','paragraph']:
+            'paragraph','equation','paragraph']:
         raise ValueError('Expected the excursion derivation and uniform sensitivity bound, followed by the pending integration introduction, margin bound and interpretation')
     regularization_position=objective_insertion
     # Jorge approved through the uniform sensitivity bound using Q_t^(1).
@@ -976,13 +981,14 @@ def build(paper):
     regularization_position+=5
     for offset,(addition,(suffix,number)) in enumerate(zip(regularization_blocks[5:],(
             ('margin',None),('parameter-effects',1),('sensitivity',2),
-            ('margin-change',3),('piecewise-sensitivity',None),('piecewise-exceptions',None),
+            ('margin-change',3),('piecewise-sensitivity',None),
             ('integration-introduction',6),('bound',4),('interpretation',5)))):
         # 23 Dec: Jorge merged the inequality reference into the margin-change
         # paragraph, which now argues Q_t^(2) <= Q_t^(1) for any kappa_2 >= kappa_1
         # without nonnegative scores; it and the bound for kappa >= kappa_1 reopen yellow.
-        review_status=('accepted' if suffix in (
-            'margin','parameter-effects','sensitivity') else 'pending')
+        # 23 Dec: the parameter-effects lead-in now introduces the derivatives
+        # (reopened); integration and interpretation rewritten, all pending.
+        review_status=('accepted' if suffix in ('margin','sensitivity') else 'pending')
         addition.update(id='methodology-regularization-derivation-'+suffix,
                         proposedOnly=True,reviewStatus=review_status)
         renderer.blocks.insert(regularization_position+offset,addition)
