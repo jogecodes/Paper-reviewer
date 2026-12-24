@@ -39,10 +39,10 @@ Although $Q_t$ and $\ell_t$ jump when the excursion splits, the margin does not:
 \begin{equation}
 \begin{aligned}
 m_t(\kappa_1,h_1)-m_t(\kappa_2,h_2)
-    &=-\int_{\kappa_1}^{\kappa_2}\frac{\partial m_t}{\partial\kappa}(v)\,dv-\int_{h_1}^{h_2}\frac{\partial m_t}{\partial h}\,du \\
-    &=\int_{\kappa_1}^{\kappa_2}\ell_t(v)\,dv+(h_2-h_1) \\
-    &\le\int_{\kappa_1}^{\kappa_2}\frac{Q_t(v)}{v}\,dv+(h_2-h_1) \\
-    &\le Q_t(\kappa_{\min})\int_{\kappa_1}^{\kappa_2}\frac{dv}{v}+(h_2-h_1) \\
+    &=\int_{\kappa_1}^{\kappa_2}\Bigl(-\frac{\partial m_t}{\partial\kappa}\Bigr)d\kappa+\int_{h_1}^{h_2}\Bigl(-\frac{\partial m_t}{\partial h}\Bigr)dh \\
+    &=\int_{\kappa_1}^{\kappa_2}\ell_t(\kappa)\,d\kappa+\int_{h_1}^{h_2}dh \\
+    &\le\int_{\kappa_1}^{\kappa_2}\frac{Q_t(\kappa)}{\kappa}\,d\kappa+(h_2-h_1) \\
+    &\le Q_t(\kappa_{\min})\int_{\kappa_1}^{\kappa_2}\frac{d\kappa}{\kappa}+(h_2-h_1) \\
     &=Q_t(\kappa_{\min})(\log\kappa_2-\log\kappa_1)+(h_2-h_1).
 \end{aligned}
 \end{equation}
