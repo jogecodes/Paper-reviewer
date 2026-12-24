@@ -34,12 +34,12 @@ For small perturbations of $\kappa$ that keep $c_{t_0}(\kappa)=0$ and $c_i(\kapp
 \end{equation}
 where the inequality follows from Eq.~\eqref{eq:cusum_excursion_score_bound}. This analysis, however, considers small changes in $\kappa$ that leave the excursion unchanged. As $\kappa$ grows, the larger deductions lower the statistic, so an excursion can never extend, only split when the statistic reaches zero inside it. Since the anomaly scores are nonnegative by definition, the score sum up to $t$ can therefore only decrease, and over the search space it is bounded by its value at the smallest admissible reference value: $Q_t(\kappa)\le Q_t(\kappa_{\min})$.
 
-Although $Q_t$ and $\ell_t$ jump when the excursion splits, the margin does not: by Eq.~\eqref{eq:alarm_margin_excursion}, the dropped initial segment contributes its own accumulation to the margin, which is exactly zero at the split. The margin is therefore continuous in $\kappa$, with a derivative everywhere except at the at most $t$ splits, and its total change between two settings $\kappa_{\min}\le\kappa_1\le\kappa_2$ is the integral of its derivative. Applying Eq.~\eqref{eq:alarm_margin_parameter_sensitivity} at each $\kappa$ and adding the exact contribution $h_2-h_1$ of $h$ gives
+Although $Q_t$ and $\ell_t$ jump when the excursion splits, the margin does not: by Eq.~\eqref{eq:alarm_margin_excursion}, the dropped initial segment contributes its own accumulation to the margin, which is exactly zero at the split. The margin is therefore continuous in $\kappa$, with a derivative everywhere except at the at most $t$ splits, but its slope changes at each split, so its change between two settings cannot be read from a single slope. Instead, we integrate the derivatives in Eq.~\eqref{eq:alarm_margin_parameter_sensitivity} between two settings $(\kappa_1,h_1)$ and $(\kappa_2,h_2)$ with $\kappa_{\min}\le\kappa_1\le\kappa_2$:
 
 \begin{equation}
 \begin{aligned}
 m_t(\kappa_1,h_1)-m_t(\kappa_2,h_2)
-    &=\bigl[Q_t(\kappa_1)-\kappa_1\ell_t(\kappa_1)\bigr]-\bigl[Q_t(\kappa_2)-\kappa_2\ell_t(\kappa_2)\bigr]+(h_2-h_1) \\
+    &=-\int_{\kappa_1}^{\kappa_2}\frac{\partial m_t}{\partial\kappa}(v)\,dv-\int_{h_1}^{h_2}\frac{\partial m_t}{\partial h}\,du \\
     &=\int_{\kappa_1}^{\kappa_2}\ell_t(v)\,dv+(h_2-h_1) \\
     &\le\int_{\kappa_1}^{\kappa_2}\frac{Q_t(v)}{v}\,dv+(h_2-h_1) \\
     &\le Q_t(\kappa_{\min})\int_{\kappa_1}^{\kappa_2}\frac{dv}{v}+(h_2-h_1) \\
