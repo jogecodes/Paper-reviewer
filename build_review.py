@@ -75,7 +75,7 @@ def plain_math(s):
 def equation_markup(tex):
     return '<div class="equation" data-latex="'+html.escape(tex,quote=True)+'">'+html.escape(plain_math(tex))+'</div>'
 
-DERIVATION_LABELS=('eq:cusum_excursion_accumulation','eq:cusum_excursion_score_bound',
+DERIVATION_LABELS=('eq:cusum_excursion_score_bound',
                    'eq:alarm_margin_parameter_sensitivity','eq:alarm_margin_reduction_bound',
                    'eq:calibration_objectives')
 
