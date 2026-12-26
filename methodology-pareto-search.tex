@@ -47,7 +47,7 @@ The reference pairs are constructed lexicographically. As a preliminary step, th
 In case of a tie, we select the pair with the smallest $\kappa$ and then the smallest $h$. The choice of these four objectives, together with the previously derived search space limits, reduces reference-pair construction to three one-dimensional searches and one direct solution:
 
 \begin{itemize}
-    \item For the $\kappa$ and $h$ objectives, we fix $\kappa=\kappa_{\min}$ and $h=h_{\min}$, respectively, and select the complementary parameter using the remaining objectives.
+    \item For $J_\kappa$ and $J_h$, we fix $\kappa=\kappa_{\min}$ and $h=h_{\min}$, respectively, and select the complementary parameter using the remaining objectives.
     \item For $J_{\mathrm{alarm}}$, setting $h=h_{\max}(\kappa)$ gives zero calibration alarms, leaving a search over $\kappa$.
     \item Minimizing $J_{\max}$ fixes $\kappa=\kappa_{\max}$, at which the conditional search space also forces $h=h_{\min}$, giving the reference pair directly.
 \end{itemize}

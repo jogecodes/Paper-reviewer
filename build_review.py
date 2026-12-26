@@ -1003,7 +1003,14 @@ def build(paper):
         # 23 Dec: the parameter-effects lead-in now introduces the derivatives
         # (reopened); integration and interpretation rewritten, all pending.
         # 26 Dec: Jorge approves through the explanation of the integrated bound.
-        review_status=('pending' if suffix=='interpretation' else 'accepted')
+        # 26 Dec: the interpretation is approved through the definition of J_kappa
+        # and J_h; its remaining sentences stay pending inside the same paragraph.
+        review_status='accepted'
+        if suffix=='interpretation':
+            start=addition['html'].index('Bounding the slope instead')
+            end=addition['html'].rindex('</p>')
+            addition['html']=(addition['html'][:start]+'<span class="pending-excerpt" title="En revisión">'
+                              +addition['html'][start:end]+'</span>'+addition['html'][end:])
         addition.update(id='methodology-regularization-derivation-'+suffix,
                         proposedOnly=True,reviewStatus=review_status)
         renderer.blocks.insert(regularization_position+offset,addition)
@@ -1059,8 +1066,9 @@ def build(paper):
             'methodology-pareto-search-selection-introduction',
             'methodology-pareto-search-selection',
             'methodology-pareto-search-ties'))):
+        # 26 Dec: the reference-case list now names J_kappa and J_h (reopened).
         addition=renderer.add(block['kind'],block['latex'],pareto_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus='accepted')
+                              proposedOnly=True,reviewStatus=('pending' if block_id=='methodology-pareto-search-reference-cases' else 'accepted'))
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
@@ -1459,6 +1467,8 @@ def build(paper):
                                and proposal['status'] in ('pending','needs_changes')),None)
     if regularization_focus:
         initial_block=regularization_focus['blockId']
+    else:
+        initial_block='methodology-regularization-derivation-interpretation'
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
