@@ -50,8 +50,8 @@ $J_{\max}(\kappa)$ & Penalize large accumulations during normal behavior. & $\ka
 $J_{\mathrm{alarm}}(\kappa,h)$ & Penalize normal observations labeled anomalous. & $\kappa\uparrow,\;h\uparrow$ \\
 \midrule
 \multicolumn{3}{l}{\textbf{Detection sensitivity} ($O_{\mathrm{DS}}$)} \\
-$\log \kappa$ & Discourage excessive suppression of incoming evidence. & $\kappa\downarrow$ \\
-$h$ & Discourage unnecessarily high alarm thresholds. & $h\downarrow$ \\
+$J_\kappa(\kappa)$ & Discourage excessive suppression of incoming evidence. & $\kappa\downarrow$ \\
+$J_h(h)$ & Discourage unnecessarily high alarm thresholds. & $h\downarrow$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -60,6 +60,6 @@ These terms define a calibration objective vector that is kept fixed across scor
 
 \begin{equation}
 \label{eq:calibration_objectives}
-\mathbf{J}(\kappa,h)=\bigl(J_{\max}(\kappa),\;J_{\mathrm{alarm}}(\kappa,h),\;\log \kappa,\;h\bigr).
+\mathbf{J}(\kappa,h)=\bigl(J_{\max}(\kappa),\;J_{\mathrm{alarm}}(\kappa,h),\;J_\kappa(\kappa),\;J_h(h)\bigr).
 \end{equation}
 
