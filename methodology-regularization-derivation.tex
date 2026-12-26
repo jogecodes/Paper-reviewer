@@ -37,6 +37,7 @@ where the inequality follows from Eq.~\eqref{eq:cusum_excursion_score_bound}. Th
 \begin{equation}
 \begin{aligned}
 m_t(\kappa_1,h_1)-m_t(\kappa_2,h_2)
+    &=\int_{(\kappa_1,h_1)}^{(\kappa_2,h_2)}\Bigl(-\frac{\partial m_t}{\partial\kappa}\,d\kappa-\frac{\partial m_t}{\partial h}\,dh\Bigr) \\
     &=\int_{\kappa_1}^{\kappa_2}\Bigl(-\frac{\partial m_t}{\partial\kappa}\Bigr)d\kappa+\int_{h_1}^{h_2}\Bigl(-\frac{\partial m_t}{\partial h}\Bigr)dh \\
     &=\int_{\kappa_1}^{\kappa_2}\ell_t(\kappa)\,d\kappa+\int_{h_1}^{h_2}dh \\
     &\le\int_{\kappa_1}^{\kappa_2}\frac{Q_t(\kappa)}{\kappa}\,d\kappa+(h_2-h_1) \\
