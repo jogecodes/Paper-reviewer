@@ -1002,7 +1002,8 @@ def build(paper):
         # without nonnegative scores; it and the bound for kappa >= kappa_1 reopen yellow.
         # 23 Dec: the parameter-effects lead-in now introduces the derivatives
         # (reopened); integration and interpretation rewritten, all pending.
-        review_status=('accepted' if suffix in ('margin','parameter-effects','sensitivity') else 'pending')
+        # 26 Dec: Jorge approves through the explanation of the integrated bound.
+        review_status=('pending' if suffix=='interpretation' else 'accepted')
         addition.update(id='methodology-regularization-derivation-'+suffix,
                         proposedOnly=True,reviewStatus=review_status)
         renderer.blocks.insert(regularization_position+offset,addition)
