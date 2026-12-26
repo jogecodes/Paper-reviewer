@@ -28,6 +28,7 @@ assert len(data['initialProposals'])==144
 p=data['initialProposals'][0]
 pending_ids={
     'methodology-regularization-derivation-003',
+    'methodology-search-space-bounds-summary-001',
     'methodology-regularization-derivation-006',
     'methodology-regularization-derivation-004',
     'methodology-regularization-derivation-005',
@@ -60,6 +61,7 @@ assert (data['blocks'].index(blocks[next(proposal['blockId'] for proposal in dat
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
     if block['id'].startswith('methodology-regularization-derivation-'):continue
+    if block['id']=='sections-3_methodology-043':continue  # kappa_min positivity merged into the bounds summary (pending)
     if block['id'] in ('methodology-objective-function-roles','methodology-objective-function-vector'):continue
     assert proposals_by_block.get(block['id'],{}).get('status',block.get('reviewStatus')) not in ('pending','needs_changes')
 goals=[proposal for proposal in data['initialProposals'] if proposal['id'].startswith('experimental-goals-')]
