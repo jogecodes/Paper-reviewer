@@ -76,7 +76,8 @@ def equation_markup(tex):
     return '<div class="equation" data-latex="'+html.escape(tex,quote=True)+'">'+html.escape(plain_math(tex))+'</div>'
 
 DERIVATION_LABELS=('eq:cusum_excursion_score_bound','eq:alarm_margin_excursion',
-                   'eq:alarm_margin_parameter_sensitivity','eq:calibration_objectives')
+                   'eq:alarm_margin_parameter_sensitivity','eq:alarm_margin_reduction_bound',
+                   'eq:calibration_objectives')
 
 
 def number_derivation_equations(blocks,proposals):
