@@ -860,7 +860,12 @@ def build(paper):
             or not lower_bound_formula_blocks[0]['latex'].startswith('Equivalently, clipping occurs')
             or r'\label{eq:mink_formula}' not in lower_bound_formula_blocks[1]['latex']):
         raise ValueError('Missing prefix-average argument and lower-bound formula')
-    formula_text=(HERE/'methodology-search-space-lower-bound-formula.tex').read_text().strip().split('\n\n')
+    formula_source_text=(HERE/'methodology-search-space-lower-bound-formula.tex').read_text().strip()
+    formula_end=formula_source_text.index(r'\end{equation}')+len(r'\end{equation}')
+    # 26 Dec: sentence continuing the paragraph after the kappa_min formula
+    # (positivity of kappa_min), proposed separately and pending.
+    positivity_text=formula_source_text[formula_end:].strip()
+    formula_text=formula_source_text[:formula_end].split('\n\n')
     if len(formula_text)!=2:
         raise ValueError('Expected prefix-average explanation and lower-bound formula')
     for number,(block,text) in enumerate(zip(lower_bound_formula_blocks,formula_text),start=1):
@@ -870,7 +875,14 @@ def build(paper):
                               proposedLatex=text,proposedHtml=markup,
                               reason='Párrafo y fórmula aprobados por Jorge en verde: hacer explícito que clipping equivale a superar la media de al menos un tramo inicial de la calibración, mientras que ausencia de clipping exige no superar ninguna de esas medias. El mayor reference value que satisface todas las desigualdades es el mínimo de las medias parciales. Conservar literalmente la ecuación original de kappa_min, sin cambios matemáticos ni de LaTeX. No modificar la fuente del manuscrito ni aprobar la síntesis posterior de los límites.',
                               status='accepted',comment='',updatedAt=0))
-    bounds_summary=renderer.blocks[search_space_position+17]
+    if positivity_text:
+        positivity_line=formula_source_text[:formula_end].count('\n')+2
+        positivity=renderer.add('paragraph',positivity_text,'../paper-review/methodology-search-space-lower-bound-formula.tex',positivity_line,
+                                '<p>'+renderer.inline(positivity_text)+'</p>',proposedOnly=True,reviewStatus='pending')
+        positivity['id']='methodology-search-space-lower-bound-positivity'
+        renderer.blocks.remove(positivity)
+        renderer.blocks.insert(renderer.blocks.index(lower_bound_formula_blocks[1])+1,positivity)
+    bounds_summary=renderer.blocks[search_space_position+17+bool(positivity_text)]
     if bounds_summary['kind']!='paragraph' or not bounds_summary['latex'].startswith('Summarizing the above'):
         raise ValueError('Missing reference-value bounds summary')
     text=(HERE/'methodology-search-space-bounds-summary.tex').read_text().strip()
@@ -879,7 +891,7 @@ def build(paper):
                           proposedLatex=text,proposedHtml='<p>'+renderer.inline(text)+'</p>',
                           reason='Síntesis aprobada por Jorge en verde: distinguir los regímenes de colapso, recuperación exacta e interior con clipping sobre la calibración normal. Retirar all reference values outside are equivalent, porque compartir recuperabilidad no implica producir los mismos C ni alarmas. Presentar el interior como región para explorar el balance de preservación y filtrado, sin afirmar garantías sobre datos futuros ni fijar aquí la inclusión o exclusión de extremos: la rejilla del estudio incluye ambos y debe alinearse con el protocolo final. No modificar fuentes del manuscrito.',
                           status='accepted',comment='',updatedAt=0))
-    decision_limit_blocks=renderer.blocks[search_space_position+18:search_space_position+21]
+    decision_limit_blocks=renderer.blocks[search_space_position+18+bool(positivity_text):search_space_position+21+bool(positivity_text)]
     if ([block['kind'] for block in decision_limit_blocks]!=['paragraph','equation','paragraph']
             or not decision_limit_blocks[0]['latex'].startswith('Each such choice')
             or r'\label{eq:hmax}' not in decision_limit_blocks[1]['latex']):
