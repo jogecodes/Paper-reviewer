@@ -60,7 +60,6 @@ assert (data['blocks'].index(blocks[next(proposal['blockId'] for proposal in dat
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
     if block['id'].startswith('methodology-regularization-derivation-'):continue
-    if block['id']=='methodology-search-space-lower-bound-positivity':continue
     if block['id'] in ('methodology-objective-function-roles','methodology-objective-function-vector'):continue
     assert proposals_by_block.get(block['id'],{}).get('status',block.get('reviewStatus')) not in ('pending','needs_changes')
 goals=[proposal for proposal in data['initialProposals'] if proposal['id'].startswith('experimental-goals-')]

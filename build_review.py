@@ -863,7 +863,7 @@ def build(paper):
     formula_source_text=(HERE/'methodology-search-space-lower-bound-formula.tex').read_text().strip()
     formula_end=formula_source_text.index(r'\end{equation}')+len(r'\end{equation}')
     # 26 Dec: sentence continuing the paragraph after the kappa_min formula
-    # (positivity of kappa_min), proposed separately and pending.
+    # (positivity of kappa_min), approved by Jorge.
     positivity_text=formula_source_text[formula_end:].strip()
     formula_text=formula_source_text[:formula_end].split('\n\n')
     if len(formula_text)!=2:
@@ -878,7 +878,7 @@ def build(paper):
     if positivity_text:
         positivity_line=formula_source_text[:formula_end].count('\n')+2
         positivity=renderer.add('paragraph',positivity_text,'../paper-review/methodology-search-space-lower-bound-formula.tex',positivity_line,
-                                '<p>'+renderer.inline(positivity_text)+'</p>',proposedOnly=True,reviewStatus='pending')
+                                '<p>'+renderer.inline(positivity_text)+'</p>',proposedOnly=True,reviewStatus='accepted')
         positivity['id']='methodology-search-space-lower-bound-positivity'
         renderer.blocks.remove(positivity)
         renderer.blocks.insert(renderer.blocks.index(lower_bound_formula_blocks[1])+1,positivity)
