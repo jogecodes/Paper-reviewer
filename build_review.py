@@ -1003,14 +1003,8 @@ def build(paper):
         # 23 Dec: the parameter-effects lead-in now introduces the derivatives
         # (reopened); integration and interpretation rewritten, all pending.
         # 26 Dec: Jorge approves through the explanation of the integrated bound.
-        # 26 Dec: the interpretation is approved through the definition of J_kappa
-        # and J_h; its remaining sentences stay pending inside the same paragraph.
+        # 27 Dec: Jorge approves the whole derivation, interpretation included.
         review_status='accepted'
-        if suffix=='interpretation':
-            start=addition['html'].index('Note that, since')
-            end=addition['html'].rindex('</p>')
-            addition['html']=(addition['html'][:start]+'<span class="pending-excerpt" title="En revisión">'
-                              +addition['html'][start:end]+'</span>'+addition['html'][end:])
         addition.update(id='methodology-regularization-derivation-'+suffix,
                         proposedOnly=True,reviewStatus=review_status)
         renderer.blocks.insert(regularization_position+offset,addition)

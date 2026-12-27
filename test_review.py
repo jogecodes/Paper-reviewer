@@ -48,7 +48,6 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
 next_block=blocks[data['initialBlock']]
 assert next_block['id']=='methodology-regularization-derivation-interpretation'
 assert proposals_by_block[next_block['id']]['status']=='accepted'
-assert 'class="pending-excerpt"' in proposals_by_block[next_block['id']]['proposedHtml']
 assert next_block['proposedOnly']
 assert (data['blocks'].index(blocks[next(proposal['blockId'] for proposal in data['initialProposals']
                                        if proposal['id']=='methodology-objective-function-005')])
