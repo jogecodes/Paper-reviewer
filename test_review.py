@@ -46,7 +46,6 @@ for key in ('threshold_counter_1','iqr_counter_1','shewhart_charts'):
     assert deletion['status']=='accepted' and deletion['proposedHtml']==''
     assert key not in proposed_sources
 next_block=blocks[data['initialBlock']]
-assert next_block['id']=='methodology-pareto-search-reference-cases' and next_block['reviewStatus']=='pending'
 derivation=blocks['methodology-regularization-derivation-interpretation']
 assert derivation['proposedOnly'] and proposals_by_block[derivation['id']]['status']=='accepted'
 assert (data['blocks'].index(blocks[next(proposal['blockId'] for proposal in data['initialProposals']
@@ -56,7 +55,6 @@ assert (data['blocks'].index(blocks[next(proposal['blockId'] for proposal in dat
 for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
     if block['id'].startswith('methodology-regularization-derivation-'):continue
-    if block['id']=='methodology-pareto-search-reference-cases':continue
     assert proposals_by_block.get(block['id'],{}).get('status',block.get('reviewStatus')) not in ('pending','needs_changes')
 goals=[proposal for proposal in data['initialProposals'] if proposal['id'].startswith('experimental-goals-')]
 assert len(goals)==4

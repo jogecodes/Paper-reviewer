@@ -1060,9 +1060,9 @@ def build(paper):
             'methodology-pareto-search-selection-introduction',
             'methodology-pareto-search-selection',
             'methodology-pareto-search-ties'))):
-        # 26 Dec: the reference-case list now names J_kappa and J_h (reopened).
+        # 27 Dec: the reference-case list names J_kappa and J_h (approved).
         addition=renderer.add(block['kind'],block['latex'],pareto_source,block['line'],block['html'],
-                              proposedOnly=True,reviewStatus=('pending' if block_id=='methodology-pareto-search-reference-cases' else 'accepted'))
+                              proposedOnly=True,reviewStatus='accepted')
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(pareto_insertion+offset,addition)
@@ -1461,9 +1461,6 @@ def build(paper):
                                and proposal['status'] in ('pending','needs_changes')),None)
     if regularization_focus:
         initial_block=regularization_focus['blockId']
-    else:
-        # 27 Dec: Component 2 approved; continue at the pending reference-case list.
-        initial_block='methodology-pareto-search-reference-cases'
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
