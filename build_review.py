@@ -963,8 +963,7 @@ def build(paper):
             (draft[10],'methodology-objective-function-vector'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
                               proposedOnly=True,reviewStatus=('pending' if block_id in (
-                                  'methodology-objective-function-roles','methodology-objective-function-vector',
-                                  'methodology-objective-function-vector-introduction') else 'accepted'))
+                                  'never-pending',) else 'accepted'))
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(objective_insertion+offset,addition)
@@ -1463,7 +1462,8 @@ def build(paper):
     if regularization_focus:
         initial_block=regularization_focus['blockId']
     else:
-        initial_block='methodology-regularization-derivation-interpretation'
+        # 27 Dec: Component 2 approved; continue at the pending reference-case list.
+        initial_block='methodology-pareto-search-reference-cases'
     data=dict(version=1,paperId='AutoCUSUM_v2',sourceHash=source_hash,sourceDirectory=str(paper),sourceFiles=manifest,
               title=renderer.inline(title),authors='Jorge Casajús-Setién · Pedro Larrañaga · Concha Bielza',
               blocks=renderer.blocks,outline=renderer.outline,
