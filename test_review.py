@@ -57,7 +57,8 @@ for block in data['blocks']:
     if block['id']=='sections-4_experimental_setup-007':break
     if block['id'].startswith('methodology-regularization-derivation-'):continue
     if block['id']=='methodology-pareto-search-reference-cases':continue
-    if block['id'] in ('methodology-objective-function-roles','methodology-objective-function-vector'):continue
+    if block['id'] in ('methodology-objective-function-roles','methodology-objective-function-vector',
+                       'methodology-objective-function-vector-introduction'):continue
     assert proposals_by_block.get(block['id'],{}).get('status',block.get('reviewStatus')) not in ('pending','needs_changes')
 goals=[proposal for proposal in data['initialProposals'] if proposal['id'].startswith('experimental-goals-')]
 assert len(goals)==4

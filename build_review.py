@@ -963,7 +963,8 @@ def build(paper):
             (draft[10],'methodology-objective-function-vector'))):
         addition=renderer.add(block['kind'],block['latex'],objective_source,block['line'],block['html'],
                               proposedOnly=True,reviewStatus=('pending' if block_id in (
-                                  'methodology-objective-function-roles','methodology-objective-function-vector') else 'accepted'))
+                                  'methodology-objective-function-roles','methodology-objective-function-vector',
+                                  'methodology-objective-function-vector-introduction') else 'accepted'))
         addition['id']=block_id
         renderer.blocks.remove(addition)
         renderer.blocks.insert(objective_insertion+offset,addition)
