@@ -1007,7 +1007,7 @@ def build(paper):
         # and J_h; its remaining sentences stay pending inside the same paragraph.
         review_status='accepted'
         if suffix=='interpretation':
-            start=addition['html'].index('Bounding the slope instead')
+            start=addition['html'].index('This logarithmic bound is tighter')
             end=addition['html'].rindex('</p>')
             addition['html']=(addition['html'][:start]+'<span class="pending-excerpt" title="En revisión">'
                               +addition['html'][start:end]+'</span>'+addition['html'][end:])
