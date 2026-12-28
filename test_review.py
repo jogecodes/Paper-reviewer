@@ -27,14 +27,13 @@ assert {b['source'] for b in blocks.values() if b['source'].startswith('sections
 assert len(data['initialProposals'])==144
 p=data['initialProposals'][0]
 pending_ids={
-    'experimental-ctu-description-001',
     'experimental-scorer-eligibility-001',
     'experimental-optimizer-eda-001',
     'experimental-optimizer-eda-002',
     'results-legacy-optimizer-001',
 }
 for proposal in data['initialProposals']:
-    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001','experimental-ics-description-001') else
+    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001','experimental-ics-description-001','experimental-ctu-description-001') else
                      'pending' if proposal['id'] in pending_ids else 'accepted')
     assert proposal['status']==expected_status
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
@@ -271,9 +270,10 @@ assert proposals_by_block['experimental-ics-description']['proposedHtml'].count(
 assert 'A preliminary inspection of the ABB captures revealed that some background devices absent from the normal training data join the network during testing.' in proposals_by_block['experimental-ics-description']['proposedLatex']
 assert 'We restrict testing to UDP flood episodes' in proposals_by_block['experimental-ics-description']['proposedLatex']
 ctu=proposals_by_block['experimental-ctu-description']
-assert ctu['status']=='pending'
-assert 'changed' in preview.blocks['proposed-experimental-ctu-description']['class'].split()
-assert all(term in ctu['proposedLatex'] for term in ('Seven scenarios','Neris','Virut','Sogou','Rbot','NSIS.ay','We extract network flows from the released packet captures.','not independently verified as attack-free'))
+assert ctu['status']=='provisional'
+assert 'provisional' in preview.blocks['proposed-experimental-ctu-description']['class'].split()
+assert all(term in ctu['proposedLatex'] for term in ('13 botnet scenarios', '25,000 normal flows', 'normal-only sequence', 'sustained normal operation'))
+assert 'Seven scenarios' not in ctu['proposedLatex']
 assert 'garcia_ctu13_2014' in ctu['proposedLatex']
 
 assert blocks['sections-4_experimental_setup-008']['originalReviewStatus']=='accepted'

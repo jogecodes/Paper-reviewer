@@ -1199,14 +1199,14 @@ def build(paper):
                           reason='Jorge solicita todo ICS-NAD provisional lavanda, incluida la descripción principal y la nota ABB ya provisional: receta packet-level LONG y evaluación UDP. Jorge retira la frase redundante sobre no reutilizar filas. Jorge pide reformular tras verificar el diseño original y abb_nodev: 19 tests UDP por fabricante, otros floods excluidos por dominancia de ataques; background ICMP/SYN/TCP para training. Código y metadata nodev verificados: filtra source MAC ausente en training con atacante exento, 19 tests y 4326 ataques conservados. Scores/evaluación nodev no verificados. Conservar procedencia exploratoria; todo sigue provisional. No aprobar ni aplicar al manuscrito.'))
     ctu_text=(HERE/'experimental-ctu-description.tex').read_text().strip()
     ctu_block=renderer.add('paragraph',ctu_text,'../paper-review/experimental-ctu-description.tex',1,
-                           '<p>'+renderer.inline(ctu_text)+'</p>',proposedOnly=True,reviewStatus='pending')
+                           '<p>'+renderer.inline(ctu_text)+'</p>',proposedOnly=True,reviewStatus='provisional')
     ctu_block['id']='experimental-ctu-description'
     renderer.blocks.remove(ctu_block)
     renderer.blocks.insert(renderer.blocks.index(implementation),ctu_block)
     proposals.append(dict(id='experimental-ctu-description-001',blockId=ctu_block['id'],
                           originalHash=ctu_block['sourceHash'],proposedLatex=ctu_text,
-                          proposedHtml=ctu_block['html'],status='pending',comment='',updatedAt=0,
-                          reason='Jorge solicita un párrafo CTU-13-TS. Amarillo: adaptación propia de CTU-13, flows en orden de emisión, siete escenarios de test y cinco familias; labels por VM infectada/onset y background no verificado. Receta/split locales y fuente primaria García et al. 2014 comprobados. Inventario/tabla provisionales actualizados para consistencia. No aplicar al manuscrito ni ejecutar experimentos.'))
+                          proposedHtml=ctu_block['html'],status='provisional',comment='',updatedAt=0,
+                          reason='Jorge aprueba el texto compacto de los 13 escenarios CTU y pide mantener todo el párrafo provisional lavanda hasta disponer de la evaluación normal-only. El lead-in actual es de hasta 25,000 flows; la frase sobre una secuencia normal-only es un plan pendiente, no evidencia de que ya exista o haya sido evaluada. Verificar reserva independiente y ajustar el pool/split antes de finalizar. Conservar la cautela sobre background no verificado para limitaciones o suplemento. No aplicar al manuscrito ni ejecutar experimentos.'))
     hardware=next(block for block in renderer.blocks
                   if block['id']=='sections-4_experimental_setup-016')
     hardware_text=(HERE/'experimental-hardware.tex').read_text().strip()
