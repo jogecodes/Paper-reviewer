@@ -1206,7 +1206,7 @@ def build(paper):
     proposals.append(dict(id='experimental-ctu-description-001',blockId=ctu_block['id'],
                           originalHash=ctu_block['sourceHash'],proposedLatex=ctu_text,
                           proposedHtml=ctu_block['html'],status='provisional',comment='',updatedAt=0,
-                          reason='Jorge aprueba el texto compacto de los 13 escenarios CTU y pide mantener todo el párrafo provisional lavanda hasta disponer de la evaluación normal-only. El lead-in actual es de hasta 25,000 flows; la frase sobre una secuencia normal-only es un plan pendiente, no evidencia de que ya exista o haya sido evaluada. Verificar reserva independiente y ajustar el pool/split antes de finalizar. Conservar la cautela sobre background no verificado para limitaciones o suplemento. No aplicar al manuscrito ni ejecutar experimentos.'))
+                          reason='Jorge aprueba el texto exacto del 29 de diciembre y solicita mantener todo CTU provisional lavanda. Nueve de trece tests tienen lead-in inferior al 5% de filas y tiempo; comprobado en split.json tanto CTU-13-TS como N500K, con tests iguales. El split N500K ya reserva 500000 filas normales aparte; evaluación pendiente de revisión. Llevar a Evaluation Procedures la explicación de F1/MCC incident-aware y la exclusión de normales interiores del conteo de falsos positivos; no afirmar que son métricas pointwise convencionales. No aplicar al manuscrito ni ejecutar experimentos.'))
     hardware=next(block for block in renderer.blocks
                   if block['id']=='sections-4_experimental_setup-016')
     hardware_text=(HERE/'experimental-hardware.tex').read_text().strip()

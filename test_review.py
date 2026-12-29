@@ -272,7 +272,7 @@ assert 'We restrict testing to UDP flood episodes' in proposals_by_block['experi
 ctu=proposals_by_block['experimental-ctu-description']
 assert ctu['status']=='provisional'
 assert 'provisional' in preview.blocks['proposed-experimental-ctu-description']['class'].split()
-assert all(term in ctu['proposedLatex'] for term in ('13 botnet scenarios', '25,000 normal flows', 'normal-only sequence', 'sustained normal operation'))
+assert all(term in ctu['proposedLatex'] for term in ('13 botnet scenarios', '25,000 normal flows', 'nine of the thirteen', 'less than 5\\%', 'normal-only evaluation sequence', 'longer normal monitoring horizon'))
 assert 'Seven scenarios' not in ctu['proposedLatex']
 assert 'garcia_ctu13_2014' in ctu['proposedLatex']
 
