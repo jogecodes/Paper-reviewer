@@ -1184,10 +1184,10 @@ def build(paper):
                               proposedLatex=text,proposedHtml=markup,
                               reason='Jorge aprueba encabezado y motivación de Intrusion Detection Datasets, y el 14 de diciembre aprueba el párrafo WUSTL exacto con cita tras el nombre: verde. Confirma además aprobación PC de la frase detection-to-intervention: conservarla íntegra en verde y retirar su cyan/flag. Conservar attack-free period y longitud normal igual al primer bloque como elección de construcción, sin inventar justificación estadística del 1:1. Utilidad downstream como motivación, no resultado medido. Receta WUSTL verificada; originales sustituidos en rojo. No afirmar cronología train-before-test ni aplicar al manuscrito.',
                               status='accepted',comment='',updatedAt=0))
-    # ICS-NAD is parked provisional at Jorge's explicit request.
+    # Jorge approves the corrected ICS-SHORT description, green in the proposal.
     ics_text=(HERE/'experimental-ics-description.tex').read_text().strip()
     ics_block=renderer.add('paragraph',ics_text,'../paper-review/experimental-ics-description.tex',1,
-                           '<p>'+renderer.inline(ics_text)+'</p>',proposedOnly=True,reviewStatus='provisional')
+                           '<p>'+renderer.inline(ics_text)+'</p>',proposedOnly=True,reviewStatus='accepted')
     ics_block['id']='experimental-ics-description'
     renderer.blocks.remove(ics_block)
     implementation=next(block for block in renderer.blocks
@@ -1195,8 +1195,8 @@ def build(paper):
     renderer.blocks.insert(renderer.blocks.index(implementation),ics_block)
     proposals.append(dict(id='experimental-ics-description-001',blockId=ics_block['id'],
                           originalHash=ics_block['sourceHash'],proposedLatex=ics_text,
-                          proposedHtml=ics_block['html'],status='provisional',comment='',updatedAt=0,
-                          reason='Jorge solicita todo ICS-NAD provisional lavanda, incluida la descripción principal y la nota ABB ya provisional: receta packet-level LONG y evaluación UDP. Jorge retira la frase redundante sobre no reutilizar filas. Jorge pide reformular tras verificar el diseño original y abb_nodev: 19 tests UDP por fabricante, otros floods excluidos por dominancia de ataques; background ICMP/SYN/TCP para training. Código y metadata nodev verificados: filtra source MAC ausente en training con atacante exento, 19 tests y 4326 ataques conservados. Scores/evaluación nodev no verificados. Conservar procedencia exploratoria; todo sigue provisional. No aprobar ni aplicar al manuscrito.'))
+                          proposedHtml=ics_block['html'],status='accepted',comment='',updatedAt=0,
+                          reason='Jorge approves the corrected ICS-SHORT paragraph: three independent vendor datasets with separate scorers and decision-rule calibration; chronological 80/20 split per normal recording; 17 ABB and 18 Schneider/Siemens tests covering 17 attack variants; normal-to-incident sequences with post-attack normal traffic carried into the next lead-in. Replace obsolete LONG/UDP-only and ABB device-filtering prose. Green in the proposed column; no manuscript or study edits.'))
     ctu_text=(HERE/'experimental-ctu-description.tex').read_text().strip()
     ctu_block=renderer.add('paragraph',ctu_text,'../paper-review/experimental-ctu-description.tex',1,
                            '<p>'+renderer.inline(ctu_text)+'</p>',proposedOnly=True,reviewStatus='provisional')

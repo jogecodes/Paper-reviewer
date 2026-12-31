@@ -33,7 +33,7 @@ pending_ids={
     'results-legacy-optimizer-001',
 }
 for proposal in data['initialProposals']:
-    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001','experimental-ics-description-001','experimental-ctu-description-001') else
+    expected_status=('provisional' if proposal['id'] in ('experimental-datasets-001','experimental-datasets-table-001','experimental-ctu-description-001') else
                      'pending' if proposal['id'] in pending_ids else 'accepted')
     assert proposal['status']==expected_status
     assert proposal['originalHash']==blocks[proposal['blockId']]['sourceHash']
@@ -263,12 +263,14 @@ table_right=preview.blocks['proposed-sections-4_experimental_setup-008']
 assert 'approved' in table_left['class'].split()
 assert 'provisional' in table_right['class'].split() and 'approved' not in table_right['class'].split()
 for block_id in ('experimental-ics-description',):
-    assert proposals_by_block[block_id]['status']=='provisional'
-    assert 'provisional' in preview.blocks['proposed-'+block_id]['class'].split()
+    assert proposals_by_block[block_id]['status']=='accepted'
+    assert 'approved' in preview.blocks['proposed-'+block_id]['class'].split()
 assert 'experimental-ics-abb-scope' not in blocks
 assert proposals_by_block['experimental-ics-description']['proposedHtml'].count('<p>')==1
-assert 'A preliminary inspection of the ABB captures revealed that some background devices absent from the normal training data join the network during testing.' in proposals_by_block['experimental-ics-description']['proposedLatex']
-assert 'We restrict testing to UDP flood episodes' in proposals_by_block['experimental-ics-description']['proposedLatex']
+assert '17 tests for ABB and 18 each for Schneider and Siemens' in proposals_by_block['experimental-ics-description']['proposedLatex']
+assert 'final 20\\%' in proposals_by_block['experimental-ics-description']['proposedLatex']
+assert 'normal traffic after each attack into the next test' in proposals_by_block['experimental-ics-description']['proposedLatex']
+assert 'UDP flood episodes' not in proposals_by_block['experimental-ics-description']['proposedLatex']
 ctu=proposals_by_block['experimental-ctu-description']
 assert ctu['status']=='provisional'
 assert 'provisional' in preview.blocks['proposed-experimental-ctu-description']['class'].split()
