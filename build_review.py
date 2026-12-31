@@ -1196,7 +1196,7 @@ def build(paper):
     proposals.append(dict(id='experimental-ics-description-001',blockId=ics_block['id'],
                           originalHash=ics_block['sourceHash'],proposedLatex=ics_text,
                           proposedHtml=ics_block['html'],status='accepted',comment='',updatedAt=0,
-                          reason='Jorge approves the corrected ICS-SHORT paragraph: three independent vendor datasets with separate scorers and decision-rule calibration; chronological 80/20 split per normal recording; 17 ABB and 18 Schneider/Siemens tests covering 17 attack variants; normal-to-incident sequences with post-attack normal traffic carried into the next lead-in. Replace obsolete LONG/UDP-only and ABB device-filtering prose. Green in the proposed column; no manuscript or study edits.'))
+                          reason='Jorge approves the corrected ICS-SHORT paragraph: three independent vendor datasets with separate scorers and decision-rule calibration; omit the repeated 80/20 split because the general preprocessing paragraph already states it; 17 ABB and 18 Schneider/Siemens tests covering 17 attack variants; normal-to-incident sequences with post-attack normal traffic carried into the next lead-in. Replace obsolete LONG/UDP-only and ABB device-filtering prose. Green in the proposed column; no manuscript or study edits.'))
     ctu_text=(HERE/'experimental-ctu-description.tex').read_text().strip()
     ctu_block=renderer.add('paragraph',ctu_text,'../paper-review/experimental-ctu-description.tex',1,
                            '<p>'+renderer.inline(ctu_text)+'</p>',proposedOnly=True,reviewStatus='provisional')

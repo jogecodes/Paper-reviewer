@@ -268,7 +268,7 @@ for block_id in ('experimental-ics-description',):
 assert 'experimental-ics-abb-scope' not in blocks
 assert proposals_by_block['experimental-ics-description']['proposedHtml'].count('<p>')==1
 assert '17 tests for ABB and 18 each for Schneider and Siemens' in proposals_by_block['experimental-ics-description']['proposedLatex']
-assert 'final 20\\%' in proposals_by_block['experimental-ics-description']['proposedLatex']
+assert 'We reserve the final' not in proposals_by_block['experimental-ics-description']['proposedLatex']
 assert 'normal traffic after each attack into the next test' in proposals_by_block['experimental-ics-description']['proposedLatex']
 assert 'UDP flood episodes' not in proposals_by_block['experimental-ics-description']['proposedLatex']
 ctu=proposals_by_block['experimental-ctu-description']
